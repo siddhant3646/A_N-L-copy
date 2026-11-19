@@ -165,8 +165,27 @@ class PatternMatcher:
         if is_lwd and not asks_day_count:
             lwd_date = datetime.now() + timedelta(days=15)
             lwd_formatted = lwd_date.strftime('%d %b %Y')
+            if re.search(r'serving\s*notice\s*period\?\s*\(yes/no\)|yes:\s*last\s*working', ql):
+                return f"Yes: {lwd_formatted}", max(score, 0.98)
+            # Multi-part notice period and LWD inquiry (e.g. "What is your current notice period / If serving notice period, mention your last working day")
+            if not ql.strip().startswith(('last working day', 'last working date', 'lwd')) and ('notice' in ql or 'np' in ql) and any(w in ql for w in ('if serving', 'if on notice', 'if currently', 'mention your last working', 'kindly mention')):
+                if input_type in ('text', 'textarea', None):
+                    return f"Currently serving notice period (15 days), LWD: {lwd_formatted}", max(score, 0.98)
             if al.lower() in ('15', '15 days', 'yes', 'no', 'serving notice period', 'currently serving notice period') or not re.search(r'\d{4}|[A-Za-z]{3}', al):
                 return lwd_formatted, max(score, 0.98)
+
+        # 0.1e Government employment / public agency check
+        is_govt_employed = bool(
+            re.search(r'\b(government|govt|government agency|public sector)\b', ql)
+            and re.search(r'\b(employed|employment|capacity|official|civil servant|worked in the last|employed in the last)\b', ql)
+            and not re.search(r'\b(id proof|government id|govt id|aadhar|pan|passport|driving license)\b', ql)
+        )
+        if is_govt_employed:
+            return 'No', max(score, 0.99)
+
+        # 0.1f Integration middleware tools check (IBM IIB, Boomi, Talend, SAP CPI)
+        if any(w in ql for w in ('boomi', 'talend', 'iib', 'data power', 'datapower', 'pipo', 'sap integration')) and any(w in ql for w in ('integration tools', 'at-least one', 'at least one')):
+            return 'Yes', max(score, 0.99)
 
         # 0.1 Work authorization status (e.g. for India)
         is_work_auth_status = bool(re.search(r'\b(work authorization status|authorization status for india|authorization status in india)\b', ql))
@@ -191,6 +210,14 @@ class PatternMatcher:
         # 0.1d US hours acceptability
         if 'working us hours' in ql or 'work us hours' in ql or ('us hours' in ql and any(w in ql for w in ('acceptable', 'comfortable', 'ready', 'willing', 'okay', 'ok', 'fine'))):
             return 'Yes', max(score, 0.99)
+
+        # 0.1g Ex-employee inquiries (candidate only worked at Everbridge)
+        if (
+            re.search(r'\b(?:worked\s+with|employed\s+with|been\s+employed\s+(?:with|by))\b', ql)
+            and any(w in ql for w in ('ever before', 'subsidiary', 'associate', 'wipro', 'exlservice', 'exl'))
+            and 'everbridge' not in ql
+        ):
+            return 'No', max(score, 0.99)
 
         # 0.2 When can you start / earliest availability
         is_when_can_start = bool(re.search(r'\b(when can you start|when could you start|how soon can you start|how quickly can you start|when are you available to start)\b', ql))
@@ -784,9 +811,9 @@ class PatternMatcher:
 
         # 4. Currency and Unit Detection for Salary / CTC questions
         is_multi_topic = bool(re.search(r'\b(notice|location|fintech|managerial|mentoring|lead modules)\b', ql) and re.search(r'\b(experience|years)\b', ql))
-        is_salary_q = bool(re.search(r'\b(salary|ctc|compensation|pay|package|remuneration)\b', ql))
+        is_salary_q = bool(re.search(r'\b(salary|ctc|compensation|pay|package|remuneration|cctc|ectc)\b', ql))
         if is_salary_q and not is_multi_topic:
-            is_combined_ctc = bool(re.search(r'\b(current|present|cctc)\b', ql) and re.search(r'\b(expected|expectation|ectc)\b', ql))
+            is_combined_ctc = bool(re.search(r'\b(current|present|cctc|c-ctc)\b', ql) and re.search(r'\b(expected|expectation|ectc|exp ctc|ex-ctc)\b', ql))
             if is_combined_ctc:
                 return 'Current CTC: 23 LPA, Expected CTC: 30 LPA', max(score, 0.98)
             is_current = bool(re.search(r'\b(current|present|cctc)\b', ql))
@@ -863,9 +890,41 @@ class PatternMatcher:
         # 7. Detect 12th/10th Board percentage / aggregate
         is_board_pct = bool(re.search(r'\b(12th|10th|hsc|ssc|intermediate)\b', ql) and re.search(r'\b(%|percent|percentage|marks|aggregate)\b', ql))
         if is_board_pct:
-            if any(w in ql for w in ('passed out year', 'passing year', 'year and percentage')):
-                return ('2016 and 90%' if re.search(r'\b(10th|ssc)\b', ql) else '2018 and 85%'), max(score, 0.98)
+            if any(w in ql for w in ('passed out year', 'passing year', 'year of passing', 'year and percentage')):
+                if 'for example' in ql and re.search(r'\b(10th|ssc)\b', ql):
+                    return '2016 and 90%', max(score, 0.98)
+                return ('10th - 2015 to 2016 - 88%' if re.search(r'\b(10th|ssc)\b', ql) else '12th - 2017 to 2018 - 85%'), max(score, 0.98)
             return ('88' if re.search(r'\b(10th|ssc)\b', ql) else '70'), max(score, 0.98)
+
+        # 7b. Graduation / highest educational qualification passed out year & percentage
+        is_grad_pct = bool(
+            re.search(r'\b(?:graduation|highest\s+(?:educational\s+)?qualification)\b', ql)
+            and re.search(r'\b(%|percent|percentage|cgpa|marks|aggregate)\b', ql)
+            and any(w in ql for w in ('passed out year', 'passing year', 'year of passing', 'year and percentage'))
+        )
+        if is_grad_pct:
+            return 'B.Tech - 2018 to 2022 - 8.51 CGPA', max(score, 0.98)
+
+        # 7c. Specific passing year inquiry (Graduation -> 2022, 12th -> 2018, 10th -> 2016)
+        if re.search(r'\b(?:passing\s+year|passed\s+out\s+year|year\s+of\s+passing)\b', ql):
+            if re.search(r'\b(?:graduation|b\.?tech|degree)\b', ql):
+                return '2022', max(score, 0.98)
+            if re.search(r'\b(?:12th|diploma|hsc)\b', ql):
+                return '2018', max(score, 0.98)
+            if re.search(r'\b(?:10th|sslc|ssc)\b', ql):
+                return '2016', max(score, 0.98)
+
+        # 7d. Professional category & primary expertise
+        if re.search(r'\b(?:current\s+)?professional\s+category\b', ql):
+            return 'Experienced', max(score, 0.98)
+
+        if re.search(r'\bprimary\s+(?:area\s+of\s+)?(?:technical\s+)?expertise\b', ql):
+            if input_type in ('select', 'radio'):
+                return ('Back End 100%' if input_type == 'select' else 'Back End'), max(score, 0.98)
+            return 'Backend Development (Java, Spring Boot, Microservices, Cloud)', max(score, 0.98)
+
+        if re.search(r'\b(?:additional|remaining|extra)\s+months\s+(?:of\s+experience)?\b', ql):
+            return ('2 months' if input_type == 'select' else '2'), max(score, 0.98)
 
         # 8. Detect company / payroll company questions vs numeric / salary false positives
         is_company_q = bool(re.search(r'\b(current company|payroll company|which company|working at|current payroll|current employer)\b', ql) and

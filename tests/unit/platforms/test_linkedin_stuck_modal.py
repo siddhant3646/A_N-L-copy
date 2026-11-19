@@ -65,6 +65,47 @@ class TestLinkedInStuckModal(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("combinedText.includes('continue applying')", src)
         self.assertNotIn("dText.includes('continue applying')", src)
 
+    def test_first_pass_success_modal_intercept_defined(self):
+        """Verify FIRST-PASS success intercept exists and handles 'your application was sent' / 'Done' button."""
+        import inspect
+        src = inspect.getsource(self.agent._handle_scripted_fallback)
+        self.assertIn("FIRST-PASS: Success modal intercept", src)
+        self.assertIn("your application was sent", src)
+        self.assertIn("application submitted", src)
+        self.assertIn("LINKEDIN_SUCCESS_MODAL_CLOSED", src)
+
+    def test_form_handler_success_guard_defined(self):
+        """Verify handleLinkedInForm contains SUCCESS GUARD to prevent treating success screen as stuck form."""
+        import inspect
+        src = inspect.getsource(self.agent._handle_scripted_fallback)
+        self.assertIn("SUCCESS GUARD (form handler)", src)
+        self.assertIn("your application was sent", src)
+
+    async def test_close_linkedin_modal_sets_success_flag(self):
+        """Verify _close_linkedin_modal sets _last_modal_closed_was_success flag on DONE_CLICKED."""
+        mock_page = AsyncMock()
+        mock_page.evaluate = AsyncMock(return_value="DONE_CLICKED")
+        self.agent._page = mock_page
+
+        with patch("asyncio.sleep", AsyncMock()):
+            closed = await self.agent._close_linkedin_modal()
+
+        self.assertTrue(closed)
+        self.assertTrue(getattr(self.agent, "_last_modal_closed_was_success", False))
+
+    def test_noncompete_compliance_handling_in_script(self):
+        """Verify non-compete questions default to No and negative patterns precede positive intent."""
+        import inspect
+        src = inspect.getsource(self.agent._handle_scripted_fallback)
+        self.assertIn("non-compete", src)
+        self.assertIn("noncompete", src)
+        self.assertIn("shouldDefaultToNo", src)
+        # Verify word-boundary matching so 'agreement' does not match 'agree'
+        self.assertIn(r"\bagree\b", src)
+        # Verify checkbox group satisfaction logic
+        self.assertIn("isCheckboxRequired", src)
+        self.assertIn("siblingCbs.length > 1", src)
+
 
 if __name__ == "__main__":
     unittest.main()

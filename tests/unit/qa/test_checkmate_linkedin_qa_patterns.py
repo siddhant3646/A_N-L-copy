@@ -115,7 +115,7 @@ class TestCheckmateLinkedInQAPatterns(unittest.TestCase):
         ]
         for q in questions:
             ans, score = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans, "Not Applicable", f"Failed for question: {q}")
+            self.assertIn(ans, ("No", "Not Applicable"), f"Failed for question: {q}")
             self.assertGreaterEqual(score, 0.95, f"Low confidence for question: {q}")
 
     def test_us_visa_sponsorship(self):

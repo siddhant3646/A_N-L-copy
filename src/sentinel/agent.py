@@ -1128,7 +1128,7 @@ class SentinelAgent:
             return None
         if re.search(r'mentioned\s+skills|following\s+skills|skills\s+mentioned|as\s+per\s+(?:the\s+)?jd|below\s+skills|skills\s+below', q):
             return None
-        if any(word in q for word in ('describe', 'explain', 'briefly', 'infrastructure')):
+        if any(word in q for word in ('describe', 'explain', 'briefly', 'infrastructure', 'use case', 'use cases', 'provide')):
             return None
         # Certification/education questions mention technologies but ask about
         # credentials, not hands-on skill experience.
@@ -1285,6 +1285,56 @@ class SentinelAgent:
             if self._current_platform in ('linkedin', 'linkedin_form', 'naukri'):
                 return '3000000', 0.99
             return '30 LPA', 0.99
+
+        # Expected CTC with typo "excepted ctc"
+        if 'excepted' in question_lower and any(w in question_lower for w in ('ctc', 'salary', 'compensation', 'ectc')):
+            if self._current_platform in ('linkedin', 'linkedin_form', 'naukri'):
+                return '3000000', 0.99
+            return '30 LPA', 0.99
+
+        # Terraform remote state & infrastructure modules (prevent location state 'Karnataka' leakage)
+        if 'terraform' in question_lower and 'remote state' in question_lower:
+            return (
+                "Yes, authored reusable Terraform modules with remote S3 backend state locking via DynamoDB across environments."
+            ), 0.99
+
+        # Project management methodologies (Waterfall, Agile, Scrum, Kanban)
+        if any(w in question_lower for w in ('project management methodologies', 'methodologies have you used', 'methodologies you have used', 'management methodologies')) and any(w in question_lower for w in ('waterfall', 'agile', 'scrum', 'kanban', 'used', 'methodologies', 'hybrid agile')):
+            return "Agile, Scrum, Kanban", 0.99
+
+        # AI experiments, explorations & AI curiosity/readiness
+        if any(w in question_lower for w in ('ai experiments', 'ai explorations', 'ai curiosity', 'ai readiness')) or (
+            'ai' in question_lower and any(w in question_lower for w in ('experiments', 'explorations', 'curiosity'))
+        ):
+            return (
+                "Built production RAG pipelines with LangChain and vector databases, and developed autonomous agent workflows and evaluation frameworks."
+            ), 0.99
+
+        # Complex SQL query frequency (Daily / Regularly)
+        if 'frequently' in question_lower and 'sql' in question_lower and any(w in question_lower for w in ('write', 'query', 'queries')):
+            return "Daily", 0.99
+
+        # CITI project experience (Candidate has zero CITI experience)
+        if 'citi' in question_lower and any(w in question_lower for w in ('project', 'experience', 'worked', 'client')):
+            return "No", 0.99
+
+        # Feature stores (Feast/Tecton) & data versioning (DVC/LakeFS) (Candidate is Java backend SDE-2, zero MLOps tooling)
+        if any(w in question_lower for w in ('feature store', 'feature stores', 'feast', 'tecton', 'lakefs', 'dvc')) and any(w in question_lower for w in ('versioning', 'years', 'exp', 'experience')):
+            return ('0' if self._current_platform == 'linkedin' else '0 Years'), 0.99
+
+        # Kafka / RabbitMQ use cases (High-throughput event streaming)
+        if any(w in question_lower for w in ('kafka', 'rabbitmq')) and any(w in question_lower for w in ('use case', 'use cases', 'provide use cases')):
+            return (
+                "Yes, architected high-throughput event-driven microservices with Apache Kafka at Everbridge for distributed notifications handling 10M+ events daily with idempotent consumer processing, dead-letter queues, and schema validation."
+            ), 0.99
+
+        # Product vs Service based current company
+        if any(w in question_lower for w in ('product base or service', 'product based or service', 'product-based or service', 'product or service based', 'product or service-based')):
+            return "Product Based", 0.99
+
+        # Notice period explicit 2-digit number prompt (e.g. 7 days, 15 days, 30, 60 or 90 days Just put 2 digit number)
+        if 'notice period' in question_lower and any(w in question_lower for w in ('just put 2 digit', '2 digit number', 'two digit number', '7 days, 15 days', '7 days, 15')):
+            return "15", 0.99
 
         # Offline Women Networking Session (Candidate is male)
         if re.search(r'\b(?:offline\s*women|women\s*(?:in\s*tech\s*)?networking|women\s*only)\b', question_lower):
@@ -9650,8 +9700,8 @@ class SentinelAgent:
                     submitted = answer
                 elif _is_checkbox_group:
                     itype = 'checkbox'
-                    await self._indeed_set_checkboxes(frame, qid, qtext, opt_texts, answer or '')
-                    submitted = answer or 'Yes'
+                    pick = await self._indeed_set_checkboxes(frame, qid, qtext, opt_texts, answer or '')
+                    submitted = pick or answer or 'Yes'
                 elif q.get('hasRadios'):
                     itype = 'radio'
                     radio_answer = self._indeed_align_radio_answer(qtext, opt_texts, answer)
@@ -9869,6 +9919,7 @@ class SentinelAgent:
                 const target = box.querySelector('[data-sentinel-check-target="1"]');
                 if (target) target.click();
             }""", qid)
+        return pick
 
     async def _indeed_set_select(self, frame, qid: str, answer: str) -> None:
         await frame.evaluate("""([qid, answer]) => {
@@ -20337,7 +20388,7 @@ return resolveDynamic(bestMatch);
                                 // qa_results.csv 2026-10-30: option-order made "Bachelor of Arts (B.A.)"
                                 // win over B.Tech-style options, so engineering/tech degrees are now
                                 // preferred and arts degrees are only a last resort.
-                                if (lowerLabel.includes('education') || lowerLabel.includes('highest level') || lowerLabel.includes('qualification') || lowerLabel.includes('degree')) {
+                                if ((lowerLabel.includes('education') || lowerLabel.includes('highest level') || lowerLabel.includes('qualification') || lowerLabel.includes('degree')) && !lowerLabel.includes('field of study') && !lowerLabel.includes('discipline') && !lowerLabel.includes('major')) {
                                     const eduOptions = Array.from(select.options).map(o => ({ text: o.text, value: o.value, index: o.index }));
                                     const eduIsArts = (t) => /bachelor of arts|ba\\b|\\barts\\b/i.test(t);
                                     // 1st preference: bachelor-level tech/engineering degree (B.Tech/B.E.)
@@ -20677,6 +20728,9 @@ return resolveDynamic(bestMatch);
                                         }
                                         if (!fallbackOpt) {
                                             fallbackOpt = realOptions.find(o => /understand|agree|accept|acknowledge|confirm/i.test(o.text));
+                                        }
+                                        if (!fallbackOpt && (lowerLabel.includes('degree') || lowerLabel.includes('education'))) {
+                                            fallbackOpt = realOptions.find(o => /bachelor|b\\.tech|b\\.e|undergrad|college|bs\\b|b\\.s\\b|graduate/i.test(o.text) && !/master|post|jd\\b|md\\b|phd|doctor/i.test(o.text));
                                         }
                                         if (!fallbackOpt) {
                                             fallbackOpt = realOptions.find(o => !/fresher|entry[- ]?level|intern\\b|trainee/i.test(o.text)) || realOptions[0];
@@ -22255,7 +22309,9 @@ return resolveDynamic(bestMatch);
                                                               combinedContextText.includes('veteran') ||
                                                               combinedContextText.includes('non-compete') ||
                                                               combinedContextText.includes('noncompete') ||
-                                                              combinedContextText.includes('restrictive covenant');
+                                                              combinedContextText.includes('restrictive covenant') ||
+                                                              combinedContextText.includes('conflict of interest') ||
+                                                              combinedContextText.includes('cooling period');
                             
                             // Check if this is a privacy/consent/acknowledge/confirm checkbox
                             const isConsentCheckbox = !hasNegativeCheckboxIntent && (
@@ -22309,7 +22365,7 @@ return resolveDynamic(bestMatch);
                             // Check if checkbox is required in DOM
                             const isRequiredCheckbox = checkbox.required || 
                                                        checkbox.getAttribute('aria-required') === 'true' ||
-                                                       ancestors.some(a => a.querySelector && (a.querySelector('.artdeco-inline-feedback--error, [class*="error"]') || a.innerText.includes('*') || /this field is required/i.test(a.innerText)));
+                                                       (checkbox.parentElement && (checkbox.parentElement.querySelector('.artdeco-inline-feedback--error, [class*="error"]') || /this field is required/i.test(checkbox.parentElement.innerText)));
 
                             // Check if this is a "currently working here" checkbox in experience section
                             const isCurrentJobCheckbox = combinedContextText.includes('currently work') ||
@@ -22323,6 +22379,11 @@ return resolveDynamic(bestMatch);
                                                          combinedContextText.includes('ik werk hier');
                             
                             let shouldCheck = isConsentCheckbox || (!hasNegativeCheckboxIntent && (isAffirmativeLabel || isRequiredCheckbox));
+                            if (hasNegativeCheckboxIntent) {
+                                if (/\b(unsure|not sure|undecided|yes|agree|accept)\b/i.test(rawOptLabel) || /\b(unsure|not sure|undecided|yes)\b/i.test((labelText || '').toLowerCase())) {
+                                    shouldCheck = false;
+                                }
+                            }
                             if (isCurrentJobCheckbox) {
                                 // Find company name from any text input in this modal
                                 let companyVal = '';

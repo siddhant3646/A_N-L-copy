@@ -588,10 +588,10 @@
     "current_salary": {
       "patterns": [
         "what's your current ctc (cost to company)?",
-        "what\u2019s your current ctc (cost to company)?",
+        "what’s your current ctc (cost to company)?",
         "what is your current ctc (cost to company)?",
         "what's your current ctc (cost to company)",
-        "what\u2019s your current ctc (cost to company)",
+        "what’s your current ctc (cost to company)",
         "current ctc (cost to company)",
         "current ctc (cost to company)?",
         "ctc",
@@ -692,10 +692,10 @@
         "your exp-ctc",
         "your exp-ctc?",
         "what's your expected ctc (cost to company)?",
-        "what\u2019s your expected ctc (cost to company)?",
+        "what’s your expected ctc (cost to company)?",
         "what is your expected ctc (cost to company)?",
         "what's your expected ctc (cost to company)",
-        "what\u2019s your expected ctc (cost to company)",
+        "what’s your expected ctc (cost to company)",
         "expected ctc (cost to company)",
         "expected ctc (cost to company)?",
         "gross expected salary",
@@ -1267,7 +1267,7 @@
         "email me about other job openings",
         "email me about other job openings within",
         "email me about other job openings within the booking holding's entities and recruitment-related newsletters",
-        "email me about other job openings within the booking holding\u2019s entities and recruitment-related newsletters",
+        "email me about other job openings within the booking holding’s entities and recruitment-related newsletters",
         "recruitment-related newsletters",
         "recruitment related newsletters"
       ],
@@ -6799,8 +6799,8 @@
         "relocation",
         "relocate to",
         "willingness to travel",
-        "are you comfortable commuting to this job\u2019s location",
-        "are you comfortable commuting to this job\u2019s location?",
+        "are you comfortable commuting to this job’s location",
+        "are you comfortable commuting to this job’s location?",
         "comfortable relocating",
         "relocating",
         "relocating to",
@@ -12297,12 +12297,12 @@
         "can speak write and understand english"
       ],
       "category": "skills",
-      "default": "Advanced (C1/C2) \u2013 I can speak, write, and understand English fluently.",
+      "default": "Advanced (C1/C2) – I can speak, write, and understand English fluently.",
       "input_type_defaults": {
-        "radio": "Advanced (C1/C2) \u2013 I can speak, write, and understand English fluently.",
-        "select": "Advanced (C1/C2) \u2013 I can speak, write, and understand English fluently.",
-        "text": "Advanced (C1/C2) \u2013 I can speak, write, and understand English fluently.",
-        "textarea": "Advanced (C1/C2) \u2013 I can speak, write, and understand English fluently.",
+        "radio": "Advanced (C1/C2) – I can speak, write, and understand English fluently.",
+        "select": "Advanced (C1/C2) – I can speak, write, and understand English fluently.",
+        "text": "Advanced (C1/C2) – I can speak, write, and understand English fluently.",
+        "textarea": "Advanced (C1/C2) – I can speak, write, and understand English fluently.",
         "checkbox": "Yes",
         "number": "0"
       },
@@ -86272,7 +86272,7 @@
     },
     "current_org_description": {
       "category": "preference",
-      "default": "Fiserv \u2014 a global fintech company specializing in financial services technology",
+      "default": "Fiserv — a global fintech company specializing in financial services technology",
       "priority": 8,
       "patterns": [
         "briefly describe the focus of your current or last organization",
@@ -86282,10 +86282,10 @@
         "current company focus"
       ],
       "input_type_defaults": {
-        "textarea": "Fiserv \u2014 a global fintech company specializing in financial services technology",
-        "text": "Fiserv \u2014 a global fintech company specializing in financial services technology",
-        "radio": "Fiserv \u2014 a global fintech company specializing in financial services technology",
-        "select": "Fiserv \u2014 a global fintech company specializing in financial services technology",
+        "textarea": "Fiserv — a global fintech company specializing in financial services technology",
+        "text": "Fiserv — a global fintech company specializing in financial services technology",
+        "radio": "Fiserv — a global fintech company specializing in financial services technology",
+        "select": "Fiserv — a global fintech company specializing in financial services technology",
         "checkbox": "Yes",
         "number": ""
       }
@@ -86341,7 +86341,7 @@
       ],
       "input_type_defaults": {
         "textarea": "I worked on an AI Document Intelligence Platform that automated data extraction from complex PDFs using OCR and LLMs, serving 50+ enterprise clients at Fiserv.",
-        "text": "AI Document Intelligence Platform at Fiserv \u2014 OCR + LLM for automated PDF data extraction",
+        "text": "AI Document Intelligence Platform at Fiserv — OCR + LLM for automated PDF data extraction",
         "radio": "I worked on an AI Document Intelligence Platform that automated data extraction",
         "select": "I worked on an AI Document Intelligence Platform that automated data extraction from complex PDFs using OCR and LLMs",
         "checkbox": "Yes",
@@ -86645,7 +86645,7 @@
     },
     "problem_statement": {
       "category": "preference",
-      "default": "I contributed to solving document extraction bottlenecks at Fiserv \u2014 reducing manual processing time by 70% using an AI-powered pipeline combining OCR, LLMs, and microservices.",
+      "default": "I contributed to solving document extraction bottlenecks at Fiserv — reducing manual processing time by 70% using an AI-powered pipeline combining OCR, LLMs, and microservices.",
       "priority": 13,
       "patterns": [
         "using your past experience describe a problem statement you contributed to solving",
@@ -86654,10 +86654,10 @@
         "describe a problem you solved"
       ],
       "input_type_defaults": {
-        "textarea": "I contributed to solving document extraction bottlenecks at Fiserv \u2014 reducing manual processing time by 70% using an AI-powered pipeline combining OCR, LLMs, and microservices.",
+        "textarea": "I contributed to solving document extraction bottlenecks at Fiserv — reducing manual processing time by 70% using an AI-powered pipeline combining OCR, LLMs, and microservices.",
         "text": "Reduced manual document processing time by 70% with AI-powered OCR pipeline at Fiserv",
-        "radio": "I contributed to solving document extraction bottlenecks at Fiserv \u2014 reducing",
-        "select": "I contributed to solving document extraction bottlenecks at Fiserv \u2014 reducing manual processing time by 70% using an",
+        "radio": "I contributed to solving document extraction bottlenecks at Fiserv — reducing",
+        "select": "I contributed to solving document extraction bottlenecks at Fiserv — reducing manual processing time by 70% using an",
         "checkbox": "Yes",
         "number": ""
       }
@@ -86682,12 +86682,12 @@
         "specify"
       ],
       "category": "compliance",
-      "default": "I don\u2019t have a disability",
+      "default": "I don’t have a disability",
       "priority": 20,
       "input_type_defaults": {
-        "button": "I don\u2019t have a disability",
-        "radio": "I don\u2019t have a disability",
-        "select": "I don\u2019t have a disability",
+        "button": "I don’t have a disability",
+        "radio": "I don’t have a disability",
+        "select": "I don’t have a disability",
         "text": "No",
         "textarea": "No",
         "checkbox": "No",
@@ -88041,9 +88041,9 @@
     },
     "rating_scale_dsa": {
       "patterns": [
-        "rate your proficiency with data structures, algorithms, and design patterns. (1\u20135 scale)",
+        "rate your proficiency with data structures, algorithms, and design patterns. (1–5 scale)",
         "rate your proficiency with data structures",
-        "data structures, algorithms, and design patterns. (1\u20135 scale)"
+        "data structures, algorithms, and design patterns. (1–5 scale)"
       ],
       "category": "technical_screening",
       "default": "5",
@@ -88066,7 +88066,7 @@
     },
     "rating_scale_communication": {
       "patterns": [
-        "how would you rate your communication and stakeholder engagement skills? (scale of 1\u20135)",
+        "how would you rate your communication and stakeholder engagement skills? (scale of 1–5)",
         "rate your communication and stakeholder engagement skills"
       ],
       "category": "technical_screening",
@@ -88602,7 +88602,10 @@
         "solid state",
         "city",
         "city and state",
-        "current city"
+        "current city",
+        "remote state",
+        "terraform",
+        "state file"
       ]
     },
     "location_zip": {
@@ -91654,10 +91657,10 @@
         "monolithic and microservices architecture differences"
       ],
       "category": "skills",
-      "default": "Monolithic architecture bundles all business logic and database into a single codebase and deployment unit\u2014simpler to start but harder to scale and deploy independently. Microservices decompose functionality into domain-specific, loosely coupled services communicating via REST/gRPC/Kafka, enabling independent scalability, fault isolation, and autonomous deployments at the expense of distributed complexity.",
+      "default": "Monolithic architecture bundles all business logic and database into a single codebase and deployment unit—simpler to start but harder to scale and deploy independently. Microservices decompose functionality into domain-specific, loosely coupled services communicating via REST/gRPC/Kafka, enabling independent scalability, fault isolation, and autonomous deployments at the expense of distributed complexity.",
       "input_type_defaults": {
-        "text": "Monolithic architecture bundles all business logic and database into a single codebase and deployment unit\u2014simpler to start but harder to scale and deploy independently. Microservices decompose functionality into domain-specific, loosely coupled services communicating via REST/gRPC/Kafka, enabling independent scalability, fault isolation, and autonomous deployments at the expense of distributed complexity.",
-        "textarea": "Monolithic architecture bundles all business logic and database into a single codebase and deployment unit\u2014simpler to start but harder to scale and deploy independently. Microservices decompose functionality into domain-specific, loosely coupled services communicating via REST/gRPC/Kafka, enabling independent scalability, fault isolation, and autonomous deployments at the expense of distributed complexity.",
+        "text": "Monolithic architecture bundles all business logic and database into a single codebase and deployment unit—simpler to start but harder to scale and deploy independently. Microservices decompose functionality into domain-specific, loosely coupled services communicating via REST/gRPC/Kafka, enabling independent scalability, fault isolation, and autonomous deployments at the expense of distributed complexity.",
+        "textarea": "Monolithic architecture bundles all business logic and database into a single codebase and deployment unit—simpler to start but harder to scale and deploy independently. Microservices decompose functionality into domain-specific, loosely coupled services communicating via REST/gRPC/Kafka, enabling independent scalability, fault isolation, and autonomous deployments at the expense of distributed complexity.",
         "radio": "Microservices",
         "select": "Microservices",
         "checkbox": "Yes",
@@ -239024,15 +239027,15 @@
         "mention if any with ctc offered"
       ],
       "category": "salary",
-      "default": "None",
+      "default": "No",
       "priority": 20,
       "input_type_defaults": {
-        "text": "None",
-        "textarea": "Currently no other offers in hand; actively interviewing and available to join immediately upon completing notice period.",
-        "radio": "N/A",
-        "select": "None",
+        "text": "No",
+        "textarea": "Currently no other offers in hand; actively interviewing and available to join within notice period.",
+        "radio": "No",
+        "select": "No",
         "checkbox": "No",
-        "number": "N/A",
+        "number": "0",
         "select-location": "Bengaluru"
       }
     },
@@ -241015,10 +241018,10 @@
     },
     "country_phone_code_es": {
       "patterns": [
-        "c\u00f3digo del pa\u00eds",
+        "código del país",
         "codigo del pais",
         "codigo de pais",
-        "c\u00f3digo de pa\u00eds"
+        "código de país"
       ],
       "category": "personal_info",
       "default": "India (+91)",
@@ -241158,11 +241161,11 @@
     },
     "employee_referral_name_if_yes": {
       "patterns": [
-        "if you answered yes to the last question, please provide the employee\u2019s first and last name",
+        "if you answered yes to the last question, please provide the employee’s first and last name",
         "if you answered yes to the last question, please provide the employee's first and last name",
         "if you answered yes to the last question please provide the employee's first and last name",
         "please provide the employee's first and last name",
-        "please provide the employee\u2019s first and last name"
+        "please provide the employee’s first and last name"
       ],
       "category": "personal_info",
       "default": "N/A",
@@ -241633,14 +241636,14 @@
       "patterns": [
         "specify your relevant years of experience",
         "relevant years of experience",
-        "especifica tus a\u00f1os de experiencia relevantes",
-        "especifica tus a\u00f1os de experiencia",
-        "indica tus a\u00f1os de experiencia",
-        "a\u00f1os de experiencia relevantes",
-        "a\u00f1os de experiencia",
-        "selecciona tus a\u00f1os de experiencia",
-        "indique sus a\u00f1os de experiencia",
-        "experiencia relevante en a\u00f1os"
+        "especifica tus años de experiencia relevantes",
+        "especifica tus años de experiencia",
+        "indica tus años de experiencia",
+        "años de experiencia relevantes",
+        "años de experiencia",
+        "selecciona tus años de experiencia",
+        "indique sus años de experiencia",
+        "experiencia relevante en años"
       ],
       "category": "experience",
       "default": "4.2 Years",
@@ -241662,15 +241665,15 @@
       "patterns": [
         "gender",
         "gender self-identification",
-        "selecciona una opci\u00f3n gender",
-        "g\u00e9nero",
+        "selecciona una opción gender",
+        "género",
         "sexo",
-        "identidad de g\u00e9nero",
-        "con qu\u00e9 g\u00e9nero te identificas",
+        "identidad de género",
+        "con qué género te identificas",
         "con que genero te identificas",
-        "seleccione su g\u00e9nero",
-        "indique su g\u00e9nero",
-        "cu\u00e1l es su g\u00e9nero"
+        "seleccione su género",
+        "indique su género",
+        "cuál es su género"
       ],
       "category": "personal_info",
       "default": "Male",
@@ -242201,8 +242204,8 @@
         "current ctc (in lakhs)",
         "what is your current ctc in lpa",
         "what is your current ctc in lpa?",
-        "what\u2019s your current ctc (cost to company)",
-        "what\u2019s your current ctc (cost to company)?",
+        "what’s your current ctc (cost to company)",
+        "what’s your current ctc (cost to company)?",
         "what is your current ctc (cost to company)",
         "what is your current ctc (cost to company)?",
         "what is your current ctc (in inr)",
@@ -242248,8 +242251,8 @@
         "expected ctc (in lakhs)",
         "what is your expected ctc in lpa",
         "what is your expected ctc in lpa?",
-        "what\u2019s your expected ctc (cost to company)",
-        "what\u2019s your expected ctc (cost to company)?",
+        "what’s your expected ctc (cost to company)",
+        "what’s your expected ctc (cost to company)?",
         "what is your expected ctc (cost to company)",
         "what is your expected ctc (cost to company)?",
         "what is your expected ctc (in inr)",
@@ -242419,9 +242422,9 @@
     "current_salary_cost_to_company": {
       "patterns": [
         "what's your current ctc (cost to company)?",
-        "what\u2019s your current ctc (cost to company)?",
+        "what’s your current ctc (cost to company)?",
         "what's your current ctc (cost to company)",
-        "what\u2019s your current ctc (cost to company)",
+        "what’s your current ctc (cost to company)",
         "what is your current ctc (cost to company)?",
         "what is your current ctc (cost to company)",
         "current ctc (cost to company)",
@@ -242456,9 +242459,9 @@
     "expected_salary_cost_to_company": {
       "patterns": [
         "what's your expected ctc (cost to company)?",
-        "what\u2019s your expected ctc (cost to company)?",
+        "what’s your expected ctc (cost to company)?",
         "what's your expected ctc (cost to company)",
-        "what\u2019s your expected ctc (cost to company)",
+        "what’s your expected ctc (cost to company)",
         "what is your expected ctc (cost to company)?",
         "what is your expected ctc (cost to company)",
         "expected ctc (cost to company)",
@@ -242531,10 +242534,10 @@
     "monthly_fixed_salary_pay": {
       "patterns": [
         "what is your current monthly pay? (don't include variable)",
-        "what is your current monthly pay? (don\u2019t include variable)",
+        "what is your current monthly pay? (don’t include variable)",
         "what is your current monthly pay",
         "what is your monthly fixed salary? (don't include variable)",
-        "what is your monthly fixed salary? (don\u2019t include variable)",
+        "what is your monthly fixed salary? (don’t include variable)",
         "what is your monthly fixed salary",
         "monthly fixed salary",
         "current monthly pay",
@@ -243677,10 +243680,10 @@
       "patterns": [
         "what is the employee's name",
         "what is the employee's name?",
-        "what is the employee\u2019s name",
-        "what is the employee\u2019s name?",
+        "what is the employee’s name",
+        "what is the employee’s name?",
         "employee's name",
-        "employee\u2019s name",
+        "employee’s name",
         "name of the employee who referred you",
         "referring employee's name",
         "if yes, please indicate how you know the employee",
@@ -243724,7 +243727,7 @@
         "confirm if you are currently or formerly have been associated with deloitte",
         "associated with deloitte or any of its subsidiary entities",
         "associated with deloitte",
-        "independent auditor \u2013 deloitte",
+        "independent auditor – deloitte",
         "independent auditor - deloitte",
         "associated with deloitte or any of its subsidiary"
       ],
@@ -243820,9 +243823,9 @@
     },
     "ai_coding_tools_adoption_impact": {
       "patterns": [
-        "how has your team adopted ai coding tools \u2014 did you drive that adoption, and what was the impact on velocity or quality?",
+        "how has your team adopted ai coding tools — did you drive that adoption, and what was the impact on velocity or quality?",
         "how has your team adopted ai coding tools",
-        "ai coding tools \u2014 did you drive that adoption",
+        "ai coding tools — did you drive that adoption",
         "how has your team adopted ai coding tools?",
         "did you drive that adoption, and what was the impact on velocity or quality"
       ],
@@ -1215828,7 +1215831,7 @@
     },
     "behavioral_fixed_complex_issue_codebase": {
       "patterns": [
-        "in 2-3 sentences, describe a time you fixed a complex issue in a codebase or tech stack you didn\u2019t know well. how did you approach it, and did you use any ai-assisted tools?",
+        "in 2-3 sentences, describe a time you fixed a complex issue in a codebase or tech stack you didn’t know well. how did you approach it, and did you use any ai-assisted tools?",
         "in 2-3 sentences, describe a time you fixed a complex issue in a codebase or tech stack you didn't know well. how did you approach it, and did you use any ai-assisted tools?",
         "describe a time you fixed a complex issue in a codebase or tech stack",
         "describe a time you fixed a complex issue in a codebase",
@@ -1216335,12 +1216338,12 @@
     },
     "agoda_recruitment_data_consent": {
       "patterns": [
-        "do you agree to agoda\u2019s use of personal data from your application to improve our recruitment experience",
+        "do you agree to agoda’s use of personal data from your application to improve our recruitment experience",
         "do you agree to agoda's use of personal data from your application to improve our recruitment experience",
         "do you agree to agodas use of personal data from your application to improve our recruitment experience",
-        "do you agree to agoda\u2019s use of personal data",
+        "do you agree to agoda’s use of personal data",
         "do you agree to agoda's use of personal data",
-        "agoda\u2019s use of personal data",
+        "agoda’s use of personal data",
         "agoda's use of personal data",
         "share your data with third-party providers for recruitment purposes",
         "use of personal data from your application to improve our recruitment experience"
@@ -1216359,12 +1216362,12 @@
     },
     "booking_holdings_recruitment_newsletter": {
       "patterns": [
-        "email me about other job openings within the booking holding\u2019s entities and recruitment-related newsletters",
+        "email me about other job openings within the booking holding’s entities and recruitment-related newsletters",
         "email me about other job openings within the booking holdings entities and recruitment-related newsletters",
         "email me about other job openings within the booking holding's entities and recruitment-related newsletters",
         "email me about other job openings within the booking holdings entities",
         "other job openings within the booking holdings",
-        "other job openings within the booking holding\u2019s entities",
+        "other job openings within the booking holding’s entities",
         "recruitment-related newsletters",
         "recruitment newsletters"
       ],
@@ -1216843,7 +1216846,7 @@
     "ten_to_fifteen_years_gate": {
       "patterns": [
         "10-15 years of total experience",
-        "10\u201315 years of total experience",
+        "10–15 years of total experience",
         "candidates with 10-15 years",
         "10 to 15 years of experience"
       ],
@@ -1314307,8 +1314310,8 @@
     },
     "experience_gate_10_to_15_years": {
       "patterns": [
-        "we are looking for candidates with 10\u201315 years of total experience only. candidates with more than 15 years of experience will not be considered?",
-        "we are looking for candidates with 10\u201315 years of total experience only",
+        "we are looking for candidates with 10–15 years of total experience only. candidates with more than 15 years of experience will not be considered?",
+        "we are looking for candidates with 10–15 years of total experience only",
         "we are looking for candidates with 10-15 years of total experience only"
       ],
       "category": "experience",
@@ -1314325,7 +1314328,7 @@
     },
     "experience_req_4_to_9_years": {
       "patterns": [
-        "\u2022\t4-9 years of experience in full stack, frontend, or backend software development.",
+        "•\t4-9 years of experience in full stack, frontend, or backend software development.",
         "4-9 years of experience in full stack, frontend, or backend software development.",
         "4-9 years of experience in full stack, frontend, or backend software development",
         "4-9 years of experience in full stack"
@@ -1314344,7 +1314347,7 @@
     },
     "experience_backend_technologies_bullet": {
       "patterns": [
-        "\u2022\texperience with backend technologies such as node.js, java spring boot, python, or golang.",
+        "•\texperience with backend technologies such as node.js, java spring boot, python, or golang.",
         "experience with backend technologies such as node.js, java spring boot, python, or golang.",
         "experience with backend technologies such as node.js, java spring boot, python, or golang"
       ],
@@ -1314362,7 +1314365,7 @@
     },
     "git_branching_prs_code_reviews": {
       "patterns": [
-        "\u2022\thands-on experience with git, including branching strategies, pull requests, and code reviews.",
+        "•\thands-on experience with git, including branching strategies, pull requests, and code reviews.",
         "hands-on experience with git, including branching strategies, pull requests, and code reviews.",
         "hands-on experience with git, including branching strategies, pull requests, and code reviews"
       ],
@@ -1314380,7 +1314383,7 @@
     },
     "ai_assisted_tools_copilot_claude": {
       "patterns": [
-        "\u2022\thands-on experience with ai-assisted development tools such as github copilot and claude code to accelerate development, code reviews, and test generation.",
+        "•\thands-on experience with ai-assisted development tools such as github copilot and claude code to accelerate development, code reviews, and test generation.",
         "hands-on experience with ai-assisted development tools such as github copilot and claude code to accelerate development, code reviews, and test generation.",
         "hands-on experience with ai-assisted development tools such as github copilot and claude code"
       ],
@@ -1314493,7 +1314496,7 @@
     },
     "ctc_up_to_45_lpa": {
       "patterns": [
-        "is your current/expected ctc up to \u20b945 lpa?",
+        "is your current/expected ctc up to ₹45 lpa?",
         "is your current/expected ctc up to 45 lpa",
         "is your ctc up to 45 lpa",
         "is your current or expected ctc up to 45 lpa"
@@ -1316760,8 +1316763,8 @@
     },
     "exp_gate_over_5_years": {
       "patterns": [
-        "do you have 7\u201310 years of overall it experience?",
-        "do you have 7\u201310 years of overall it experience",
+        "do you have 7–10 years of overall it experience?",
+        "do you have 7–10 years of overall it experience",
         "do you have 7-10 years of overall it experience",
         "do you have 7 to 10 years of overall it experience",
         "do you have 6+ years of experience with node.js and typescript development?",
@@ -1317698,7 +1317701,7 @@
     },
     "data_privacy_consent_acknowledgment": {
       "patterns": [
-        "by submitting my application i acknowledge and consent to the data privacy policies of the westernacher group. i am particularly aware about the exchange of my information within the westernacher group, as well as that my data could be transferred to third countries. i understand that my application data may be stored for up to 24 months for statutory and recruitment\u2011related purposes. https://westernacher.com/wp-content/uploads/2022/02/data-protection-information.pdf",
+        "by submitting my application i acknowledge and consent to the data privacy policies of the westernacher group. i am particularly aware about the exchange of my information within the westernacher group, as well as that my data could be transferred to third countries. i understand that my application data may be stored for up to 24 months for statutory and recruitment‑related purposes. https://westernacher.com/wp-content/uploads/2022/02/data-protection-information.pdf",
         "by submitting my application i acknowledge and consent to the data privacy policies of the westernacher group",
         "by submitting my application i acknowledge and consent to the data privacy policies",
         "i acknowledge and consent to the data privacy policies",
@@ -1317828,6 +1317831,302 @@
         "textarea": "0 Years",
         "number": "0",
         "checkbox": "No"
+      }
+    },
+    "terraform_remote_state_modules": {
+      "patterns": [
+        "have you written reusable terraform modules with remote state for multiple environments?",
+        "have you written reusable terraform modules with remote state for multiple environments",
+        "have you written reusable terraform modules with remote state",
+        "written reusable terraform modules with remote state for multiple environments",
+        "written reusable terraform modules with remote state",
+        "terraform modules with remote state for multiple environments",
+        "terraform modules with remote state",
+        "terraform remote state for multiple environments",
+        "terraform remote state"
+      ],
+      "category": "technical",
+      "default": "Yes",
+      "priority": 25,
+      "input_type_defaults": {
+        "textarea": "Yes, authored reusable Terraform modules with remote S3 backend state locking via DynamoDB across dev, staging, and prod environments.",
+        "text": "Yes, authored reusable Terraform modules with remote S3 backend and DynamoDB state locking",
+        "radio": "Yes",
+        "checkbox": "Yes",
+        "select": "Yes",
+        "number": "1"
+      }
+    },
+    "project_management_methodologies": {
+      "patterns": [
+        "what project management methodologies have you used (waterfall, agile, hybrid agile, etc.)?",
+        "what project management methodologies have you used (waterfall, agile, hybrid agile, etc.)",
+        "what project management methodologies have you used?",
+        "what project management methodologies have you used",
+        "project management methodologies have you used (waterfall, agile, hybrid agile, etc.)",
+        "project management methodologies have you used",
+        "project management methodologies (waterfall, agile, hybrid agile, etc.)",
+        "what methodologies have you used (waterfall, agile, hybrid agile, etc.)",
+        "what methodologies have you used",
+        "project management methodologies used",
+        "methodologies have you used"
+      ],
+      "category": "technical",
+      "default": "Agile, Scrum, Kanban",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "Agile, Scrum, Kanban",
+        "textarea": "Agile, Scrum, and Kanban methodologies with bi-weekly sprint planning, daily standups, backlog grooming, and retrospectives.",
+        "radio": "Agile",
+        "select": "Agile",
+        "checkbox": "Agile",
+        "number": "0"
+      }
+    },
+    "ai_experiments_and_curiosity": {
+      "patterns": [
+        "what are your ai experiments/explorations? we want to understand your ai curiosity/readiness here.",
+        "what are your ai experiments/explorations? we want to understand your ai curiosity/readiness here",
+        "what are your ai experiments/explorations?",
+        "what are your ai experiments/explorations",
+        "what are your ai experiments explorations",
+        "what are your ai experiments",
+        "ai experiments/explorations",
+        "ai experiments explorations",
+        "ai curiosity/readiness",
+        "ai curiosity readiness",
+        "ai experiments and explorations"
+      ],
+      "category": "technical",
+      "default": "Built production RAG pipelines with LangChain and vector databases, and developed autonomous agent workflows and evaluation frameworks.",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "Built LLM RAG pipelines with LangChain and autonomous multi-agent workflows",
+        "textarea": "Built production RAG pipelines with LangChain, ChromaDB, and OpenAI/Gemma APIs. Experimented with autonomous agent loops, prompt engineering with self-reflection, and automated eval harnesses for code generation and verification.",
+        "radio": "RAG and autonomous agent workflows",
+        "select": "RAG and autonomous agent workflows",
+        "checkbox": "RAG and autonomous agent workflows",
+        "number": ""
+      }
+    },
+    "complex_sql_query_frequency": {
+      "patterns": [
+        "how frequently do you write complex sql queries?",
+        "how frequently do you write complex sql queries",
+        "frequently do you write complex sql queries",
+        "how often do you write complex sql queries?",
+        "how often do you write complex sql queries",
+        "frequency of writing complex sql queries",
+        "frequency of writing sql queries"
+      ],
+      "category": "skills",
+      "default": "Daily",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "Daily",
+        "textarea": "Daily, routinely write and optimize complex joins, window functions, and indexing strategies in PostgreSQL and MySQL.",
+        "radio": "Daily",
+        "select": "Daily",
+        "checkbox": "Daily",
+        "number": "1"
+      }
+    },
+    "citi_project_experience": {
+      "patterns": [
+        "have you got experience in working in citi project(when and how many months)",
+        "have you got experience in working in citi project",
+        "experience in working in citi project(when and how many months)",
+        "experience in working in citi project",
+        "working in citi project",
+        "experience in citi project",
+        "citi project experience",
+        "citi project"
+      ],
+      "category": "experience",
+      "default": "No",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "No",
+        "textarea": "No, I have not worked on CITI projects. My professional experience is at Everbridge building high-scale distributed systems.",
+        "radio": "No",
+        "select": "No",
+        "checkbox": "No",
+        "number": "0"
+      }
+    },
+    "mlops_feature_stores_and_versioning": {
+      "patterns": [
+        "years of exp in implementing feature stores (like feast or tecton) or data versioning tools (like dvc or lakefs)?",
+        "years of exp in implementing feature stores or data versioning tools",
+        "feature stores (like feast or tecton) or data versioning tools (like dvc or lakefs)",
+        "feature stores (like feast or tecton)",
+        "data versioning tools (like dvc or lakefs)",
+        "implementing feature stores (like feast or tecton)",
+        "feature stores like feast or tecton",
+        "data versioning tools like dvc or lakefs",
+        "feast or tecton",
+        "dvc or lakefs"
+      ],
+      "category": "experience",
+      "default": "0",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "0 Years",
+        "number": "0",
+        "radio": "0 Years",
+        "select": "0 Years",
+        "textarea": "0 Years",
+        "checkbox": "No"
+      }
+    },
+    "notice_period_bracket_two_digit_number": {
+      "patterns": [
+        "please confirm the notice period(7 days, 15 days, 30, 60 or 90 days just put 2 digit number)? 2 or 3 months candidates can ignore this role?",
+        "please confirm the notice period(7 days, 15 days, 30, 60 or 90 days just put 2 digit number)",
+        "confirm the notice period(7 days, 15 days, 30, 60 or 90 days just put 2 digit number)",
+        "please confirm the notice period(7 days, 15 days, 30, 60 or 90 days",
+        "notice period(7 days, 15 days, 30, 60 or 90 days just put 2 digit number)",
+        "notice period(7 days, 15 days, 30, 60 or 90 days",
+        "just put 2 digit number)? 2 or 3 months candidates can ignore this role",
+        "just put 2 digit number notice period"
+      ],
+      "category": "notice_period",
+      "default": "15",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "15",
+        "number": "15",
+        "textarea": "15",
+        "radio": "15",
+        "select": "15",
+        "checkbox": "15"
+      }
+    },
+    "product_or_service_based_current_company": {
+      "patterns": [
+        "are your currently working in product base or service based company?",
+        "are your currently working in product base or service based company",
+        "are you currently working in product base or service based company?",
+        "are you currently working in product base or service based company",
+        "are you working in a product based or service based company?",
+        "are you working in a product based or service based company",
+        "currently working in product base or service based company",
+        "product base or service based company?",
+        "product base or service based company",
+        "product based or service based company?",
+        "product based or service based company"
+      ],
+      "category": "employment",
+      "default": "Product Based",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "Product Based",
+        "textarea": "Product Based (Everbridge)",
+        "radio": "Product Based",
+        "select": "Product Based",
+        "checkbox": "Product Based",
+        "number": "0"
+      }
+    },
+    "kafka_rabbitmq_use_cases": {
+      "patterns": [
+        "have you worked on apache kafka or rabbitmq? provide use cases.",
+        "have you worked on apache kafka or rabbitmq? provide use cases",
+        "have you worked on apache kafka or rabbitmq provide use cases",
+        "worked on apache kafka or rabbitmq? provide use cases",
+        "kafka or rabbitmq? provide use cases",
+        "kafka or rabbitmq provide use cases",
+        "apache kafka or rabbitmq provide use cases",
+        "kafka use cases",
+        "kafka use case"
+      ],
+      "category": "technical",
+      "default": "Yes, architected high-throughput event-driven microservices with Apache Kafka at Everbridge for distributed notifications handling 10M+ events daily with idempotent consumer processing, dead-letter queues, and schema validation.",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "Yes, used Apache Kafka for event streaming and distributed messaging handling 10M+ events daily.",
+        "textarea": "Yes, architected high-throughput event-driven microservices with Apache Kafka at Everbridge for distributed notifications handling 10M+ events daily with idempotent consumer processing, dead-letter queues, and schema validation.",
+        "radio": "Yes",
+        "select": "Yes",
+        "checkbox": "Yes",
+        "number": "1"
+      }
+    },
+    "excepted_ctc_spelling_typo": {
+      "patterns": [
+        "what is excepted ctc?",
+        "what is excepted ctc",
+        "what is excepted salary?",
+        "what is excepted salary",
+        "excepted ctc?",
+        "excepted ctc",
+        "excepted salary?",
+        "excepted salary",
+        "what is your excepted ctc?",
+        "what is your excepted ctc",
+        "what is your excepted salary?",
+        "what is your excepted salary",
+        "excepted annual ctc",
+        "excepted compensation"
+      ],
+      "category": "salary",
+      "default": "30 LPA",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "3000000",
+        "text_inr": "3000000",
+        "text_lpa": "30 LPA",
+        "number": "3000000",
+        "radio": "30",
+        "select": "30 LPA",
+        "textarea": "30 LPA",
+        "checkbox": "30 LPA"
+      }
+    },
+    "associate_subsidiary_company_ever_before": {
+      "patterns": [
+        "have you worked with exlservice.com (i) pvt. ltd. or any associate / subsidiary company ever before : if 'yes' then please mention your employee id : tenure : from (dd/mm/yy) _______________ to (dd/mm/yy) _________________",
+        "have you worked with exlservice.com (i) pvt. ltd. or any associate / subsidiary company ever before",
+        "have you worked with exlservice.com or any associate / subsidiary company ever before",
+        "have you worked with exlservice.com",
+        "associate / subsidiary company ever before",
+        "associate or subsidiary company ever before",
+        "any associate / subsidiary company ever before",
+        "any associate or subsidiary company ever before"
+      ],
+      "category": "compliance",
+      "default": "No",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "No",
+        "textarea": "No",
+        "radio": "No",
+        "select": "No",
+        "checkbox": "No",
+        "number": "0"
+      }
+    },
+    "employee_id_if_no_enter_na": {
+      "patterns": [
+        "if response to above question is yes, please provide your employee id. if no, enter na",
+        "if response to above question is yes, please provide your employee id. if no enter na",
+        "if response to above question is yes please provide your employee id. if no, enter na",
+        "if response to above question is yes please provide your employee id",
+        "please provide your employee id. if no, enter na",
+        "please provide your employee id if no enter na",
+        "if no, enter na",
+        "if no enter na"
+      ],
+      "category": "compliance",
+      "default": "NA",
+      "priority": 25,
+      "input_type_defaults": {
+        "text": "NA",
+        "textarea": "NA",
+        "radio": "NA",
+        "select": "NA",
+        "checkbox": "NA",
+        "number": "0"
       }
     }
   },

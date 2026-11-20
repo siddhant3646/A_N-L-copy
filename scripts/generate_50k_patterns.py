@@ -340,7 +340,7 @@ def generate_non_technical_patterns(
         ("current_employer_name", "who is your current employer or organization", "Everbridge"),
         ("current_job_title", "what is your current designation or job title", "Software Engineer 2 (SDE-2)"),
         ("current_employment_type", "what is your current employment type permanent or contract", "Full-time Permanent"),
-        ("total_software_engineering_exp", "what is your total professional software engineering experience", "4.2 Years"),
+        ("total_software_engineering_exp", "what is your total professional software engineering experience", "4.5 Years"),
         ("team_size_current_role", "what is the size of your current engineering team", "6-10 engineers"),
         ("reason_for_job_change", "what is your primary reason for seeking a job change", "Seeking new technical challenges, career advancement, and high-impact distributed systems engineering opportunities"),
         ("individual_contributor_vs_lead", "are you an individual contributor or people manager", "Individual Contributor (SDE-2)"),
@@ -370,7 +370,7 @@ def generate_non_technical_patterns(
                     "default": emp_ans,
                     "priority": 9,
                     "input_type_defaults": {
-                        "radio": "4.2" if "4.2" in emp_ans else "Yes",
+                        "radio": "4.5" if "4.5" in emp_ans else "Yes",
                         "select": emp_ans,
                         "text": emp_ans,
                         "textarea": emp_ans
@@ -426,15 +426,15 @@ def generate_technical_patterns(
                     new_patterns[pid1] = {
                         "patterns": trigs1,
                         "category": "experience",
-                        "default": "4.2 Years",
+                        "default": "4.5 Years",
                         "priority": 10,
                         "negative_patterns": ["salary", "ctc", "notice period", "expected ctc", "current ctc"],
                         "input_type_defaults": {
-                            "radio": "4.2",
-                            "select": "4.2 Years",
-                            "text": "4.2 Years",
-                            "number": "4.2",
-                            "textarea": f"4.2 Years of professional experience applying {tech_name} for {feat_name}."
+                            "radio": "4.5",
+                            "select": "4.5 Years",
+                            "text": "4.5 Years",
+                            "number": "4.5",
+                            "textarea": f"4.5 Years of professional experience applying {tech_name} for {feat_name}."
                         }
                     }
 

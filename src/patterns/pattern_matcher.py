@@ -18,7 +18,7 @@ CATEGORY_KEYWORDS = {
     'salary': ['ctc', 'salary', 'compensation', 'package', 'lpa', 'inr', 'pay', 'cctc', 'ectc', 'per annum', 'annual', 'fixed', 'variable', 'take home', 'monthly', 'expectation', 'expectations'],
     'experience': ['experience', 'years', 'months', 'worked', 'tenure', 'yrs', 'exp', 'total exp'],
     'notice_period': ['notice', 'serving', 'join', 'availability', 'np', 'lwd', 'last working day', 'buyout', 'negotiable'],
-    'location': ['location', 'city', 'relocate', 'preferred location', 'based in', 'located in', 'commute', 'relocation', 'locality', 'zone', 'residential', 'neighborhood'],
+    'location': ['location', 'city', 'relocate', 'preferred location', 'based in', 'located in', 'commute', 'relocation', 'locality', 'zone', 'residential', 'neighborhood', 'residing', 'reside', 'bangalore', 'bengaluru', 'where in'],
     'skills': ['proficiency', 'rate', 'scale', 'tech stack', 'libraries', 'database', 'dsa', 'algorithms', 'knowledge', 'framework', 'siem', 'soc', 'threat'],
     'yes_no': ['willing', 'comfortable', 'open to', 'are you', 'do you', 'have you', 'can you', 'ok to', 'okay'],
     'work_mode': ['remote', 'hybrid', 'wfh', 'wfo', 'work from', 'days working', 'office'],
@@ -233,7 +233,7 @@ class PatternMatcher:
         # 0a. Privacy & Data Consent safety guard (prevent number hijacking e.g. "for up to 2 years")
         is_privacy_consent = bool(re.search(r'\b(privacy policy|data consent|allowing .* contact|contact me about future|future job opportunities|personal data|use of personal data)\b', ql))
         if is_privacy_consent:
-            return ('Yes' if (input_type in ('radio', 'checkbox', 'select') or al in ('4', '4.2', '5', '50', '2')) else answer), max(score, 0.98)
+            return ('Yes' if (input_type in ('radio', 'checkbox', 'select') or al in ('4', '4.5', '5', '50', '2')) else answer), max(score, 0.98)
 
         # 0b. Offers in Hand safety guard (prevent current CTC hijacking e.g. "mention if any with CTC offered")
         is_offers_in_hand = bool(re.search(r'\b(offers? in hand|competing offers?|other offers?)\b', ql))
@@ -364,7 +364,7 @@ class PatternMatcher:
 
         # 0j9. System Design years of experience
         if re.search(r'(?:no\.?\s*of\s*years?|years?|yoe|exp|experience)\b.*(?:system\s*design|hld|lld)|(?:system\s*design|hld|lld).*(?:no\.?\s*of\s*years?|years?|yoe|exp|experience)', ql) and not any(w in ql for w in ('do you have', 'have you', 'are you')):
-            return ('4' if input_type == 'number' or self.patterns.get('platform') == 'linkedin' else '4.2 Years'), max(score, 0.98)
+            return ('4.5' if input_type == 'number' else '4.5 Years'), max(score, 0.98)
 
         # 0j10. Software development practices / lifecycle
         if re.search(r'(?:software\s*development|sdlc)\s*(?:practices|lifecycle|methodolog)', ql) or ('practices' in ql and 'lifecycle' in ql):
@@ -427,7 +427,7 @@ class PatternMatcher:
                 reqs.append(('max', 0.0, float(m.group(1))))
 
             if reqs:
-                candidate_years = 4.2
+                candidate_years = 4.5
                 gate_passed = True
                 for kind, lower, upper in reqs:
                     if kind == 'range':
@@ -444,8 +444,8 @@ class PatternMatcher:
                             break
                 return ('Yes' if gate_passed else 'No'), max(score, 0.98)
 
-        # Guard against returning numeric "4.2 Years" / "4" for "Do you have ... experience" questions that expect a descriptive or Yes/No answer
-        if al in ('4', '4.2', '4.2 Years', '4 Years') and not asks_quantity:
+        # Guard against returning numeric "4.5 Years" / "4" for "Do you have ... experience" questions that expect a descriptive or Yes/No answer
+        if al in ('4', '4.5', '4.5 Years', '4 Years') and not asks_quantity:
             if re.match(r'^(?:do\s+you|have\s+you|are\s+you|can\s+you|will\s+you|would\s+you)\b', ql.strip()):
                 return ('Yes' if input_type in ('radio', 'checkbox', 'select') else 'Yes, extensive hands-on experience in production environments.'), max(score, 0.95)
 
@@ -500,7 +500,7 @@ class PatternMatcher:
         # 0r. Rating scale (1-5) bounded proficiency (guard against 1-10 or experience overrides)
         is_rating_scale_5 = bool(re.search(r'\b(rate\s+(your\s+)?proficiency|proficiency\s*\(1[-–]5\)|rate\s+(yourself\s+)?(1[-–]5|1\s+to\s+5)|scale\s+of\s+(?:1\s*(?:to|[-–])\s*)?5|out\s+of\s+5|\/5|rating\s*\(1[-–]5\)|scale\s+1[-–]5)\b', ql) or ('scale of 1-5' in ql) or ('scale of 1 to 5' in ql) or ('scale of 5' in ql) or ('out of 5' in ql))
         if is_rating_scale_5 and not bool(re.search(r'\b(how many years)\b', ql)):
-            if al in ('8/10', '9/10', '10/10', '7/10', '8', '9', '10', '4.2', '4.2 Years', '4 Years', 'Yes', 'No') or '/' in al or not al:
+            if al in ('8/10', '9/10', '10/10', '7/10', '8', '9', '10', '4.5', '4.5 Years', '4 Years', 'Yes', 'No') or '/' in al or not al:
                 return '5', max(score, 0.98)
 
         # 0b. Restrictive covenants / Non-compete compliance.
@@ -703,13 +703,13 @@ class PatternMatcher:
         if any(d in ql for d in ('data structures', 'dsa', 'algorithms', 'data structure')) and any(b in ql for b in ('give brief', 'brief on', 'give a brief', 'describe', 'briefly explain', 'briefly describe', 'summary of')) and 'lru' not in ql:
             if input_type in ('radio', 'select', 'checkbox'):
                 return 'Yes', max(score, 0.98)
-            return 'Yes, strong foundation in Data Structures and Algorithms with 4.2 years of backend engineering experience. Proficient in Trees, Graphs, Dynamic Programming, Hash Maps, Heaps, and optimizing time and space complexity in distributed systems.', max(score, 0.98)
+            return 'Yes, strong foundation in Data Structures and Algorithms with 4.5 years of backend engineering experience. Proficient in Trees, Graphs, Dynamic Programming, Hash Maps, Heaps, and optimizing time and space complexity in distributed systems.', max(score, 0.98)
 
         # Experience in Java / Go / Rust
         if 'java' in ql and any(l in ql for l in ('go', 'rust')) and any(e in ql for e in ('experience', 'years')):
             if input_type == 'number':
-                return '4.2', max(score, 0.98)
-            return '4.2 Years', max(score, 0.98)
+                return '4.5', max(score, 0.98)
+            return '4.5 Years', max(score, 0.98)
 
         # Joining timeline with explicit mention in days
         if any(w in ql for w in ('how soon', 'how quickly', 'when')) and 'join' in ql and any(d in ql for d in ('in days', 'mention in days', 'number of days')):
@@ -847,7 +847,7 @@ class PatternMatcher:
         is_conditional_q = bool(re.search(r'\b(if\s+(yes|any|applicable|so)|details\s+if\s+any|please\s+(specify|describe|explain)\s+if)\b', ql))
         # Procedural "how do you test/verify/architect ..." prompts are open-ended
         # essays even though they contain "do you".  Without this carve-out a bare
-        # technology-name pattern ("spring boot") answers them with "4.2 Years".
+        # technology-name pattern ("spring boot") answers them with "4.5 Years".
         # "rate" is excluded so rating scales keep their numeric answer.
         is_procedural_q = bool(re.search(
             r'\bhow (?:do|would|will|can|should) you\b.{0,60}\b'
@@ -868,7 +868,7 @@ class PatternMatcher:
         is_na_answer = al.strip().lower() in ('n/a', 'none', 'na', 'not applicable', 'not required')
 
         is_textarea_essay = is_open_ended_q and not is_simple_field_q and not is_na_answer
-        if is_textarea_essay and (al in ('4', '4.2', '5', '9', '10', '4.2 Years', '5 Years', 'Yes', 'No') or len(al) < 15):
+        if is_textarea_essay and (al in ('4', '4.5', '5', '9', '10', '4.5 Years', '5 Years', 'Yes', 'No') or len(al) < 15):
             if input_type in ('radio', 'checkbox'):
                 # An essay cannot be selected from fixed options; these controls
                 # only ever offer an affirmative choice for a "how do you ..." prompt.
@@ -930,7 +930,7 @@ class PatternMatcher:
         is_company_q = bool(re.search(r'\b(current company|payroll company|which company|working at|current payroll|current employer)\b', ql) and
                            not re.search(r'\b(relative|family|experience|years|how many|early release|resign|notice|buy ?out|negotiable|equity|stock|shares|esop|bonus|holding|hold|noc|relieving|payslip|salary slip|letter|form 16|tax|document|can you provide|provide)\b', ql))
         if is_company_q:
-            if re.search(r'^\d+$', al) or al.lower() in ('yes', 'no', '4.2', '4.2 years', '4 years'):
+            if re.search(r'^\d+$', al) or al.lower() in ('yes', 'no', '4.5', '4.5 years', '4 years'):
                 return 'Everbridge', max(score, 0.98)
 
         # 9. Detect GitHub / portfolio link in text inputs
@@ -940,7 +940,7 @@ class PatternMatcher:
         if is_portfolio_link:
             if input_type in ('radio', 'checkbox'):
                 return 'Yes', max(score, 0.98)
-            if al.lower() in ('yes', 'true', '4', '4.2', '4.2 years', '5') or not al.startswith('http'):
+            if al.lower() in ('yes', 'true', '4', '4.5', '4.5 years', '5') or not al.startswith('http'):
                 return 'https://siddhant3646.github.io/Portfolio/', max(score, 0.98)
             return al, max(score, 0.98)
 
@@ -999,7 +999,7 @@ class PatternMatcher:
             if al.lower() in ('yes', 'true') or (al == '1' and is_yes_no) or (
                 not re.search(r'\d', al) and len(al) <= 20
             ):
-                return '4.2 Years', max(score, 0.95)
+                return '4.5 Years', max(score, 0.95)
             return answer, score
 
         if input_type in ('radio', 'checkbox'):
@@ -1030,7 +1030,7 @@ class PatternMatcher:
                     return 'Yes', max(score, 0.95)
 
         if is_yes_no and not is_num_years:
-            # If answer is purely numeric experience (e.g. "4.2", "4.2 Years", "<5 years", "4-5 years") or notice period days ("15")
+            # If answer is purely numeric experience (e.g. "4.5", "4.5 Years", "<5 years", "4-5 years") or notice period days ("15")
             if is_purely_numeric:
                 if is_quantity_q:
                     return answer, max(score, 0.95)

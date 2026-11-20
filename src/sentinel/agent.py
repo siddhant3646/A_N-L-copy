@@ -53,115 +53,115 @@ ASYNC_JOB_KEYWORDS = [
 ]
 
 # Candidate's total professional experience, used for threshold/eligibility gates.
-CANDIDATE_TOTAL_YEARS = 4.2
+CANDIDATE_TOTAL_YEARS = 4.5
 
 # Skill-specific years of experience. Policy (audit instruction): EVERY tech
 # experience question is answered with the candidate's total experience —
-# "4.2 Years" (default platforms) or "4" (LinkedIn/Indeed/Hirist) — so all
-# tech-stack values resolve to 4.2. Zero is reserved for non-tech roles,
+# "4.5 Years" (all platforms except LinkedIn) or "4" (LinkedIn numeric-only) —
+# so all tech-stack values resolve to 4.5. Zero is reserved for non-tech roles,
 # business domains, and enterprise legacy systems outside the candidate's
 # software stack. Keys are lower-case; values are years.
 SKILL_EXPERIENCE_YEARS = {
     # Core backend / Java
-    "java": 4.2, "java 8": 4.2, "java 11": 4.2, "java 17": 4.2,
-    "spring": 4.2, "spring boot": 4.2, "springboot": 4.2, "spring mvc": 4.2,
-    "spring security": 4.2, "hibernate": 4.2, "jpa": 4.2, "junit": 4.2,
-    "microservices": 4.2, "microservice": 4.2, "rest": 4.2,
-    "rest api": 4.2, "rest apis": 4.2, "restful": 4.2, "api": 4.2, "apis": 4.2,
-    "kafka": 4.2, "apache kafka": 4.2, "redis": 4.2, "rabbitmq": 4.2,
-    "postgresql": 4.2, "postgres": 4.2, "mysql": 4.2, "oracle sql": 4.2,
-    "sql server": 4.2, "ms sql server": 4.2, "sql": 4.2, "nosql": 4.2,
-    "mongodb": 4.2, "elasticsearch": 4.2, "database": 4.2, "databases": 4.2,
-    "relational database": 4.2, "relational databases": 4.2,
-    "data modeling": 4.2, "data model": 4.2,
-    "event driven": 4.2, "event-driven": 4.2,
+    "java": 4.5, "java 8": 4.5, "java 11": 4.5, "java 17": 4.5,
+    "spring": 4.5, "spring boot": 4.5, "springboot": 4.5, "spring mvc": 4.5,
+    "spring security": 4.5, "hibernate": 4.5, "jpa": 4.5, "junit": 4.5,
+    "microservices": 4.5, "microservice": 4.5, "rest": 4.5,
+    "rest api": 4.5, "rest apis": 4.5, "restful": 4.5, "api": 4.5, "apis": 4.5,
+    "kafka": 4.5, "apache kafka": 4.5, "redis": 4.5, "rabbitmq": 4.5,
+    "postgresql": 4.5, "postgres": 4.5, "mysql": 4.5, "oracle sql": 4.5,
+    "sql server": 4.5, "ms sql server": 4.5, "sql": 4.5, "nosql": 4.5,
+    "mongodb": 4.5, "elasticsearch": 4.5, "database": 4.5, "databases": 4.5,
+    "relational database": 4.5, "relational databases": 4.5,
+    "data modeling": 4.5, "data model": 4.5,
+    "event driven": 4.5, "event-driven": 4.5,
     # Frontend / full stack
-    "react": 4.2, "react.js": 4.2, "reactjs": 4.2, "react js": 4.2,
-    "angular": 4.2, "angularjs": 4.2, "vue": 4.2, "vue.js": 4.2, "rust": 4.2,
-    "javascript": 4.2, "typescript": 4.2, "html": 4.2, "html5": 4.2,
-    "css": 4.2, "css3": 4.2, "frontend": 4.2, "front end": 4.2,
-    "full stack": 4.2, "fullstack": 4.2, "full-stack": 4.2,
-    "node": 4.2, "node.js": 4.2, "nodejs": 4.2, "express": 4.2,
-    "jquery": 4.2, "bootstrap": 4.2, "redux": 4.2,
+    "react": 4.5, "react.js": 4.5, "reactjs": 4.5, "react js": 4.5,
+    "angular": 4.5, "angularjs": 4.5, "vue": 4.5, "vue.js": 4.5, "rust": 4.5,
+    "javascript": 4.5, "typescript": 4.5, "html": 4.5, "html5": 4.5,
+    "css": 4.5, "css3": 4.5, "frontend": 4.5, "front end": 4.5,
+    "full stack": 4.5, "fullstack": 4.5, "full-stack": 4.5,
+    "node": 4.5, "node.js": 4.5, "nodejs": 4.5, "express": 4.5,
+    "jquery": 4.5, "bootstrap": 4.5, "redux": 4.5,
     # Python / data engineering
-    "python": 4.2, "pandas": 4.2, "numpy": 4.2, "pyspark": 4.2,
-    "spark": 4.2, "apache spark": 4.2, "flink": 4.2, "apache flink": 4.2,
-    "airflow": 4.2, "apache airflow": 4.2, "dbt": 4.2, "etl": 4.2,
-    "data pipeline": 4.2, "data pipelines": 4.2, "data platform": 4.2,
-    "data platform architecture": 4.2, "data governance": 4.2,
+    "python": 4.5, "pandas": 4.5, "numpy": 4.5, "pyspark": 4.5,
+    "spark": 4.5, "apache spark": 4.5, "flink": 4.5, "apache flink": 4.5,
+    "airflow": 4.5, "apache airflow": 4.5, "dbt": 4.5, "etl": 4.5,
+    "data pipeline": 4.5, "data pipelines": 4.5, "data platform": 4.5,
+    "data platform architecture": 4.5, "data governance": 4.5,
     # Cloud / DevOps
-    "aws": 4.2, "amazon web services": 4.2, "aws lambda": 4.2, "lambda": 4.2,
-    "azure": 4.2, "gcp": 4.2, "google cloud": 4.2, "public cloud": 4.2,
-    "cloud": 4.2, "docker": 4.2, "kubernetes": 4.2, "helm": 4.2,
-    "helm charts": 4.2, "terraform": 4.2, "jenkins": 4.2,
-    "ci/cd": 4.2, "cicd": 4.2, "git": 4.2, "github": 4.2,
+    "aws": 4.5, "amazon web services": 4.5, "aws lambda": 4.5, "lambda": 4.5,
+    "azure": 4.5, "gcp": 4.5, "google cloud": 4.5, "public cloud": 4.5,
+    "cloud": 4.5, "docker": 4.5, "kubernetes": 4.5, "helm": 4.5,
+    "helm charts": 4.5, "terraform": 4.5, "jenkins": 4.5,
+    "ci/cd": 4.5, "cicd": 4.5, "git": 4.5, "github": 4.5,
     # Testing
-    "playwright": 4.2, "selenium": 4.2, "testing": 4.2, "unit testing": 4.2,
-    "test automation": 4.2, "automation framework": 4.2,
+    "playwright": 4.5, "selenium": 4.5, "testing": 4.5, "unit testing": 4.5,
+    "test automation": 4.5, "automation framework": 4.5,
     # AI / ML
-    "machine learning": 4.2, "ml": 4.2, "artificial intelligence": 4.2,
-    "ai": 4.2, "ai/ml": 4.2, "genai": 4.2, "generative ai": 4.2,
-    "generative ai/ agentic ai": 4.2, "llm": 4.2, "llms": 4.2,
-    "large language model": 4.2, "large language models": 4.2,
-    "rag": 4.2, "retrieval augmented generation": 4.2,
-    "retrieval-augmented generation": 4.2, "langchain": 4.2,
-    "langgraph": 4.2, "llamaindex": 4.2, "ai agents": 4.2,
-    "agentic ai": 4.2, "agenctic ai": 4.2, "agentic workflows": 4.2,
-    "ai agent": 4.2, "prompt engineering": 4.2,
-    "vector database": 4.2, "vector databases": 4.2,
-    "ai tools": 4.2, "ai coding tools": 4.2, "copilot": 4.2,
-    "github copilot": 4.2, "claude": 4.2, "chatgpt": 4.2, "openai": 4.2,
-    "llm application": 4.2, "llm applications": 4.2,
-    "aws bedrock": 4.2, "bedrock": 4.2, "cloud ai": 4.2,
+    "machine learning": 4.5, "ml": 4.5, "artificial intelligence": 4.5,
+    "ai": 4.5, "ai/ml": 4.5, "genai": 4.5, "generative ai": 4.5,
+    "generative ai/ agentic ai": 4.5, "llm": 4.5, "llms": 4.5,
+    "large language model": 4.5, "large language models": 4.5,
+    "rag": 4.5, "retrieval augmented generation": 4.5,
+    "retrieval-augmented generation": 4.5, "langchain": 4.5,
+    "langgraph": 4.5, "llamaindex": 4.5, "ai agents": 4.5,
+    "agentic ai": 4.5, "agenctic ai": 4.5, "agentic workflows": 4.5,
+    "ai agent": 4.5, "prompt engineering": 4.5,
+    "vector database": 4.5, "vector databases": 4.5,
+    "ai tools": 4.5, "ai coding tools": 4.5, "copilot": 4.5,
+    "github copilot": 4.5, "claude": 4.5, "chatgpt": 4.5, "openai": 4.5,
+    "llm application": 4.5, "llm applications": 4.5,
+    "aws bedrock": 4.5, "bedrock": 4.5, "cloud ai": 4.5,
     # Tech stack outside Everbridge work: still answered with the total
-    # experience (4.2 / 4 per platform) — no tech skill returns 0.
+    # experience (4.5 / 4 per platform) — no tech skill returns 0.
     # C#/.NET stay out of the map on purpose: audited JSON patterns
     # (R4 rule, test_excluded_questions_maintain_total_experience) already
     # answer those with the total experience.
-    "go": 4.2, "golang": 4.2, "ruby": 4.2, "php": 4.2,
-    "django": 4.2, "flask": 4.2, "fastapi": 4.2, "next.js": 4.2,
-    "nextjs": 4.2, "graphql": 4.2, "salesforce": 4.2,
+    "go": 4.5, "golang": 4.5, "ruby": 4.5, "php": 4.5,
+    "django": 4.5, "flask": 4.5, "fastapi": 4.5, "next.js": 4.5,
+    "nextjs": 4.5, "graphql": 4.5, "salesforce": 4.5,
     "jd edwards": 0.0, "jde": 0.0, "dft": 0.0, "physical design": 0.0,
-    "coveo": 4.2, "coveo search": 4.2, "claude agent sdk": 4.2,
-    "sdet": 0.0, "ssis": 4.2, "eventbridge": 4.2, "wms": 0.0,
+    "coveo": 4.5, "coveo search": 4.5, "claude agent sdk": 4.5,
+    "sdet": 0.0, "ssis": 4.5, "eventbridge": 4.5, "wms": 0.0,
     "rgm": 0.0, "mmm": 0.0, "market mix modeling": 0.0,
     "market mix modelling": 0.0, "cpg": 0.0, "fmcg": 0.0,
     "price elasticity": 0.0, "promotion modeling": 0.0,
     "promotion models": 0.0, "business development": 0.0,
     "product management": 0.0, "product manager": 0.0,
     "healthcare": 0.0, "health care": 0.0, "pharma": 0.0, "lifesciences": 0.0,
-    "life sciences": 0.0, "nlp": 4.2, "natural language processing": 4.2,
-    "data science": 4.2, "data scientist": 4.2, "deep learning": 4.2,
-    "pytorch": 4.2, "tensorflow": 4.2, "recommender systems": 4.2,
-    "xgboost": 4.2, "time series": 4.2, "time series analysis": 4.2,
-    "classical ml": 4.2, "model serving": 4.2, "mlops": 4.2,
-    "mlflow": 4.2, "kubeflow": 4.2, "databricks": 4.2, "sagemaker": 4.2,
-    "ipaas": 4.2, "fintech": 2.0, "payments systems": 2.0, "payments": 2.0,
-    "sap": 0.0, "oracle": 0.0, "mainframe": 4.2, "mainframes": 4.2, "cobol": 4.2,
-    "embedded c": 4.2, "embedded c++": 4.2, "embedded cpp": 4.2, "rtos": 4.2,
-    "device drivers": 4.2, "device driver": 4.2, "product design": 0.0, "product designer": 0.0,
-    "senior embedded software engineer": 4.2, "embedded software engineer": 4.2,
+    "life sciences": 0.0, "nlp": 4.5, "natural language processing": 4.5,
+    "data science": 4.5, "data scientist": 4.5, "deep learning": 4.5,
+    "pytorch": 4.5, "tensorflow": 4.5, "recommender systems": 4.5,
+    "xgboost": 4.5, "time series": 4.5, "time series analysis": 4.5,
+    "classical ml": 4.5, "model serving": 4.5, "mlops": 4.5,
+    "mlflow": 4.5, "kubeflow": 4.5, "databricks": 4.5, "sagemaker": 4.5,
+    "ipaas": 4.5, "fintech": 2.0, "payments systems": 2.0, "payments": 2.0,
+    "sap": 0.0, "oracle": 0.0, "mainframe": 4.5, "mainframes": 4.5, "cobol": 4.5,
+    "embedded c": 4.5, "embedded c++": 4.5, "embedded cpp": 4.5, "rtos": 4.5,
+    "device drivers": 4.5, "device driver": 4.5, "product design": 0.0, "product designer": 0.0,
+    "senior embedded software engineer": 4.5, "embedded software engineer": 4.5,
     "workday": 0.0, "workday consultant": 0.0, "workday technical consultant": 0.0,
     "workday integration consultant": 0.0,
-    "mulesoft": 4.2, "mulesoft integration": 4.2, "anypoint": 4.2, "anypoint platform": 4.2,
-    "cloudhub": 4.2, "mule esb": 4.2, "mule": 4.2, "boomi": 4.2, "talend": 4.2,
-    "tibco": 4.2, "ibm integration": 4.2, "iib": 4.2, "data power": 4.2, "datapower": 4.2,
-    "sap integration": 4.2, "pipo": 4.2, "cpi": 4.2,
-    "arabic": 4.2, "assembly process": 4.2, "blazor": 4.2, "wcag": 4.2,
-    "xcode": 4.2, "objective c": 4.2, "objective-c": 4.2, "objectivec": 4.2,
-    "automation engineer": 4.2, "automation engineering": 4.2,
+    "mulesoft": 4.5, "mulesoft integration": 4.5, "anypoint": 4.5, "anypoint platform": 4.5,
+    "cloudhub": 4.5, "mule esb": 4.5, "mule": 4.5, "boomi": 4.5, "talend": 4.5,
+    "tibco": 4.5, "ibm integration": 4.5, "iib": 4.5, "data power": 4.5, "datapower": 4.5,
+    "sap integration": 4.5, "pipo": 4.5, "cpi": 4.5,
+    "arabic": 4.5, "assembly process": 4.5, "blazor": 4.5, "wcag": 4.5,
+    "xcode": 4.5, "objective c": 4.5, "objective-c": 4.5, "objectivec": 4.5,
+    "automation engineer": 4.5, "automation engineering": 4.5,
     # Generic experience labels
-    "software development": 4.2, "information technology": 4.2,
-    "industry": 4.2, "backend": 4.2, "back end": 4.2,
+    "software development": 4.5, "information technology": 4.5,
+    "industry": 4.5, "backend": 4.5, "back end": 4.5,
     "production support": 2.0, "support": 2.0, "troubleshooting": 4.0,
-    "integration": 4.2, "system design": 4.2, "system designing": 4.2,
-    "architecture": 4.2, "architect": 4.2,
-    "distributed systems": 4.2, "saas": 4.2, "l2/l3": 2.0,
+    "integration": 4.5, "system design": 4.5, "system designing": 4.5,
+    "architecture": 4.5, "architect": 4.5,
+    "distributed systems": 4.5, "saas": 4.5, "l2/l3": 2.0,
 }
 
 # These labels describe the context around a skill rather than the skill itself.
 # When a specific skill is present, ignore these so "Django + REST API" resolves
-# to Django (0 years), not REST API (4.2 years).
+# to Django (0 years), not REST API (4.5 years).
 GENERIC_SKILL_LABELS = {
     "rest", "rest api", "rest apis", "api", "apis", "sql", "cloud",
     "database", "databases", "backend", "back end", "frontend", "front end",
@@ -866,7 +866,7 @@ class SentinelAgent:
         """Pick the skill experience for a years question.
 
         Policy (audit instruction): every tech-skill experience question is
-        answered with the candidate's total experience (4.2 years — the map
+        answered with the candidate's total experience (4.5 years — the map
         values already encode this), formatted per platform downstream. Only
         role/domain overrides such as "product manager" or "medical coding"
         force zero unless the question offers alternatives ("... or ...").
@@ -979,8 +979,10 @@ class SentinelAgent:
         years = round(float(years), 1)
         platform = self._current_platform
 
-        if platform in ('linkedin', 'linkedin_form', 'indeed', 'hirist'):
-            return str(int(round(years)))
+        if platform in ('linkedin', 'linkedin_form'):
+            # LinkedIn numeric fields need a whole number; truncate so 4.5 -> 4
+            # (round() would produce 4 in Python but JS Math.round(4.5) yields 5).
+            return str(int(float(years)))
         if years == 0:
             return '0 Years'
         if years == 1:
@@ -1193,7 +1195,7 @@ class SentinelAgent:
 
         # ==========================================
         # PHASE 0.05: Skill-aware experience & eligibility gates
-        # Every tech-skill question answers the total experience (4.2 Years /
+        # Every tech-skill question answers the total experience (4.5 Years /
         # 4); zero is reserved for role/domain overrides (product manager, ...).
         # ==========================================
         # 0-5 self-rating scales (Instahyre); the 1-10 fallback would answer 9.
@@ -1704,7 +1706,7 @@ class SentinelAgent:
 
         # Profile / Candidate Summary
         if question_lower in ['summary', 'profile summary', 'professional summary', 'executive summary', 'brief summary', 'about you', 'about yourself'] or question_lower == 'summary':
-            return 'Software Engineer 2 (SDE-2) at Everbridge with 4.2 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS.', 0.99
+            return 'Software Engineer 2 (SDE-2) at Everbridge with 4.5 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS.', 0.99
 
         # How did you hear about us / Source channel
         if any(kw in question_lower for kw in ['how did you hear about us', 'how did you hear about this', 'where did you hear about us', 'where did you find this', 'how did you find out about this role', 'how did you come across this', 'how did you find this role', 'source of application', 'how did you hear about this opportunity', 'how did you hear about this job', 'where did you hear about this']):
@@ -1746,7 +1748,7 @@ class SentinelAgent:
 
         # AWS years of experience and services used
         if 'aws' in question_lower and any(w in question_lower for w in ['services used', 'and services', 'services you have used', 'technologies used']):
-            return '4.2 years of experience with AWS (S3, EC2, Lambda, SQS, SNS, ECS, CloudWatch, DynamoDB)', 0.98
+            return '4.5 years of experience with AWS (S3, EC2, Lambda, SQS, SNS, ECS, CloudWatch, DynamoDB)', 0.98
 
         # Company interest (Supersourcing / Wissen)
         if 'supersourcing' in question_lower:
@@ -1797,7 +1799,7 @@ class SentinelAgent:
 
         # Data Structures & Algorithms experience brief
         if any(d in question_lower for d in ('data structures', 'dsa', 'algorithms', 'data structure')) and any(b in question_lower for b in ('give brief', 'brief on', 'give a brief', 'describe', 'briefly explain', 'briefly describe', 'summary of')):
-            return 'Yes, strong foundation in Data Structures and Algorithms with 4.2 years of backend engineering experience. Proficient in Trees, Graphs, Dynamic Programming, Hash Maps, Heaps, and optimizing time and space complexity in distributed systems.', 0.98
+            return 'Yes, strong foundation in Data Structures and Algorithms with 4.5 years of backend engineering experience. Proficient in Trees, Graphs, Dynamic Programming, Hash Maps, Heaps, and optimizing time and space complexity in distributed systems.', 0.98
 
         # Yes/No experience questions (numeric threshold or specific tech stack)
         is_yn_num_exp = bool(re.search(r'^(do you have|have you|are you|can you|will you|would you)\b.*?\b\d+[-–+]?\s*(?:to\s*\d+)?\s*(?:\+)?\s*(?:years?|yoe)\b.*?\bexperience\b', question_lower))
@@ -1819,7 +1821,7 @@ class SentinelAgent:
 
         # Relevant full-time experience excluding internship
         if 'excluding internship' in question_lower or ('full-time experience' in question_lower and 'internship' in question_lower):
-            return '4.2 Years', 0.98
+            return '4.5 Years', 0.98
 
         # Leading large-scale technical initiatives
         if 'technical initiatives' in question_lower or ('leading' in question_lower and 'initiatives' in question_lower):
@@ -2431,9 +2433,9 @@ class SentinelAgent:
 
         # Specific YOE prompts (e.g., "YOE in document parsing / document processing -")
         if question_lower.startswith('yoe in') or question_lower.startswith('yoe on') or question_lower.startswith('yoe with') or 'yoe in document' in question_lower or 'yoe in react' in question_lower or 'yoe in java' in question_lower:
-            if self._current_platform in ('linkedin', 'indeed', 'hirist'):
+            if self._current_platform in ('linkedin', 'linkedin_form'):
                 return '4', 0.98
-            return '4.2 Years', 0.98
+            return '4.5 Years', 0.98
 
         # Relocation questions
         if ('willing to relocate' in question_lower or question_lower.startswith('relocate') or question_lower == 'relocation') and not any(city in question_lower for city in ['mumbai', 'pune', 'chennai', 'hyderabad', 'delhi', 'noida', 'gurgaon']):
@@ -2450,7 +2452,7 @@ class SentinelAgent:
                 if self._pattern_matcher:
                     answer = self._pattern_matcher._resolve_dynamic(answer)
                     answer, confidence = self._pattern_matcher._resolve_question_intent(question, answer, confidence)
-                if self._current_platform in ('linkedin', 'linkedin_form') and (answer in ('4.2 Years', '4.2', '4.2 years', '4 Years', '4 years') or bool(re.fullmatch(r'4(?:\.2)?\s*years?', str(answer).strip(), re.I))):
+                if self._current_platform in ('linkedin', 'linkedin_form') and (answer in ('4.5 Years', '4.5', '4.5 years', '4 Years', '4 years') or bool(re.fullmatch(r'4(?:\.\d+)?\s*years?', str(answer).strip(), re.I))):
                     answer = '4'
                 # Validate answer format
                 format_type = detect_expected_format(question)
@@ -3041,12 +3043,12 @@ class SentinelAgent:
         
         # Handle total experience (short form) questions
         if is_total_exp_question:
-            if self._current_platform in ('linkedin', 'linkedin_form', 'indeed', 'hirist'):
+            if self._current_platform in ('linkedin', 'linkedin_form'):
                 return '4', 0.95
             elif self._current_platform == 'naukri':
-                return '4.2 Years', 0.98
+                return '4.5 Years', 0.98
             else:
-                return '4.2 Years', 0.95
+                return '4.5 Years', 0.95
         
         # Handle country/state questions
         if is_country_question:
@@ -3158,17 +3160,17 @@ class SentinelAgent:
             if 'month' in question_lower:
                 # Use PatternMatcher instead of KNOWN_QA_PATTERNS
                 answer, confidence = self._pattern_matcher.fuzzy_match("months of experience")
-                return answer or '50', max(confidence, 0.95)
+                return answer or '54', max(confidence, 0.95)
             # LinkedIn requires whole numbers - return '4' for those cases
             if 'whole number' in question_lower or 'enter a number' in question_lower:
                 return '4', 0.98
             # Platform-specific experience format
-            if self._current_platform in ('linkedin', 'indeed', 'hirist'):
+            if self._current_platform in ('linkedin', 'linkedin_form'):
                 return '4', 0.95
             else:
                 # Use PatternMatcher instead of KNOWN_QA_PATTERNS
                 answer, confidence = self._pattern_matcher.fuzzy_match("years of experience")
-                return answer or '4 Years', max(confidence, 0.95)
+                return answer or '4.5 Years', max(confidence, 0.95)
         
         # Handle joining availability ("How soon you can join us?") - BEFORE notice check
         # since "join" is in notice_keywords and would otherwise return NP days
@@ -4647,7 +4649,7 @@ class SentinelAgent:
         # Skip site-specific developer console logs and short variable dumps
         if (text.startswith('AAA --') or text.startswith('[Object') or text.startswith('[,') or 
             text.startswith('{author:') or text.startswith('{questionnaireId:') or text.startswith('{answerOptions:') or
-            text in ('4.2', '23', '30', '15', '0', '1', '2')):
+            text in ('4.5', '23', '30', '15', '0', '1', '2')):
             return
 
         # Filter out noisy resource loading and browser security/CDN errors
@@ -9543,6 +9545,10 @@ class SentinelAgent:
         ph = (placeholder or '').upper()
         it = (input_type or '').lower()
         is_date = it == 'date' or ('YYYY' in ph and ('MM' in ph or 'DD' in ph)) or 'DD/MM' in ph or 'MM/DD' in ph
+        if it == 'number':
+            # Numeric controls reject "4.5 Years"; extract the bare number.
+            m = re.search(r'-?\d+(?:\.\d+)?', ans)
+            return m.group(0) if m else ans
         if not is_date:
             return ans
         d = None
@@ -10840,16 +10846,12 @@ class SentinelAgent:
                         const numMatch = val.match(/([0-9]+(?:\.[0-9]+)?)/);
                         if (numMatch) {
                             val = numMatch[1];
-                            const step = inp.getAttribute('step');
-                            if (step && step !== 'any' && Number.isInteger(Number(step)) && val.includes('.')) {
-                                val = String(Math.round(Number(val)));
-                            }
                         } else if (/^(yes|true|y|yep|yeah|always|definitely|affirmative)\b/i.test(val)) {
-                            val = '4';
+                            val = '4.5';
                         } else if (/^(no|false|n|nope|never|negative|na|n\/a|none)\b/i.test(val)) {
                             val = '0';
                         } else {
-                            val = '4';
+                            val = '4.5';
                         }
                     } else {
                         const m = val.match(/^\s*([0-9]+(?:\.[0-9]+)?)\s*(lpa|years?|yrs?|days?|months?)?/i);
@@ -11223,11 +11225,11 @@ class SentinelAgent:
                 if num_m:
                     ans_str = num_m.group(1)
                 elif ans_str.lower() in ('yes', 'true', 'y', 'yep'):
-                    ans_str = '4'
+                    ans_str = '4.5'
                 elif ans_str.lower() in ('no', 'false', 'n', 'nope'):
                     ans_str = '0'
                 else:
-                    ans_str = '4'
+                    ans_str = '4.5'
             elif 'in lacs' in q_lower or 'in lpa' in q_lower or 'lacs per annum' in q_lower:
                 num_m = re.search(r'(\d+(?:\.\d+)?)', ans_str)
                 if num_m:
@@ -11580,6 +11582,13 @@ class SentinelAgent:
                 is_num_input or
                 q_type in (4, 9)
             )
+            # Years-of-experience numeric fields keep one decimal (4.5); other
+            # numeric controls (salary, ratings) stay whole integers.
+            is_years_question = bool(
+                is_numeric_question
+                and re.search(r'\b(?:years?|yrs?|yoe|experience|exp)\b', q_text or '', re.I)
+                and not re.search(r'salary|ctc|lpa|compensation|package|remuneration', q_text or '', re.I)
+            )
 
             pattern_ctx_parts = []
             if ans_pattern:
@@ -11615,7 +11624,7 @@ class SentinelAgent:
                 conf = conf_pattern if ans_pattern else 0.0
 
             if not ans:
-                ans = "Yes" if q_type in (2, 3) else ("4" if is_numeric_question else "4.2 Years")
+                ans = "Yes" if q_type in (2, 3) else ("4.5" if is_years_question else ("4" if is_numeric_question else "4.5 Years"))
                 conf = 0.5
                 source = "unmatched_fallback"
 
@@ -11625,7 +11634,7 @@ class SentinelAgent:
                 if num_match:
                     raw_num = float(num_match.group(1))
                     if is_numeric_question:
-                        numeric_val = int(round(raw_num))
+                        numeric_val = round(raw_num, 1) if is_years_question else int(round(raw_num))
                         if min_val is not None and numeric_val < int(min_val):
                             numeric_val = int(min_val)
                         if max_val is not None and numeric_val > int(max_val):
@@ -11637,20 +11646,24 @@ class SentinelAgent:
                         if max_val is not None and numeric_val > max_val:
                             numeric_val = float(max_val)
                 elif is_numeric_question:
-                    numeric_val = 4
+                    numeric_val = 4.5 if is_years_question else 4
                     if min_val is not None and numeric_val < int(min_val):
                         numeric_val = int(min_val)
                     if max_val is not None and numeric_val > int(max_val):
                         numeric_val = int(max_val)
 
-            display_ans = str(int(numeric_val)) if (is_numeric_question and numeric_val is not None) else str(ans)
-            final_ans_str = str(int(numeric_val)) if (is_numeric_question and numeric_val is not None) else str(ans)
+            if is_numeric_question and numeric_val is not None:
+                display_ans = str(numeric_val) if is_years_question else str(int(numeric_val))
+            else:
+                display_ans = str(ans)
+            final_ans_str = display_ans
 
             answers_payload.append({
                 "index": q_idx,
                 "question": q_text,
                 "type": q_type,
                 "isNumInput": is_numeric_question,
+                "isYearsQuestion": is_years_question,
                 "answer": final_ans_str,
                 "numericValue": numeric_val,
                 "source": source,
@@ -11690,7 +11703,8 @@ class SentinelAgent:
                         if (!q.answer) q.answer = {};
 
                         const numVal = item.numericValue !== null ? item.numericValue : (parseFloat(item.answer) || null);
-                        const intVal = numVal !== null ? Math.round(numVal) : (parseInt(item.answer) || null);
+                        const preferDecimal = !!item.isYearsQuestion;
+                        const intVal = numVal !== null ? (preferDecimal ? Math.round(numVal * 10) / 10 : Math.round(numVal)) : (parseInt(item.answer) || null);
                         const cleanNumStr = intVal !== null ? String(intVal) : (numVal !== null ? String(numVal) : item.answer);
 
                         // NUMERIC_INPUT / Number question
@@ -11795,7 +11809,8 @@ class SentinelAgent:
                 const target = (item.answer || '').toLowerCase().trim();
                 const tokens = target.split(/[,;\\/\\s]+/).map(t => t.trim().toLowerCase()).filter(Boolean);
                 const numVal = item.numericValue !== null ? item.numericValue : (parseFloat(item.answer) || null);
-                const intVal = numVal !== null ? Math.round(numVal) : (parseInt(item.answer) || null);
+                const preferDecimal = !!item.isYearsQuestion;
+                const intVal = numVal !== null ? (preferDecimal ? Math.round(numVal * 10) / 10 : Math.round(numVal)) : (parseInt(item.answer) || null);
                 const cleanNumStr = intVal !== null ? String(intVal) : (numVal !== null ? String(numVal) : item.answer);
 
                 // 1. Checkboxes
@@ -12674,7 +12689,7 @@ class SentinelAgent:
 
                     // PRE-CHECK 1.5: Skill-specific years (mirrors Python skill map).
                     // Every tech-skill years question answers the total experience
-                    // (4.2 Years / 4); zero is reserved for role/domain overrides.
+                    // (4.5 Years / 4); zero is reserved for role/domain overrides.
                     const SKILL_YEARS = window.__SENTINEL_SKILL_YEARS__ || {{}};
                     if (Object.keys(SKILL_YEARS).length) {{
                         const ZERO_SKILLS = window.__SENTINEL_ZERO_SKILL_OVERRIDES__ || [];
@@ -12932,7 +12947,7 @@ class SentinelAgent:
                 if (window.location.hostname.includes('linkedin')) {{
                     Object.keys(KNOWN_PATTERNS).forEach(k => {{
                         const v = KNOWN_PATTERNS[k];
-                        if (v === '4 Years') KNOWN_PATTERNS[k] = '4';
+                        if (v === '4 Years' || v === '4.5 Years') KNOWN_PATTERNS[k] = '4';
                         else if (v === '2 Years') KNOWN_PATTERNS[k] = '2';
                     }});
                     
@@ -12994,7 +13009,7 @@ class SentinelAgent:
                         if (!defaultObj || defaultObj.category !== 'experience') return;
                         const flatVal = KNOWN_PATTERNS[k];
                         if (typeof flatVal === 'string' && /^\s*\d+(?:\.\d+)?\s*Years?\s*$/i.test(flatVal.trim())) {{
-                            const m = flatVal.match(/(\d+(?:\.\d+)?)/);
+                            const m = flatVal.match(/(\d+)/);
                             KNOWN_PATTERNS[k] = m ? m[1] : flatVal;
                         }}
                         if (defaultObj.input_type_defaults) {{
@@ -13673,10 +13688,10 @@ class SentinelAgent:
                     const answerNumeric = answerNumericMatch ? parseFloat(answerNumericMatch[1]) : null;
                     const isTeamLeadQ = /team management|leading a team|lead a team|managed a team|manage a team|people management/i.test(qLower);
                     const isExpQ = /experience|\bexpr\b|years|hands-on|hands on|worked on|indicate your experience/i.test(qLower);
-                    const expVal = isTeamLeadQ ? 3.0 : ((answerNumeric !== null && answerNumeric >= 3.5 && answerNumeric <= 5.5) ? 4.2 : (answerNumeric !== null ? answerNumeric : (isExpQ ? 4.2 : null)));
+                    const expVal = isTeamLeadQ ? 3.0 : ((answerNumeric !== null && answerNumeric >= 3.5 && answerNumeric <= 5.5) ? 4.5 : (answerNumeric !== null ? answerNumeric : (isExpQ ? 4.5 : null)));
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Answer:', answer, '| Numeric:', answerNumeric, '| ExpVal:', expVal);
                     
-                    // Pre-scan: if candidate experience is ~4.2, check if any radio has min >= 4 or covers 4.2 with max > 4
+                    // Pre-scan: if candidate experience is ~4.5, check if any radio has min >= 4 or covers 4.5 with max > 4
                     let hasBracketCovering4_2 = false;
                     if (expVal !== null && expVal >= 3.5 && expVal <= 5.5) {{
                         for (const r of radios) {{
@@ -13737,9 +13752,9 @@ class SentinelAgent:
                         const isNoticeQ = /notice\s*period|join\s*in|how\s*soon|joining/i.test(qLower);
                         if (isNoticeQ) {{
                             if (/serving\s*notice|serving/i.test(cleanLabel)) return 99;
-                            if (/15\s*days\s*or\s*less|15\s*days|<\s*15|<=\s*15/i.test(cleanLabel)) return 98;
-                            if (/1\s*month|30\s*days|2\s*weeks/i.test(cleanLabel)) return 70;
-                            if (/2\s*months?|3\s*months?|60\s*days|90\s*days/i.test(cleanLabel)) return 10;
+                            if (/15\s*days\s*or\s*less|15\s*days|<\s*15|<=\s*15|2\s*weeks?/i.test(cleanLabel)) return 98;
+                            if (/1\s*month|30\s*days/i.test(cleanLabel) && !/1\.5/i.test(cleanLabel)) return 70;
+                            if (/1\.5\s*months?|2\s*months?|3\s*months?|60\s*days|90\s*days/i.test(cleanLabel)) return 10;
                         }}
                         
                         // Numeric range / comparison matching for experience, notice days, salary
@@ -13783,8 +13798,8 @@ class SentinelAgent:
                                 const rMax = parseFloat(rangeMatch[2]);
                                 const testVal = (expVal >= 100000 && rMax <= 150) ? (expVal / 100000) : expVal;
 
-                                // Candidate has 4.2 years (> 4). If an option has max <= 4 (e.g. 2-4, 0-4),
-                                // candidate has exceeded it. If a bracket starting at 4 or containing 4.2 exists,
+                                // Candidate has 4.5 years (> 4). If an option has max <= 4 (e.g. 2-4, 0-4),
+                                // candidate has exceeded it. If a bracket starting at 4 or containing 4.5 exists,
                                 // never select the bracket where 4 is the max!
                                 if (testVal >= 4.0 && rMax <= 4.0 && hasBracketCovering4_2) {{
                                     return 0;
@@ -13810,7 +13825,7 @@ class SentinelAgent:
                                 const bound = parseFloat(lessMatch[1]);
                                 const testVal = (expVal >= 100000 && bound <= 150) ? (expVal / 100000) : expVal;
                                 if (bound <= 4.0 && testVal >= 4.0) {{
-                                    return 0; // Candidate with 4.2 years strictly exceeds "< 4" or "<= 4"
+                                    return 0; // Candidate with 4.5 years strictly exceeds "< 4" or "<= 4"
                                 }}
                                 if (testVal < bound) {{
                                     return Math.max(75, 88 - (bound - testVal));
@@ -14254,10 +14269,10 @@ class SentinelAgent:
                         );
                         
                         if (hasRangeOptions) {{
-                            // Find single best range matching the answer (e.g. 4.2 years)
+                            // Find single best range matching the answer (e.g. 4.5 years)
                             const numM = answerStr.match(/(\d+(?:\.\d+)?)/);
-                            const rawNum = numM ? parseFloat(numM[1]) : 4.2;
-                            const answerNum = (rawNum >= 3.5 && rawNum <= 5.5) ? 4.2 : rawNum;
+                            const rawNum = numM ? parseFloat(numM[1]) : 4.5;
+                            const answerNum = (rawNum >= 3.5 && rawNum <= 5.5) ? 4.5 : rawNum;
                             let bestInfo = null;
 
                             let hasHigherCb = false;
@@ -14314,7 +14329,7 @@ class SentinelAgent:
                                 }}
                             }}
                             
-                            // If no range explicitly bounded 4.2 (e.g. < 2.5 vs 6-8), pick closest non-zero range
+                            // If no range explicitly bounded 4.5 (e.g. < 2.5 vs 6-8), pick closest non-zero range
                             if (!bestInfo) {{
                                 for (const info of cbInfos) {{
                                     if (info.lblLower.includes('skip') || info.lblLower.includes('no experience') || isNegativeOption(info.lblLower)) continue;
@@ -14424,8 +14439,8 @@ class SentinelAgent:
                     
                     if (mccHasRange) {{
                         const numM = answerStr.match(/(\d+(?:\.\d+)?)/);
-                        const rawNum = numM ? parseFloat(numM[1]) : 4.2;
-                        const answerNum = (rawNum >= 3.5 && rawNum <= 5.5) ? 4.2 : rawNum;
+                        const rawNum = numM ? parseFloat(numM[1]) : 4.5;
+                        const answerNum = (rawNum >= 3.5 && rawNum <= 5.5) ? 4.5 : rawNum;
                         let hasHigherMcc = false;
                         if (answerNum >= 3.5 && answerNum <= 5.5) {{
                             for (let i = 0; i < namedInputs.length && i < mccCheckboxes.length; i++) {{
@@ -15804,7 +15819,7 @@ class SentinelAgent:
                     Object.keys(KNOWN_PATTERNS).forEach(k => {
                         const v = KNOWN_PATTERNS[k];
                         if (typeof v === 'string') {
-                            if (/^\\s*4(?:\\.2)?\\s*Years?\\s*$/i.test(v.trim()) || v === '4.2' || v === '4.2 Years' || v === '4 Years') {
+                            if (/^\\s*4(?:\\.\\d+)?\\s*Years?\\s*$/i.test(v.trim()) || v === '4.5' || v === '4.5 Years' || v === '4 Years') {
                                 KNOWN_PATTERNS[k] = '4';
                             } else if (/^\\s*2(?:\\.0)?\\s*Years?\\s*$/i.test(v.trim()) || v === '2' || v === '2 Years') {
                                 KNOWN_PATTERNS[k] = '2';
@@ -15954,7 +15969,7 @@ class SentinelAgent:
                         if (KNOWN_PATTERNS[k]) KNOWN_PATTERNS[k] = '4';
                     });
 
-                    // LinkedIn: experience-category patterns must answer bare number ("4"), not "4 Years" or "4.2".
+                    // LinkedIn: experience-category patterns must answer bare number ("4"), not "4 Years" or "4.5".
                     // Naukri text inputs return "4 Years" from input_type_defaults.text; LinkedIn must
                     // convert to integer numbers for both the flat default and input_type_defaults.
                     Object.keys(KNOWN_PATTERNS_WITH_DEFAULTS).forEach(k => {
@@ -16061,7 +16076,7 @@ class SentinelAgent:
                     // ==================================================
                     // SKILL-AWARE EXPERIENCE & ELIGIBILITY GATES
                     // Mirrors the Python-side helpers; every tech-skill years
-                    // question answers the total experience (4.2/4), role and
+                    // question answers the total experience (4.5/4), role and
                     // domain overrides keep answering zero.
                     // ==================================================
                     const SKILL_YEARS = window.__SENTINEL_SKILL_YEARS__ || {};
@@ -16145,7 +16160,7 @@ class SentinelAgent:
                     };
                     const formatSkillYears = (years) => {
                         const y = Math.round(Number(years) * 10) / 10;
-                        if (window.location.hostname.includes('linkedin')) return String(Math.round(y));
+                        if (window.location.hostname.includes('linkedin')) return String(Math.trunc(y));
                         if (y === 0) return '0 Years';
                         if (y === 1) return '1 Year';
                         return y + ' Years';
@@ -16209,9 +16224,9 @@ class SentinelAgent:
                         const hasRange = reqs.some(r => r.kind === 'range');
                         if (!gateContext && !(hasRange && /experience/.test(qLower))) return null;
                         for (const r of reqs) {
-                            if (r.kind === 'range' && !(4.2 >= r.lo && 4.2 <= r.hi)) return 'No';
-                            if (r.kind === 'min' && 4.2 < r.lo) return 'No';
-                            if (r.kind === 'max' && 4.2 >= r.hi) return 'No';
+                            if (r.kind === 'range' && !(4.5 >= r.lo && 4.5 <= r.hi)) return 'No';
+                            if (r.kind === 'min' && 4.5 < r.lo) return 'No';
+                            if (r.kind === 'max' && 4.5 >= r.hi) return 'No';
                         }
                         return 'Yes';
                     };
@@ -16299,7 +16314,7 @@ class SentinelAgent:
                     if (/official\\s*notice\\s*(?:period|peroid)|what\\s*is\\s*your\\s*official\\s*notice/i.test(qLower)) return '15 days';
                     if (/how\\s*did\\s*you\\s*hear\\s*about\\s*(us|this)|where\\s*did\\s*you\\s*hear/i.test(qLower)) return 'LinkedIn';
                     if (/^headline$/i.test(cleanQ) || /^profile\\s*headline$/i.test(cleanQ)) return 'Software Engineer 2 (SDE-2) | Java, Spring Boot, React, Node.js, AWS';
-                    if (/^summary$/i.test(cleanQ) || /^profile\\s*summary$/i.test(cleanQ)) return 'Software Engineer 2 (SDE-2) at Everbridge with 4.2 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS.';
+                    if (/^summary$/i.test(cleanQ) || /^profile\\s*summary$/i.test(cleanQ)) return 'Software Engineer 2 (SDE-2) at Everbridge with 4.5 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS.';
                     if (/desired.*range|expected.*range|salary.*range|compensation.*range/i.test(qLower)) return '28-32 LPA';
                     // Salary breakdown/component questions must not collapse to a single CTC number.
                     // Runs before substring matching, which would otherwise return "2300000" for "current ctc".
@@ -16449,7 +16464,7 @@ class SentinelAgent:
                         const isTechExpQ = /(?:c#|c\\+\\+|\\.net|dotnet|azure|sql|csharp|cloud)\\s*(?:experience|years)?|years.*(?:c#|c\\+\\+|\\.net|dotnet|azure|sql)/i.test(qLower);
                         // Naukri text inputs expect "4 Years"; LinkedIn numeric-only expects "4".
                         const isLinkedInHost = window.location.hostname.includes('linkedin');
-                        const yearsDefault = isLinkedInHost ? '4' : '4 Years';
+                        const yearsDefault = isLinkedInHost ? '4' : '4.5 Years';
                         
                         const isTimeSlotQ = /time\\s*slot|what\\s*time\\s*you\\s*will\\s*be\\s*available|available\\s*time\\s*slot|preferred\\s*time\\s*slot/i.test(qLower);
                         const isReferralNaQ = /put\\s*n\\/a|put\\s*na|if\\s*not\\s*referred.*put|list\\s*their\\s*name/i.test(qLower);
@@ -16631,7 +16646,7 @@ class SentinelAgent:
                         }
                         // Experience prompt in text field (e.g. "Experience in PostgreSQL / MySQL / SQL Server") without "Do you have"
                         if (/^experience in\b/i.test(qLower) && !/^(do you have|have you|are you)\b/i.test(qLower) && (bestMatch === 'Yes' || bestMatch === 'No')) {
-                            bestMatch = isLinkedInHost6 ? '4' : '4.2 Years';
+                            bestMatch = isLinkedInHost6 ? '4' : '4.5 Years';
                         }
 
                         if (/disabilit.*(%|percent)/i.test(qLower)) {
@@ -16690,8 +16705,8 @@ class SentinelAgent:
                             }
                         } else if (isExpQ && !isYesNoExp && !/\\d/.test(bestMatch)) {
                             if (/how many|years|months|\\bexp\\b|\\byoe\\b/i.test(qLower)) {
-                                // LinkedIn numeric-only fields get bare "4"; Naukri gets "4 Years".
-                                bestMatch = isLinkedInHost6 ? '4' : '4 Years';
+                                // LinkedIn numeric-only fields get bare "4"; Naukri/generic gets "4.5 Years".
+                                bestMatch = isLinkedInHost6 ? '4' : '4.5 Years';
                             }
                         } else if (isNoticeQ && !isLwdQ) {
                             if (/option\\s*\\(?6\\)?/i.test(qLower) || /\\(6\\)/.test(qLower)) {
@@ -16756,8 +16771,8 @@ class SentinelAgent:
                     // Extract numeric value from answer for range matching
                     const numMatch = answer.match(/(\\d+(?:\\.\\d+)?)/);
                     const rawAnswerNum = numMatch ? parseFloat(numMatch[1]) : 0;
-                    const isExpAnswer = rawAnswerNum === 4.2 || rawAnswerNum === 4;
-                    const answerNum = isExpAnswer ? 4.2 : rawAnswerNum;
+                    const isExpAnswer = rawAnswerNum === 4.5 || rawAnswerNum === 4;
+                    const answerNum = isExpAnswer ? 4.5 : rawAnswerNum;
                     const answerInt = Math.floor(answerNum);
                     const MIN_MATCH_SCORE = 10; // Don't select if no meaningful match found
                     let bestOpt = null;
@@ -16863,11 +16878,11 @@ class SentinelAgent:
                         else if (!rangeMatch && optNum >= 0 && hasAnswerNum && optNum === answerNum) {
                             score = 120; // Highest priority for exact number match
                         }
-                        // PRIORITY 2a: Rounded match (e.g., answer="4.2" matches "4" by rounding)
+                        // PRIORITY 2a: Rounded match (e.g., answer="4.5" matches "4" by rounding)
                         else if (!rangeMatch && optNum >= 0 && hasAnswerNum && answerNum > 0 && optNum === Math.round(answerNum)) {
                             score = 112;
                         }
-                        // PRIORITY 2b: Floor match (e.g., answer="4.2" matches "4" by flooring)
+                        // PRIORITY 2b: Floor match (e.g., answer="4.5" matches "4" by flooring)
                         else if (!rangeMatch && optNum >= 0 && hasAnswerNum && answerNum > 0 && optNum === answerInt) {
                             score = 110;
                         }
@@ -17018,8 +17033,8 @@ class SentinelAgent:
                         const lbl = (r.closest('label')?.innerText || r.parentElement?.innerText || r.value || r.id || '').toLowerCase();
                         return /\\d+\\s*(?:[-–]|\\bto\\b)\\s*\\d+|less\\s+than|under|fewer\\s+than|below|<|more\\s+than|over|above|>|\\+/i.test(lbl);
                     });
-                    // For experience matching: candidate has 4.2 years experience
-                    const effectiveExpVal = (answerNum >= 3.5 && answerNum <= 5.5) ? 4.2 : (answerNum > 0 ? answerNum : (hasRangeRadios ? 4.2 : 0));
+                    // For experience matching: candidate has 4.5 years experience
+                    const effectiveExpVal = (answerNum >= 3.5 && answerNum <= 5.5) ? 4.5 : (answerNum > 0 ? answerNum : (hasRangeRadios ? 4.5 : 0));
                     const expVal = effectiveExpVal;
                     
                     let hasBracketCovering4_2 = false;
@@ -17237,14 +17252,14 @@ class SentinelAgent:
                                     const min = parseFloat(rangeMatch[1]);
                                     const max = parseFloat(rangeMatch[2]);
                                     if (expVal >= 4.0 && max <= 4.0 && hasBracketCovering4_2) {
-                                        score = 0; // Candidate with 4.2 years exceeds max 4; never select when min=4 exists
+                                        score = 0; // Candidate with 4.5 years exceeds max 4; never select when min=4 exists
                                     } else if (expVal >= min && expVal <= max) {
                                         const rangeSize = max - min;
                                         const offsetFromMin = Math.abs(expVal - min);
                                         const minBonus = (min === 4 || Math.floor(expVal) === min) ? 15 : 0;
                                         score = Math.max(80, 100 + minBonus - rangeSize * 2 - offsetFromMin);
                                     } else if (expVal > max && (expVal - max) <= 2.0 && !hasBracketCovering4_2) {
-                                        // Candidate slightly exceeds highest available bracket (e.g. 4.2 vs 2-4) when no higher option exists
+                                        // Candidate slightly exceeds highest available bracket (e.g. 4.5 vs 2-4) when no higher option exists
                                         const diff = expVal - max;
                                         score = Math.max(70, 85 - diff * 8);
                                     } else {
@@ -17262,10 +17277,10 @@ class SentinelAgent:
                                 if (lessMatch) {
                                     const bound = parseFloat(lessMatch[1]);
                                     if (bound <= 4 || expVal >= bound) {
-                                        // Candidate has 4.2 years (> 4), so "less than 4" or "< 4" is strictly FALSE (score 0)
+                                        // Candidate has 4.5 years (> 4), so "less than 4" or "< 4" is strictly FALSE (score 0)
                                         score = 0;
                                     } else {
-                                        // e.g. "less than 5 years" or "< 5" when candidate is 4.2
+                                        // e.g. "less than 5 years" or "< 5" when candidate is 4.5
                                         score = Math.max(75, 88 - (bound - expVal));
                                     }
                                 } else if (moreMatch || plusMatch) {
@@ -17318,8 +17333,8 @@ class SentinelAgent:
                         }
                         return /\\d+\\s*(?:[-–—]|\\bto\\b|\\s+)\\s*\\d+|less\\s+than|under|fewer\\s+than|below|<|more\\s+than|over|above|>|\\+/i.test(lbl);
                     });
-                    // For experience matching: candidate has 4.2 years experience
-                    const effectiveExpVal = (answerNum >= 3.5 && answerNum <= 5.5) ? 4.2 : (answerNum > 0 ? answerNum : (hasRangeRadios ? 4.2 : 0));
+                    // For experience matching: candidate has 4.5 years experience
+                    const effectiveExpVal = (answerNum >= 3.5 && answerNum <= 5.5) ? 4.5 : (answerNum > 0 ? answerNum : (hasRangeRadios ? 4.5 : 0));
                     const expVal = effectiveExpVal;
                     
                     let hasBracketCovering4_2 = false;
@@ -17514,7 +17529,7 @@ class SentinelAgent:
                                     const rMin = parseFloat(yearRangeMatch[1]);
                                     const rMax = parseFloat(yearRangeMatch[2]);
                                     if (expVal >= 4.0 && rMax <= 4.0 && hasBracketCovering4_2) {
-                                        score = 0; // Candidate with 4.2 years exceeds max 4; never select when min=4 exists
+                                        score = 0; // Candidate with 4.5 years exceeds max 4; never select when min=4 exists
                                     } else if (expVal >= rMin && expVal <= rMax) {
                                         const rangeSize = rMax - rMin;
                                         const offsetFromMin = Math.abs(expVal - rMin);
@@ -17538,7 +17553,7 @@ class SentinelAgent:
                                 if (lessYearMatch) {
                                     const bound = parseFloat(lessYearMatch[1]);
                                     if (bound <= 4 || expVal >= bound) {
-                                        // Candidate has 4.2 years (> 4), so "< 4" is strictly rejected
+                                        // Candidate has 4.5 years (> 4), so "< 4" is strictly rejected
                                         score = 0;
                                     } else {
                                         score = Math.max(75, 88 - (bound - expVal));
@@ -18998,7 +19013,7 @@ return resolveDynamic(bestMatch);
                                         let numVal = parseFloat(numericMatch[1]);
                                         // LinkedIn rejects decimals in experience/skill fields — format as whole integer
                                         if (numVal % 1 !== 0 && !/month/i.test(labelText)) {
-                                            numVal = Math.round(numVal);
+                                            numVal = Math.trunc(numVal);
                                             window.__SENTINEL_DEBUG__&&console.log('Rounded numeric field for LinkedIn:', numericMatch[1], '->', numVal);
                                         }
                                         answer = String(numVal);
@@ -19157,7 +19172,7 @@ return resolveDynamic(bestMatch);
                                     answer = 'Siddhant Singh';
                                     window.__SENTINEL_DEBUG__&&console.log('Fallback: Filling name field');
                                 } else if (combinedText.includes('summary') || combinedText.includes('cover letter') || combinedText.includes('about yourself') || combinedText.includes('why should') || combinedText.includes('why do you want') || combinedText.includes('tell us about') || combinedText.includes('anything else') || combinedText.includes('description')) {
-                                    answer = 'Software Engineer 2 (SDE-2) at Everbridge with 4.2 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS.';
+                                    answer = 'Software Engineer 2 (SDE-2) at Everbridge with 4.5 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS.';
                                     window.__SENTINEL_DEBUG__&&console.log('Fallback: Filling summary/cover letter/description');
                                 } else if (combinedText.includes('headline')) {
                                     answer = 'Software Engineer 2 (SDE-2) | Java, Spring Boot, React, Node.js, AWS';
@@ -21969,7 +21984,7 @@ return resolveDynamic(bestMatch);
                             let groupCheckedCount = 0;
 
                             const ansNumMatch = groupAnswer ? groupAnswer.match(/(\\d+(?:\\.\\d+)?)/) : null;
-                            const groupExpVal = ansNumMatch ? ((parseFloat(ansNumMatch[1]) >= 3.5 && parseFloat(ansNumMatch[1]) <= 5.5) ? 4.2 : parseFloat(ansNumMatch[1])) : 0;
+                            const groupExpVal = ansNumMatch ? ((parseFloat(ansNumMatch[1]) >= 3.5 && parseFloat(ansNumMatch[1]) <= 5.5) ? 4.5 : parseFloat(ansNumMatch[1])) : 0;
                             let hasCoveringGroupCb = false;
                             if (groupExpVal >= 3.5 && groupExpVal <= 5.5) {
                                 for (const cb of groupCbs) {
@@ -22053,7 +22068,7 @@ return resolveDynamic(bestMatch);
                                         if (ansNumMatch) {
                                             const expVal = groupExpVal;
                                             
-                                            // "X+" pattern (e.g., "3+" or "4+" matches answer 4.2)
+                                            // "X+" pattern (e.g., "3+" or "4+" matches answer 4.5)
                                             const plusMatch = optLower.match(/(\\d+(?:\\.\\d+)?)\\s*(?:\\+|or\\s+more|and\\s+above|or\\s+above)/i);
                                             if (plusMatch && expVal >= parseFloat(plusMatch[1])) {
                                                 const plusBound = parseFloat(plusMatch[1]);
@@ -22063,7 +22078,7 @@ return resolveDynamic(bestMatch);
                                                     shouldCheck = true;
                                                 }
                                             }
-                                            // "X-Y" range pattern (e.g., "4-5", "3-5" matches answer 4.2)
+                                            // "X-Y" range pattern (e.g., "4-5", "3-5" matches answer 4.5)
                                             if (!shouldCheck) {
                                                 const rangeMatch = optLower.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b|\\s+)\\s*(\\d+(?:\\.\\d+)?)/);
                                                 if (rangeMatch) {
@@ -24472,7 +24487,7 @@ return resolveDynamic(bestMatch);
                             answer = 'Yes';
                             window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Consent/Privacy question detected:', qText, '-> Yes');
                         } else {
-                            answer = fuzzyMatch(qText) || "4 Years";
+                            answer = fuzzyMatch(qText) || "4.5 Years";
                         }
 
                         // ─── THREE-FIELD DATE PICKER (DD / MM / YYYY) ─────────────────────
@@ -25156,11 +25171,11 @@ return resolveDynamic(bestMatch);
                                 }
                             } else if (isExperienceQuestion) {
                                 // For experience questions with checkboxes, select only the best matching range
-                                // Target: 4.2 years experience -> select "4-6 years", "4+ years", or "3-5 years"
+                                // Target: 4.5 years experience -> select "4-6 years", "4+ years", or "3-5 years"
                                 let bestCheckbox = null;
                                 let bestScore = -1;
                                 let allLabels = []; // Debug: store all found labels
-                                const targetExperience = 4.2; // Candidate experience
+                                const targetExperience = 4.5; // Candidate experience
                                 
                                 let hasCoveringCb = false;
                                 for (const item of checkboxLabels) {
@@ -25193,7 +25208,7 @@ return resolveDynamic(bestMatch);
                                         const max = parseFloat(rangeMatch[2]);
                                         
                                         if (targetExperience >= 4.0 && max <= 4.0 && hasCoveringCb) {
-                                            score = 0; // Candidate with 4.2 years exceeds max 4; never select when min=4 exists
+                                            score = 0; // Candidate with 4.5 years exceeds max 4; never select when min=4 exists
                                         } else if (targetExperience >= min && targetExperience <= max) {
                                             const rangeSize = max - min;
                                             const offsetFromMin = Math.abs(targetExperience - min);
@@ -25212,7 +25227,7 @@ return resolveDynamic(bestMatch);
                                         if (numMatch) {
                                             const threshold = parseFloat(numMatch[1]);
                                             if (threshold <= 4 || targetExperience >= threshold) {
-                                                score = 0; // Candidate has 4.2 years (> 4), so "< 4" is strictly rejected
+                                                score = 0; // Candidate has 4.5 years (> 4), so "< 4" is strictly rejected
                                             } else {
                                                 score = 88;
                                             }

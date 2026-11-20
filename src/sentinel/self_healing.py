@@ -348,7 +348,7 @@ class RecoveryEngine:
         return None
     
     def _find_best_range_option(self, value: float, options: List[str]) -> Optional[str]:
-        target_val = 4.2 if (3.5 <= value <= 5.5) else value
+        target_val = 4.5 if (3.5 <= value <= 5.5) else value
         has_covering = False
         for opt in options:
             rm = re.search(r'(\d+\.?\d*)\s*[-–to]+\s*(\d+\.?\d*)', opt, re.IGNORECASE)

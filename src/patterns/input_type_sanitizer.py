@@ -17,7 +17,7 @@ sanitise values at runtime even when the JSON on disk is stale.
 
 The derivation rules are intentionally conservative: they prefer explicit
 numbers/booleans already present in the canonical answer, then fall back to the
-candidate profile constants (4.2 years, 23/30 LPA, 15 days notice, etc.).
+candidate profile constants (4.5 years, 23/30 LPA, 15 days notice, etc.).
 """
 
 from __future__ import annotations
@@ -39,8 +39,8 @@ CURRENT_MONTHLY_INR = 191_667
 EXPECTED_MONTHLY_INR = 250_000
 NOTICE_PERIOD_DAYS = 15
 NOTICE_PERIOD_MONTHS = 0.5
-TOTAL_EXPERIENCE_YEARS = 4.2
-TOTAL_EXPERIENCE_MONTHS = 50
+TOTAL_EXPERIENCE_YEARS = 4.5
+TOTAL_EXPERIENCE_MONTHS = 54
 CANDIDATE_PHONE = "7905828880"
 CANDIDATE_PINCODE = "560001"
 CANDIDATE_CITY = "Bengaluru"
@@ -1609,7 +1609,7 @@ def sanitize_answer(
             if not derived_raw:
                 # A blank derivation means the question has no measurable
                 # answer; but honest numbers that came with the canonical
-                # answer ("4.2" beside "4.2 Years") or boolean 0/1 codes must
+                # answer ("4.5" beside "4.5 Years") or boolean 0/1 codes must
                 # survive instead of being blanked.
                 if number_value_is_honest(text, intent.default, intent):
                     return _format_number(number)
@@ -1641,7 +1641,7 @@ def sanitize_answer(
         return derived if derived is not None else answer
 
     if normalized == "tel":
-        # Never launder a non-phone answer ("23 LPA", "4.2 Years") into the
+        # Never launder a non-phone answer ("23 LPA", "4.5 Years") into the
         # candidate's real number; only phone-shaped text or phone intent may.
         if _looks_like_phone_number(text):
             return _phone_digits(text)

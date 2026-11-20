@@ -55,26 +55,26 @@ class PlatformConfig:
 PLATFORM_CONFIGS = {
     "naukri": PlatformConfig(
         name="naukri",
-        experience_years="4 Years",
-        experience_months="48",
+        experience_years="4.5 Years",
+        experience_months="54",
         numeric_only_experience=False
     ),
     "linkedin": PlatformConfig(
         name="linkedin",
         experience_years="4",
-        experience_months="48",
+        experience_months="54",
         numeric_only_experience=True
     ),
     "instahyre": PlatformConfig(
         name="instahyre",
-        experience_years="4 Years",
-        experience_months="48",
+        experience_years="4.5 Years",
+        experience_months="54",
         numeric_only_experience=False
     ),
     "default": PlatformConfig(
         name="default",
-        experience_years="4 Years",
-        experience_months="48",
+        experience_years="4.5 Years",
+        experience_months="54",
         numeric_only_experience=False
     )
 }
@@ -291,9 +291,9 @@ CATEGORY_DEFAULTS = {
         "numeric": "30"  # For fields requiring just numbers
     },
     QuestionCategory.EXPERIENCE: {
-        "years": "4 Years",  # Will be overridden by platform config
-        "months": "48",
-        "numeric": "4"  # Will be overridden by platform config
+        "years": "4.5 Years",  # Will be overridden by platform config
+        "months": "54",
+        "numeric": "4.5"  # Will be overridden by platform config
     },
     QuestionCategory.NOTICE_PERIOD: {
         "period": "15 days",
@@ -492,7 +492,7 @@ class QuestionClassifier:
             if self.platform == 'linkedin':
                 return '4'  # LinkedIn: numeric only, no "Years"
             else:
-                return '4 Years'  # Naukri: with "Years" suffix
+                return '4.5 Years'  # Naukri/Instahyre: with "Years" suffix
         
         # Original logic for generic experience questions
         is_numeric_only = (
@@ -772,7 +772,7 @@ class QuestionClassifier:
         answer_nums = re.findall(r'\d+\.?\d*', base_answer)
         if answer_nums:
             val = float(answer_nums[0])
-            target_val = 4.2 if (3.5 <= val <= 5.5) else val
+            target_val = 4.5 if (3.5 <= val <= 5.5) else val
             has_covering = False
             for opt in options:
                 rm = re.search(r'(\d+(?:\.\d+)?)\s*(?:[-–—]|\bto\b)\s*(\d+(?:\.\d+)?)', opt)

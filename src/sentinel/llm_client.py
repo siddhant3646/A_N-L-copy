@@ -61,9 +61,9 @@ def get_candidate_facts() -> str:
    - Current Employer: Everbridge (Bangalore)
    - Current Designation: Software Engineer 2 (SDE-2)
    - Employment Type: Full-time (Permanent)
-   - Total Software Engineering Experience: 4.2 Years (50 months)
-   - Relevant Backend / Full-Stack Experience: 4.2 Years
-   - Relevant Full-time Experience excluding internships: 3-5 Years (4.2 Years)
+   - Total Software Engineering Experience: 4.5 Years (54 months)
+   - Relevant Backend / Full-Stack Experience: 4.5 Years
+   - Relevant Full-time Experience excluding internships: 3-5 Years (4.5 Years)
    - Notice Period: 15 days (Currently serving notice period)
    - Last Working Day (LWD): {lwd_str} ({lwd_verbose}) [Calculated as today: {today_str} + 15 days]
    - Availability to Join: Immediate Joiner (can join within 15 days, on or before {lwd_verbose})
@@ -116,24 +116,24 @@ def get_candidate_facts() -> str:
 7. Core Technical Skills & Hands-On Stack:
    - Primary Stack: Java, Spring Boot, React, Node.js, Python, AWS, Kafka, PostgreSQL, MongoDB, Docker, Kubernetes
    - Programming Languages:
-     * Java (Java 8, 11, 17, 21, Concurrency, Virtual Threads, Multithreading, JVM Performance Tuning, Collections, Garbage Collection): 4.2 Years
+     * Java (Java 8, 11, 17, 21, Concurrency, Virtual Threads, Multithreading, JVM Performance Tuning, Collections, Garbage Collection): 4.5 Years
      * Python (FastAPI, Flask, Automation, Scripting): 2+ Years
      * JavaScript / TypeScript, Node.js: 2+ Years
    - Frameworks & Backend Architecture:
-     * Spring Boot (2.x / 3.x), Spring Framework, Spring Data JPA, Spring Cloud, Spring Security, Hibernate: 4.2 Years
-     * Microservices Architecture, RESTful APIs, OpenAPI/Swagger, gRPC, API Gateway, Service Mesh: 4.2 Years
+     * Spring Boot (2.x / 3.x), Spring Framework, Spring Data JPA, Spring Cloud, Spring Security, Hibernate: 4.5 Years
+     * Microservices Architecture, RESTful APIs, OpenAPI/Swagger, gRPC, API Gateway, Service Mesh: 4.5 Years
    - Distributed Messaging, Streaming & Caching:
      * Apache Kafka (Topics, Partitions, Consumer Groups, Offsets, Kafka Streams, Exactly-once processing semantics): 3+ Years
      * Apache Flink & Apache Spark (Stream Processing, Event-driven pipelines, Windowing, State Backends): 2+ Years
      * In-Memory Caching (Redis, Memcached - Distributed Caching, Cache-Aside, Write-Through, Redis Sentinel/Cluster, Key Expiration, Distributed Locks): 3+ Years
-     * Distributed Resilience & Transactions: Saga Pattern (Orchestration & Choreography), Transactional Outbox Pattern, Idempotent Consumers, Resilience4j Circuit Breakers, Rate Limiting: 4.2 Years
+     * Distributed Resilience & Transactions: Saga Pattern (Orchestration & Choreography), Transactional Outbox Pattern, Idempotent Consumers, Resilience4j Circuit Breakers, Rate Limiting: 4.5 Years
    - Databases:
-     * Relational: PostgreSQL, MySQL, SQL Server (Schema Design, B-Tree & GIN Indexing, Query Optimization with EXPLAIN ANALYZE, HikariCP Connection Pooling, ACID Transactions, Read Replicas): 4.2 Years
+     * Relational: PostgreSQL, MySQL, SQL Server (Schema Design, B-Tree & GIN Indexing, Query Optimization with EXPLAIN ANALYZE, HikariCP Connection Pooling, ACID Transactions, Read Replicas): 4.5 Years
      * NoSQL: MongoDB (Document Models, Aggregation Pipelines, Indexes), DynamoDB: 3+ Years
    - Cloud, DevOps & Infrastructure:
-     * AWS Cloud (EC2, S3, RDS, Lambda, EKS, ECS, CloudWatch, IAM, SQS, SNS, ALB): 4.2 Years
+     * AWS Cloud (EC2, S3, RDS, Lambda, EKS, ECS, CloudWatch, IAM, SQS, SNS, ALB): 4.5 Years
      * Containers & Orchestration: Docker, Docker Compose, Kubernetes (Pods, Deployments, StatefulSets, Services, Ingress, Horizontal Pod Autoscalers / HPA, Helm Charts): 3+ Years
-     * CI/CD & Build Tools: Git, GitHub Actions, GitLab CI, Maven, Gradle, Jenkins: 4.2 Years
+     * CI/CD & Build Tools: Git, GitHub Actions, GitLab CI, Maven, Gradle, Jenkins: 4.5 Years
      * Observability: Prometheus, Grafana, OpenTelemetry, ELK / OpenSearch: 3+ Years
    - Frontend:
      * React.js, Redux, HTML5, CSS3, Modern ES6+, Tailwind CSS: 3+ Years
@@ -180,8 +180,8 @@ VOICE, TONE, AND HUMAN AUTHENTICITY GUIDELINES:
        - Current CTC: "23 LPA" (or "23 LPA (100% Fixed)" if breakdown requested, or "23" if in LPA/numeric)
        - Expected CTC: "30 LPA" (or "30 LPA (100% Fixed)" if breakdown requested, or "30" if in LPA/numeric)
        - Combined CTC: "Current CTC: 23 LPA, Expected CTC: 30 LPA"
-       - Total Experience: "4.2 Years" (or "4" if integer field)
-       - Relevant Experience (Java, Spring Boot, Backend): "4.2 Years" (or "4" if integer field)
+       - Total Experience: "4.5 Years" (or "4.5" if numeric field; "4" on LinkedIn integer fields)
+       - Relevant Experience (Java, Spring Boot, Backend): "4.5 Years" (or "4.5" if numeric field; "4" on LinkedIn integer fields)
        - Notice Period: "15 days" (or "15" if numeric field)
        - Serving Notice Period: "Yes" (or "Yes - Currently serving notice")
        - Last Working Day (LWD): Output the exact computed date from the factsheet
@@ -562,13 +562,13 @@ class GemmaLLMClient:
                 if "no" in opt.strip().lower():
                     return opt
 
-        # 4. Numeric Range Matching (e.g. 4.2 -> '3-5 years', 15 -> '15-30 days')
+        # 4. Numeric Range Matching (e.g. 4.5 -> '3-5 years', 15 -> '15-30 days')
         try:
             from src.patterns.input_aware_resolver import NumericRangeMatcher
             num_m = re.search(r"(\d+(?:\.\d+)?)", cleaned_raw)
             if num_m:
                 val = float(num_m.group(1))
-                target_val = 4.2 if (3.5 <= val <= 5.5) else val
+                target_val = 4.5 if (3.5 <= val <= 5.5) else val
                 has_covering = False
                 for opt in options:
                     extracted = NumericRangeMatcher.extract_range(opt)
@@ -634,7 +634,7 @@ class GemmaLLMClient:
         if is_descriptive and len(ans_trimmed) > 60:
             return ans_trimmed
 
-        # 0. Strict Numeric / Integer Input Formatting (e.g. 4.2 -> 4)
+        # 0. Strict Numeric / Integer Input Formatting (e.g. 4.5 -> 4)
         if any(kw in input_type.lower() for kw in ["number", "integer", "numeric"]):
             match = re.search(r"(\d+(?:\.\d+)?)", ans_trimmed)
             if match:
@@ -689,7 +689,7 @@ class GemmaLLMClient:
         if ("how many years" in q_lower or "total experience" in q_lower or "work experience" in q_lower or "years of experience" in q_lower) and "deployment" not in q_lower and not has_ctc and not has_np:
             match = re.search(r"4(?:\.2)?\s*years?", ans_trimmed, re.IGNORECASE)
             if match:
-                return "4.2 Years"
+                return "4.5 Years"
 
         # 3. Location Uniformity
         if "current location" in q_lower and not has_ctc and not has_exp:

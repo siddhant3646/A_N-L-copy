@@ -339,7 +339,7 @@ class InputAwareResolver:
                     )
             for opt in options:
                 lbl = opt.label.lower().strip()
-                if any(k in lbl for k in ['15 days or less', '<= 15 days', 'less than 15 days', '< 15 days', 'within 15 days', '15 days', '15-30 days', '15-30']):
+                if any(k in lbl for k in ['15 days or less', '<= 15 days', 'less than 15 days', '< 15 days', 'within 15 days', '15 days', '15-30 days', '15-30', '2 weeks', 'two weeks', 'within 2 weeks', 'within two weeks', '1-2 weeks', '2-3 weeks']):
                     return MatchResult(
                         matched_option=opt,
                         confidence=0.98,
@@ -358,12 +358,13 @@ class InputAwareResolver:
             for opt in options:
                 lbl = opt.label.lower().strip()
                 if any(k in lbl for k in ['1 month', '30 days', 'upto 30 days', 'up to 30 days']):
-                    return MatchResult(
-                        matched_option=opt,
-                        confidence=0.95,
-                        match_type='notice_1month',
-                        original_answer=answer
-                    )
+                    if '1.5' not in lbl and '2 month' not in lbl:
+                        return MatchResult(
+                            matched_option=opt,
+                            confidence=0.95,
+                            match_type='notice_1month',
+                            original_answer=answer
+                        )
             ans_str = str(answer).lower()
             if any(k in ans_str for k in ['immediate', '0 day', '0 month', 'ready']):
                 for opt in options:
@@ -393,8 +394,8 @@ class InputAwareResolver:
                 (3.5 <= raw_val <= 5.5) or
                 ('year' in answer_lower)
             )
-            # Candidate profile has 4.2 years of experience
-            target_num = 4.2 if (is_exp_context and 3.5 <= raw_val <= 5.5) else raw_val
+            # Candidate profile has 4.5 years of experience
+            target_num = 4.5 if (is_exp_context and 3.5 <= raw_val <= 5.5) else raw_val
 
             is_sal_context = (
                 bool(re.search(r'\b(salary|ctc|compensation|pay|package|remuneration|lpa|lakh|inr)\b', ql)) or
@@ -412,7 +413,7 @@ class InputAwareResolver:
                     # Convert LPA to raw INR (e.g. 30.0 -> 3000000)
                     target_num = target_num * 100000.0
 
-            # Pre-scan options for candidate experience (~4.2 years):
+            # Pre-scan options for candidate experience (~4.5 years):
             # Check if any range option starts at 4 or covers target_num with max > 4
             has_min_4_or_covering = False
             if target_num >= 4.0:
@@ -431,7 +432,7 @@ class InputAwareResolver:
                 if range_info:
                     min_val, max_val, _ = range_info
 
-                    # If candidate experience is >= 4.0 (4.2 years) and a bracket starting at 4 or covering 4.2 exists,
+                    # If candidate experience is >= 4.0 (4.5 years) and a bracket starting at 4 or covering 4.5 exists,
                     # strictly NEVER select any bracket where 4 is the upper bound (e.g. 2-4, 0-4, <= 4, < 4)!
                     if is_exp_context and target_num >= 4.0 and max_val <= 4.0 and has_min_4_or_covering:
                         continue
@@ -439,7 +440,7 @@ class InputAwareResolver:
                     # Exact bracket match
                     if self.range_matcher.value_in_range(target_num, range_info):
                         # Priority rank:
-                        # 0: Bracket starts exactly at 4 (e.g. 4-6, 4-7, 4+) - ideal for 4.2 years
+                        # 0: Bracket starts exactly at 4 (e.g. 4-6, 4-7, 4+) - ideal for 4.5 years
                         # 1: Other brackets covering target_num
                         priority_rank = 0 if (is_exp_context and target_num >= 4.0 and min_val == 4.0) else 1
                         distance_from_min = abs(target_num - min_val)
@@ -559,6 +560,9 @@ class InputAwareResolver:
             answer_in_group = any(match_syn(answer, s) for s in synonyms)
             option_in_group = any(match_syn(option, s) for s in synonyms)
             if answer_in_group and option_in_group:
+                # If canonical is 'yes' or 'no', don't treat numeric range options (e.g. '1 - 2 years') as matching 'yes'
+                if canonical in ('yes', 'no') and ('-' in option or 'to' in option or 'year' in option or 'month' in option):
+                    continue
                 return True
         return False
     
@@ -571,7 +575,7 @@ class InputAwareResolver:
         options: List[Option],
         value_type: str = "years"
     ) -> Optional[Option]:
-        target_val = 4.2 if (value_type == "years" and 3.5 <= value <= 5.5) else value
+        target_val = 4.5 if (value_type == "years" and 3.5 <= value <= 5.5) else value
         # Scan if any option starts at 4 or covers target_val with max > 4
         has_min_4_or_covering = False
         for opt in options:

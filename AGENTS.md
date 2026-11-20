@@ -88,7 +88,7 @@ LinkedIn and Naukri form filling use injected JavaScript via `page.evaluate()`. 
 | DOB | 17/12/2000 |
 | Gender | Male |
 | Nationality | Indian |
-| Total Experience | 4.2 years (50 months) |
+| Total Experience | 4.5 years (54 months) |
 | Current Employer | Everbridge (Bangalore) |
 | Designation | Software Engineer 2 (SDE-2) |
 | Employment Type | Full-time (Permanent) |
@@ -106,13 +106,13 @@ LinkedIn and Naukri form filling use injected JavaScript via `page.evaluate()`. 
 ## Platform-Specific Rules
 
 ### LinkedIn
-- Experience answers as **whole numbers** (4, not 4.2)
+- Experience answers as **whole numbers** (4, not 4.5)
 - Salary as **raw INR** (2300000 / 3000000)
 - Notice as **days** (15)
 - Form filling via injected JS with 6-pass `fuzzyMatch`
 
 ### Naukri
-- Experience as **"X Years"** (4.2 Years)
+- Experience as **"X Years"** (4.5 Years)
 - Salary as **raw INR** (2300000 / 3000000)
 - Chatbot-based Q&A flow with input-type-aware `fuzzyMatch`
 
@@ -245,7 +245,7 @@ FINAL: Return (None, best_score) (line 1194)
 4. **Answer Injection**: Fills answer into chatbot input field
 5. **Iteration**: Loops through all chatbot questions until completion
 6. **Post-Apply Navigation**: Handles post-apply redirect to recommended jobs
-7. **Platform Overrides**: Naukri-specific formatting ("4.2 Years", raw INR)
+7. **Platform Overrides**: Naukri-specific formatting ("4.5 Years", raw INR)
 
 ### Instahyre (`_answer_instahyre_questionnaire`, line 5303)
 
@@ -429,18 +429,18 @@ FINAL: Return (None, best_score) (line 1194)
     "years of experience in java spring boot"
   ],
   "category": "experience",
-  "default": "4.2 Years",
+  "default": "4.5 Years",
   "priority": 12,
   "negative_patterns": [
     "salary",
     "notice period"
   ],
   "input_type_defaults": {
-    "radio": "4.2",
-    "select": "4.2 Years",
-    "text": "4.2 Years",
-    "number": "4.2",
-    "textarea": "4.2 Years of experience in Java Spring Boot",
+    "radio": "4.5",
+    "select": "4.5 Years",
+    "text": "4.5 Years",
+    "number": "4.5",
+    "textarea": "4.5 Years of experience in Java Spring Boot",
     "checkbox": "Yes"
   }
 }
@@ -605,7 +605,7 @@ Single-branch development on `master` (local) / `main` (remote). No feature bran
 
 3. **Negative patterns on broad matchers** — `project_count` and `rating_scale_dsa` must have `negative_patterns` like `"years of experience"`, `"how many years"` to prevent them from stealing experience questions.
 
-4. **Platform-specific formatting** — LinkedIn wants whole numbers (4), Naukri wants decimals (4.2 Years), Instahyre wants LPA strings (23 LPA). Always check `self._current_platform`.
+4. **Platform-specific formatting** — LinkedIn wants whole numbers (4), Naukri wants decimals (4.5 Years), Instahyre wants LPA strings (23 LPA). Always check `self._current_platform`.
 
 5. **JS-side patterns must stay in sync** — When adding patterns to Python-side `qa_patterns.json`, also add corresponding patterns to the embedded JS `KNOWN_PATTERNS` in `agent.py` for LinkedIn and Naukri.
 
@@ -615,6 +615,6 @@ Single-branch development on `master` (local) / `main` (remote). No feature bran
 
 8. **React state desync** — After filling a field, the React state may not update. Use the "Backspace & Retype" recovery protocol from `human_behavior.py` with native value setter + manual event dispatch.
 
-9. **Bare tech-name triggers steal how-to questions** — `"spring boot"` as a trigger makes `springboot_experience` (default `4.2 Years`) win on "How do you test and verify Spring Boot dependency injection in CI/CD?". `PatternMatcher._resolve_question_intent()` keeps an open-ended carve-out (`is_procedural_q`) so such prompts get an essay on text/textarea and `"Yes"` on radio/checkbox; rating prompts ("how would you rate … 1-5") are excluded so they stay numeric.
+9. **Bare tech-name triggers steal how-to questions** — `"spring boot"` as a trigger makes `springboot_experience` (default `4.5 Years`) win on "How do you test and verify Spring Boot dependency injection in CI/CD?". `PatternMatcher._resolve_question_intent()` keeps an open-ended carve-out (`is_procedural_q`) so such prompts get an essay on text/textarea and `"Yes"` on radio/checkbox; rating prompts ("how would you rate … 1-5") are excluded so they stay numeric.
 
 10. **Every fill path must emit a CSV row** — A new platform handler that returns without calling `_log_qa_result()` (or `_log_qa_entries()` for a JS payload) silently drops the audit trail. Failed clicks and rejected fills belong in the CSV too, with `status='validation_error'`.

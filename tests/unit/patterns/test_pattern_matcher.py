@@ -145,7 +145,7 @@ class TestFuzzyMatch:
         # This should match experience, not be confused with salary
         answer, confidence = matcher.fuzzy_match("years of experience")
         
-        assert answer == "4.2"
+        assert answer == "4.5"
         assert confidence > 0.7
 
 

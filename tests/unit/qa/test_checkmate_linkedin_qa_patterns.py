@@ -12,7 +12,7 @@ class TestCheckmateLinkedInQAPatterns(unittest.TestCase):
     """
     Tests for LinkedIn Easy Apply Q&A patterns identified from Checkmate application screenshots:
     1. Headline -> "Software Engineer 2 (SDE-2) | Java, Spring Boot, React, Node.js, AWS"
-    2. Summary -> "Software Engineer 2 (SDE-2) at Everbridge with 4.2 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS."
+    2. Summary -> "Software Engineer 2 (SDE-2) at Everbridge with 4.5 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS."
     3. Desired salary range -> "28-32 LPA"
     4. Background check -> "Yes"
     5. 100% remote position -> "Yes"
@@ -50,7 +50,7 @@ class TestCheckmateLinkedInQAPatterns(unittest.TestCase):
             "Professional Summary",
             "Summary*"
         ]
-        expected = "Software Engineer 2 (SDE-2) at Everbridge with 4.2 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS."
+        expected = "Software Engineer 2 (SDE-2) at Everbridge with 4.5 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS."
         for q in questions:
             ans, score = self.agent._fuzzy_match_question(q)
             self.assertEqual(ans, expected, f"Failed for question: {q}")

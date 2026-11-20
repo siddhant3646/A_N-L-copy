@@ -220,21 +220,21 @@ class TestQACSVFixesSept28:
     def test_total_working_expr_software_engineering_matcher(self, matcher):
         q = "What is your total working expr in Software Engineering?"
         ans, score = matcher.fuzzy_match(q)
-        assert ans == "4.2 Years"
+        assert ans == "4.5 Years"
         assert score >= 0.90
 
     def test_total_working_expr_software_engineering_agent_naukri(self, agent):
         agent._current_platform = "naukri"
         q = "What is your total working expr in Software Engineering?"
         ans, score = agent._fuzzy_match_question(q)
-        assert ans == "4.2 Years"
+        assert ans == "4.5 Years"
         assert score >= 0.90
 
     def test_total_working_expr_software_engineering_agent_linkedin(self, agent):
         agent._current_platform = "linkedin"
         q = "What is your total working expr in Software Engineering?"
         ans, score = agent._fuzzy_match_question(q)
-        assert ans in ("4", "4.2 Years")
+        assert ans in ("4", "4.5 Years")
         assert score >= 0.90
 
     def test_total_working_expr_variants(self, matcher, agent):
@@ -253,7 +253,7 @@ class TestQACSVFixesSept28:
         agent._current_platform = "naukri"
         for v in variants:
             ans, score = agent._fuzzy_match_question(v)
-            assert ans == "4.2 Years", f"Failed for variant: {v} -> {ans}"
+            assert ans == "4.5 Years", f"Failed for variant: {v} -> {ans}"
             assert score >= 0.90
 
     def test_expr_synonym_in_fingerprint(self):

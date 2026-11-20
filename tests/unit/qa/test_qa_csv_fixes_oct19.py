@@ -118,7 +118,7 @@ class TestQACSVFixesOct19(unittest.TestCase):
         ans, conf = self.agent._fuzzy_match_question(q)
         self.assertIn("Java", ans)
         self.assertIn("Spring Boot", ans)
-        self.assertNotEqual(ans, "4.2 Years")
+        self.assertNotEqual(ans, "4.5 Years")
         self.assertGreaterEqual(conf, 0.95)
 
     def test_12_llms_and_frameworks_used(self):
@@ -126,14 +126,14 @@ class TestQACSVFixesOct19(unittest.TestCase):
         ans, conf = self.agent._fuzzy_match_question(q)
         self.assertIn("GPT-4", ans)
         self.assertIn("LangChain", ans)
-        self.assertNotEqual(ans, "4.2 Years")
+        self.assertNotEqual(ans, "4.5 Years")
         self.assertGreaterEqual(conf, 0.95)
 
     def test_13_rag_pipeline_experience(self):
         q = "Explain your experience with document ingestion, chunking, embeddings, vector databases, retrieval, and response generation."
         ans, conf = self.agent._fuzzy_match_question(q)
         self.assertIn("RAG pipelines", ans)
-        self.assertNotEqual(ans, "4.2 Years")
+        self.assertNotEqual(ans, "4.5 Years")
         self.assertGreaterEqual(conf, 0.95)
 
     def test_14_years_of_experience_frontend_architecture(self):
@@ -145,7 +145,7 @@ class TestQACSVFixesOct19(unittest.TestCase):
 
         self.agent._current_platform = "naukri"
         ans_nk, conf_nk = self.agent._fuzzy_match_question(q)
-        self.assertEqual(ans_nk, "4.2 Years")
+        self.assertEqual(ans_nk, "4.5 Years")
         self.assertGreaterEqual(conf_nk, 0.90)
 
     def test_15_azure_devops_git_cicd_boolean(self):

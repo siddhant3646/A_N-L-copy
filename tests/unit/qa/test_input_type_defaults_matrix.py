@@ -48,7 +48,7 @@ def qa_config() -> dict:
     "question,default,category",
     [
         ("what is your current ctc", "23 LPA", "salary"),
-        ("how many years of java experience", "4.2 Years", "experience"),
+        ("how many years of java experience", "4.5 Years", "experience"),
         ("what is your notice period", "15 days", "notice_period"),
         ("what is your current location", "Bengaluru", "location"),
         ("are you willing to relocate", "Yes", "yes_no"),
@@ -93,9 +93,9 @@ def test_compound_salary_keeps_both_values_without_scientific_notation():
 @pytest.mark.unit
 def test_experience_is_numeric_for_number_and_short_for_choices():
     defaults = build_input_type_defaults(
-        _pattern("how many years of java experience", "4.2 Years", "experience")
+        _pattern("how many years of java experience", "4.5 Years", "experience")
     )
-    assert defaults["number"] == "4.2"
+    assert defaults["number"] == "4.5"
     assert "year" not in defaults["number"].lower()
     assert len(defaults["radio"]) <= audit.MAX_CHOICE_LENGTH["radio"]
     assert len(defaults["select"]) <= audit.MAX_CHOICE_LENGTH["select"]

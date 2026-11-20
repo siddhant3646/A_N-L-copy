@@ -5,8 +5,8 @@ Covers:
 2. Zero experience skills (Embedded C++, RTOS, Device Drivers) resolving to 'No experience'
 3. Notice period options preference for 'Serving Notice Period' / '15 Days or less' over '1 Month'
 4. Legal data privacy / consent disclaimer resolving to 'I agree' / 'Yes' (never '4')
-5. AI generated code percentage returning '30%' (never '4.2 Years')
-6. Pure Python fullstack screening returning affirmative (never '4.2 Years')
+5. AI generated code percentage returning '30%' (never '4.5 Years')
+6. Pure Python fullstack screening returning affirmative (never '4.5 Years')
 7. PAN details question returning 'MTKPS1941P' (never '15')
 """
 
@@ -58,8 +58,8 @@ class TestQACSVFixesNov19Round2:
         for q in zero_questions:
             ans, conf = pattern_matcher.fuzzy_match(q, input_type="radio")
             assert ans is not None
-            # Must be positive experience (4.2 Years / 4.2 / 4)
-            assert ans in ("4.2 Years", "4.2", "4")
+            # Must be positive experience (4.5 Years / 4.5 / 4)
+            assert ans in ("4.5 Years", "4.5", "4")
             
             # Resolve with InputAwareResolver
             res = resolver.resolve_answer(ans, "radio", options)
@@ -90,7 +90,7 @@ class TestQACSVFixesNov19Round2:
         q = "In your daily practice, how much code is AI generated? (in percentage)"
         ans_agent, conf_agent = agent._fuzzy_match_question(q)
         assert ans_agent is not None
-        assert "4.2" not in ans_agent
+        assert "4.5" not in ans_agent
         assert "year" not in ans_agent.lower()
         assert "30" in ans_agent
 
@@ -102,7 +102,7 @@ class TestQACSVFixesNov19Round2:
         q = "We are Looking Pure pYthon fullstack developers only (Please dont apply ur profile not matching)"
         ans_agent, conf_agent = agent._fuzzy_match_question(q)
         assert ans_agent is not None
-        assert "4.2" not in ans_agent
+        assert "4.5" not in ans_agent
         assert "Yes" in ans_agent or "Python" in ans_agent
 
         ans_pm, conf_pm = pattern_matcher.fuzzy_match(q, input_type="text")

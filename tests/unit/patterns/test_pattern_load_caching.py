@@ -21,7 +21,7 @@ def small_corpus(tmp_path):
     src = {
         "version": "3.0",
         "patterns": {
-            "p_one": {"patterns": ["how many years of experience"], "category": "experience", "default": "4.2 Years"},
+            "p_one": {"patterns": ["how many years of experience"], "category": "experience", "default": "4.5 Years"},
             "p_two": {"patterns": ["current ctc"], "category": "salary", "default": "23 LPA"},
         },
     }
@@ -38,7 +38,7 @@ def test_load_patterns_is_cached_until_file_changes(small_corpus):
     payload = open(small_corpus).read()
     time_shift = os.stat(small_corpus).st_mtime_ns + 10_000_000_000
     with open(small_corpus, "w") as fh:
-        fh.write(payload.replace("4.2 Years", "5 Years"))
+        fh.write(payload.replace("4.5 Years", "5 Years"))
     os.utime(small_corpus, ns=(time_shift, time_shift))
     second = load_patterns(small_corpus)
     assert second is not first

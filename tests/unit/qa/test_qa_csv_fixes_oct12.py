@@ -152,7 +152,7 @@ class TestQACSVFixesOct12(unittest.TestCase):
         ]
         for q in questions:
             ans, score = self.agent._fuzzy_match_question(q)
-            self.assertIn("4.2 years", ans)
+            self.assertIn("4.5 years", ans)
             self.assertIn("S3", ans)
             self.assertGreater(score, 0.8)
 

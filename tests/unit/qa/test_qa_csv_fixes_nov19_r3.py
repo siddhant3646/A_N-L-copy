@@ -2,11 +2,11 @@
 Unit tests for Q&A pattern fixes and intercepts identified in Round 3 of the deep audit (Nov 19, 2026).
 Covers:
 1. Terraform remote state & infrastructure modules (authoring reusable modules, never location 'Karnataka')
-2. Project management methodologies (Agile, Scrum, Kanban, never '4.2 Years')
-3. AI experiments, curiosity, and explorations (RAG pipelines & agentic frameworks, never '4.2 Years' or 'Yes')
+2. Project management methodologies (Agile, Scrum, Kanban, never '4.5 Years')
+3. AI experiments, curiosity, and explorations (RAG pipelines & agentic frameworks, never '4.5 Years' or 'Yes')
 4. Complex SQL query frequency (Daily, never 'Yes')
-5. CITI project experience (No, never '48' or '4.2 Years')
-6. MLOps feature stores and data versioning (0 / 0 Years, never '4.2 Years')
+5. CITI project experience (No, never '48' or '4.5 Years')
+6. MLOps feature stores and data versioning (0 / 0 Years, never '4.5 Years')
 7. Notice period explicit 2-digit number prompt (15, never '0.5')
 8. Product vs Service based company (Product Based, never 'Yes')
 9. Kafka & RabbitMQ use cases (Kafka event streaming / 10M+ events, not just generic 'Yes')
@@ -74,14 +74,14 @@ class TestQACSVFixesNov19Round3:
         for q in questions:
             ans_agent, conf_agent = agent._fuzzy_match_question(q)
             assert ans_agent is not None
-            assert "4.2" not in ans_agent
+            assert "4.5" not in ans_agent
             assert ans_agent != "Yes"
             assert any(kw in ans_agent.lower() for kw in ("rag", "langchain", "llm", "agent"))
             assert conf_agent >= 0.90
 
             ans_pm, conf_pm = pattern_matcher.fuzzy_match(q, input_type="textarea")
             assert ans_pm is not None
-            assert "4.2" not in ans_pm
+            assert "4.5" not in ans_pm
             assert ans_pm != "Yes"
             assert any(kw in ans_pm.lower() for kw in ("rag", "langchain", "llm", "agent"))
 
@@ -121,13 +121,13 @@ class TestQACSVFixesNov19Round3:
         q = "Years of exp in implementing feature stores (like Feast or Tecton) or data versioning tools (like DVC or LakeFS)?"
         ans_agent, conf_agent = agent._fuzzy_match_question(q)
         assert ans_agent is not None
-        assert "4.2" not in ans_agent
+        assert "4.5" not in ans_agent
         assert "0" in ans_agent
         assert conf_agent >= 0.90
 
         ans_pm, conf_pm = pattern_matcher.fuzzy_match(q, input_type="text")
         assert ans_pm is not None
-        assert "4.2" not in ans_pm
+        assert "4.5" not in ans_pm
         assert "0" in ans_pm
 
     def test_notice_period_bracket_two_digit_number(self, agent, pattern_matcher):

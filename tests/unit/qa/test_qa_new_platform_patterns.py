@@ -361,10 +361,10 @@ class TestQANewPlatformPatterns(unittest.TestCase):
         for q in questions:
             res = self.matcher.match_with_details(q)
             self.assertTrue(res['matched'], f"PatternMatcher failed on: {q}")
-            self.assertEqual(res['answer'], '4.2 Years')
+            self.assertEqual(res['answer'], '4.5 Years')
 
             ans, score = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans, '4.2 Years')
+            self.assertEqual(ans, '4.5 Years')
             self.assertGreaterEqual(score, 0.90)
 
     def test_production_oncall_support(self):
@@ -466,8 +466,8 @@ class TestQANewPlatformPatterns(unittest.TestCase):
     def test_numeric_to_boolean_option_resolution(self):
         opts = [Option(label='Yes', value='Yes'), Option(label='No', value='No')]
         
-        # When candidate has 4.2 years of Java, asking as Yes/No radio group resolves to Yes
-        res = self.resolver.resolve('4.2', ResolverInputType.RADIO, opts)
+        # When candidate has 4.5 years of Java, asking as Yes/No radio group resolves to Yes
+        res = self.resolver.resolve('4.5', ResolverInputType.RADIO, opts)
         self.assertEqual(res.matched_option.label, 'Yes')
 
         # When candidate has 0 years of experience, resolves to No
@@ -583,10 +583,10 @@ class TestQANewPlatformPatterns(unittest.TestCase):
         agent = self.agent
         original_page = agent._page
         cases = [
-            ('https://in.indeed.com/jobs', '4'),
-            ('https://www.hirist.tech/jobfeed', '4'),
+            ('https://in.indeed.com/jobs', '4.5 Years'),
+            ('https://www.hirist.tech/jobfeed', '4.5 Years'),
             ('https://www.linkedin.com/jobs/', '4'),
-            ('https://www.naukri.com/mnjuser/recommendedjobs', '4.2 Years'),
+            ('https://www.naukri.com/mnjuser/recommendedjobs', '4.5 Years'),
         ]
         try:
             for url, expected in cases:

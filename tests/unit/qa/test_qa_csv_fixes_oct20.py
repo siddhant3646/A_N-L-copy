@@ -115,10 +115,10 @@ class TestQACSVFixesOct20(unittest.TestCase):
         self.assertEqual(res[0], "Bachelor's Degree")
 
     def test_frontend_architecture_years_exp(self):
-        """Years of experience in frontend architecture should return 4.2 Years, not an essay."""
+        """Years of experience in frontend architecture should return 4.5 Years, not an essay."""
         q = "How many years of experience do you have in Solid understanding of frontend architecture, design patterns, and performance at scale?"
         ans, conf = self.agent._fuzzy_match_question(q)
-        self.assertIn("4.2", ans)
+        self.assertIn("4.5", ans)
         self.assertNotIn("Architected an event-driven microservices", ans)
 
     def test_official_notice_period_serving_days_remaining(self):

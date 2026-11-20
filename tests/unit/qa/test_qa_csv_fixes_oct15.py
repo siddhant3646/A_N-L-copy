@@ -135,26 +135,26 @@ class TestQACSVFixesOct15(unittest.TestCase):
             self.assertFalse(is_valid)
 
     def test_backend_java_developer_experience_matching(self):
-        """Verify Backend Java Developer experience question returns candidate experience (4.2 Years / 4) and resolves radio options correctly."""
+        """Verify Backend Java Developer experience question returns candidate experience (4.5 Years / 4) and resolves radio options correctly."""
         question = "How many years of experience do you have as Backend Java Developer ?"
         options = ["No experience", "<3 years", "3-6 years", "6-7 years", "7-8 years", "8-9 years", "9-10 years", ">10 years"]
 
         # Naukri platform
         self.agent._current_platform = "naukri"
         ans_naukri, conf = self.agent._fuzzy_match_question(question)
-        self.assertIn(ans_naukri, ["4.2 Years", "4 Years", "4.2", "4"])
+        self.assertIn(ans_naukri, ["4.5 Years", "4 Years", "4.5", "4"])
         self.assertGreaterEqual(conf, 0.90)
 
         # LinkedIn platform
         self.agent._current_platform = "linkedin"
         ans_li, conf_li = self.agent._fuzzy_match_question(question)
-        self.assertIn(ans_li, ["4", "4.2", "4.2 Years"])
+        self.assertIn(ans_li, ["4", "4.5", "4.5 Years"])
         self.assertGreaterEqual(conf_li, 0.90)
 
-        # InputAwareResolver should resolve candidate's 4.2 years to "3-6 years"
+        # InputAwareResolver should resolve candidate's 4.5 years to "3-6 years"
         resolved = self.resolver.resolve(
             question=question,
-            answer="4.2 Years",
+            answer="4.5 Years",
             input_type="radio",
             options=options
         )
@@ -169,7 +169,7 @@ class TestQACSVFixesOct15(unittest.TestCase):
 
         js_script = """
         const qText = "How many years of experience do you have as Backend Java Developer ?";
-        const answer = "4.2 Years";
+        const answer = "4.5 Years";
         const options = ["No experience", "<3 years", "3-6 years", "6-7 years", "7-8 years", "8-9 years", "9-10 years", ">10 years"];
 
         const qLower = qText.toLowerCase();
@@ -178,7 +178,7 @@ class TestQACSVFixesOct15(unittest.TestCase):
         const answerNumeric = answerNumericMatch ? parseFloat(answerNumericMatch[1]) : null;
         const isTeamLeadQ = /team management|leading a team|lead a team|managed a team|manage a team|people management/i.test(qLower);
         const isExpQ = /experience|\\bexpr\\b|years|hands-on|hands on|worked on|indicate your experience/i.test(qLower);
-        const expVal = isTeamLeadQ ? 3.0 : ((answerNumeric !== null && answerNumeric >= 3.5 && answerNumeric <= 5.5) ? 4.2 : (answerNumeric !== null ? answerNumeric : (isExpQ ? 4.2 : null)));
+        const expVal = isTeamLeadQ ? 3.0 : ((answerNumeric !== null && answerNumeric >= 3.5 && answerNumeric <= 5.5) ? 4.5 : (answerNumeric !== null ? answerNumeric : (isExpQ ? 4.5 : null)));
 
         const scoreRadio = (label) => {
             const cleanLabel = (label || '').toLowerCase().trim();
@@ -260,7 +260,7 @@ class TestQACSVFixesOct15(unittest.TestCase):
         proc = subprocess.run(["node", "-e", js_script], capture_output=True, text=True, check=True)
         res = json.loads(proc.stdout)
         self.assertEqual(res["best"]["opt"], "3-6 years", f"Expected '3-6 years' to win, but got {res['best']}")
-        self.assertEqual(res["expVal"], 4.2)
+        self.assertEqual(res["expVal"], 4.5)
         score_map = {item["opt"]: item["score"] for item in res["scores"]}
         self.assertEqual(score_map["No experience"], -100)
         self.assertGreaterEqual(score_map["3-6 years"], 90)

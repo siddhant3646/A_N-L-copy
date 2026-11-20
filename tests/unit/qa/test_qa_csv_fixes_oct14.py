@@ -135,7 +135,7 @@ class TestQACSVFixesOct14(unittest.TestCase):
         self.assertEqual(res.selected_option, "4 -5 years")
 
         res_4_2 = self.resolver.resolve_answer(
-            "4.2 Years",
+            "4.5 Years",
             "select",
             options=options,
             question="Experience in Python"

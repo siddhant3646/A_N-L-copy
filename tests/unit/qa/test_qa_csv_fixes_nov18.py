@@ -88,11 +88,11 @@ class TestQACSVFixesNov18(unittest.TestCase):
 
     def test_tech_experience_embedded_and_product_design(self):
         questions = [
-            ("How many years of experience do you have in Embedded C++ ?", ("4.2 Years", "4", "4.2"), ("4.2", "4")),
-            ("How many years of experience do you have in RTOS ?", ("4.2 Years", "4", "4.2"), ("4.2", "4")),
-            ("How many years of experience do you have in Device Drivers ?", ("4.2 Years", "4", "4.2"), ("4.2", "4")),
-            ("How many years of experience do you have in Embedded C?", ("4.2 Years", "4", "4.2"), ("4.2", "4")),
-            ("How many years of experience do you have as Senior Embedded Software Engineer ?", ("4.2 Years", "4", "4.2"), ("4.2", "4")),
+            ("How many years of experience do you have in Embedded C++ ?", ("4.5 Years", "4", "4.5"), ("4.5", "4")),
+            ("How many years of experience do you have in RTOS ?", ("4.5 Years", "4", "4.5"), ("4.5", "4")),
+            ("How many years of experience do you have in Device Drivers ?", ("4.5 Years", "4", "4.5"), ("4.5", "4")),
+            ("How many years of experience do you have in Embedded C?", ("4.5 Years", "4", "4.5"), ("4.5", "4")),
+            ("How many years of experience do you have as Senior Embedded Software Engineer ?", ("4.5 Years", "4", "4.5"), ("4.5", "4")),
             ("What is your total years of experience in Product Design?", ("0 Years", "0"), ("0", "0 Years")),
         ]
         for q, expected_text_opts, expected_radio_opts in questions:
@@ -199,10 +199,10 @@ class TestQACSVFixesNov18(unittest.TestCase):
         ]
         for q in questions:
             ans_m, _ = self.matcher.fuzzy_match(q, input_type="text")
-            self.assertIn(ans_m, ("4.2 Years", "4.2", "4 Years", "4"), f"Matcher failed for: {q}")
+            self.assertIn(ans_m, ("4.5 Years", "4.5", "4 Years", "4"), f"Matcher failed for: {q}")
             self.assertNotEqual(ans_m, "0 Years")
             ans_a, _ = self.agent._fuzzy_match_question(q)
-            self.assertIn(ans_a, ("4.2 Years", "4.2", "4 Years", "4"), f"Agent failed for: {q}")
+            self.assertIn(ans_a, ("4.5 Years", "4.5", "4 Years", "4"), f"Agent failed for: {q}")
             self.assertNotEqual(ans_a, "0 Years")
 
     def test_integration_middleware_tools_returns_yes(self):
@@ -224,10 +224,10 @@ class TestQACSVFixesNov18(unittest.TestCase):
         ]
         for q in questions:
             ans_m, _ = self.matcher.fuzzy_match(q, input_type="text")
-            self.assertIn(ans_m, ("4.2 Years", "4.2", "4 Years", "4"), f"Matcher failed for: {q}")
+            self.assertIn(ans_m, ("4.5 Years", "4.5", "4 Years", "4"), f"Matcher failed for: {q}")
             self.assertNotEqual(ans_m, "0 Years")
             ans_a, _ = self.agent._fuzzy_match_question(q)
-            self.assertIn(ans_a, ("4.2 Years", "4.2", "4 Years", "4"), f"Agent failed for: {q}")
+            self.assertIn(ans_a, ("4.5 Years", "4.5", "4 Years", "4"), f"Agent failed for: {q}")
             self.assertNotEqual(ans_a, "0 Years")
 
     def test_multipart_notice_period_with_lwd(self):

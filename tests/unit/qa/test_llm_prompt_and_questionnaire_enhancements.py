@@ -20,7 +20,7 @@ class TestLLMPromptAndEnhancements(unittest.TestCase):
         # Employment
         assert "Everbridge" in facts
         assert "Software Engineer 2 (SDE-2)" in facts
-        assert "4.2 Years" in facts
+        assert "4.5 Years" in facts
         assert "15 days" in facts
         # Compensation
         assert "23 LPA" in facts
@@ -75,7 +75,7 @@ class TestLLMPromptAndEnhancements(unittest.TestCase):
 
     def test_match_chosen_option_numeric_range(self):
         exp_options = ["0-2 Years", "3-5 Years", "5+ Years"]
-        assert self.client._match_chosen_option("4.2 Years", exp_options) == "3-5 Years"
+        assert self.client._match_chosen_option("4.5 Years", exp_options) == "3-5 Years"
 
         notice_options = ["Immediate to 15 days", "15-30 days", "30-60 days"]
         assert self.client._match_chosen_option("15 days", notice_options) in ["Immediate to 15 days", "15-30 days"]
@@ -83,8 +83,8 @@ class TestLLMPromptAndEnhancements(unittest.TestCase):
     def test_normalize_uniform_answer_short_fields(self):
         assert self.client._normalize_uniform_answer("23 LPA", "What is your Current CTC?", "text") == "23 LPA"
         assert self.client._normalize_uniform_answer("30 LPA", "What is your Expected CTC?", "text") == "30 LPA"
-        assert self.client._normalize_uniform_answer("4.2 Years", "How many years of total experience do you have?", "text") == "4.2 Years"
-        assert self.client._normalize_uniform_answer("4.2", "Total experience in years", "number") == "4"
+        assert self.client._normalize_uniform_answer("4.5 Years", "How many years of total experience do you have?", "text") == "4.5 Years"
+        assert self.client._normalize_uniform_answer("4.5", "Total experience in years", "number") == "4"
 
     def test_normalize_uniform_answer_preserves_essays(self):
         essay = (

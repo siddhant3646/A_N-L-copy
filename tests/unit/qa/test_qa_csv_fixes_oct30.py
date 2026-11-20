@@ -4,7 +4,7 @@ Unit tests for QA pattern fixes identified from the qa_results.csv audit on Oct 
 Audited fixes cover:
 1. Budget-bounded expected CTC questions ("What is your Expected CTC? Max budget is upto 25LPA") -> "30 LPA (Flexible)" / "3000000" (NOT "No")
 2. Degree institution questions ("Which institution did you complete your B.Tech from?") -> "VIT Bhopal University" (NOT "Yes")
-3. System design experience questions ("No. of year of exp on System Design like HLD, LLD?") -> "4.2 Years" / "4" (NOT "Yes")
+3. System design experience questions ("No. of year of exp on System Design like HLD, LLD?") -> "4.5 Years" / "4" (NOT "Yes")
 4. SDLC / Software development lifecycle practices ("Software development practices/lifecycle that you are familiar with?") -> SDLC practices string (NOT "Yes")
 5. Mobile / Phone number questions ("Mobile phone number", "Cell phone number") -> "7905828880" (NOT "4")
 6. Shift preference inquiries ("Please share your shift preference") -> "Day Job" (NOT "Yes")

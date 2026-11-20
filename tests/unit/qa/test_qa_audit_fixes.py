@@ -41,7 +41,7 @@ class TestQAAuditFixes(unittest.TestCase):
             self.assertIsNotNone(res, f"Failed to match {q}")
             ans = res.get('answer', '')
             self.assertEqual(ans, 'No')
-            self.assertNotEqual(ans, '4.2')
+            self.assertNotEqual(ans, '4.5')
 
     # 3. Visa Sponsorship Fixes (Prevent Auto-Rejection)
     def test_visa_sponsorship_returns_no(self):
@@ -161,15 +161,15 @@ class TestQAAuditFixes(unittest.TestCase):
     def test_non_resume_skills_return_zero(self):
         cases = [
             ('How many years of work experience do you have in Fusion/Solidworks/Inventor and other CAD softwares ?', '0'),
-            ('How many years of experience do you have in Saviynt Development?', '4.2'),
-            ('How many years of experience do you have in JML?', '4.2'),
-            ('How many years of experience do you have in Blazor?', '4.2'),
-            ('How many years of experience do you have in Sitecore CDP?', '4.2'),
-            ('How many years of experince do you have in PHP & Laravel?', '4.2'),
+            ('How many years of experience do you have in Saviynt Development?', '4.5'),
+            ('How many years of experience do you have in JML?', '4.5'),
+            ('How many years of experience do you have in Blazor?', '4.5'),
+            ('How many years of experience do you have in Sitecore CDP?', '4.5'),
+            ('How many years of experince do you have in PHP & Laravel?', '4.5'),
             ('How many years of experience as a Business Analyst?', '0'),
             ('Do u have experience in Semi conductor equipment ?? How many years ?', '0'),
-            ('How many years of work experience do you have with Go (Programming Language)?', '4.2'),
-            ('How many years of work experience do you have with Salesforce.com?', '4.2')
+            ('How many years of work experience do you have with Go (Programming Language)?', '4.5'),
+            ('How many years of work experience do you have with Salesforce.com?', '4.5')
         ]
         for q, expected_val in cases:
             res = self.matcher.match_with_details(q)
@@ -272,8 +272,8 @@ class TestQAAuditFixes(unittest.TestCase):
         for q in questions:
             ans, score = self.matcher.fuzzy_match(q, input_type='text')
             self.assertIn('siddhant3646.github.io/Portfolio', ans, f"Failed on portfolio link question: {q}")
-            self.assertNotEqual(ans, '4.2')
-            self.assertNotEqual(ans, '4.2 Years')
+            self.assertNotEqual(ans, '4.5')
+            self.assertNotEqual(ans, '4.5 Years')
 
     def test_relocation_or_city_presence_returns_yes(self):
         questions = [
@@ -319,7 +319,7 @@ class TestQAAuditFixes(unittest.TestCase):
         for q in questions:
             ans, score = self.matcher.fuzzy_match(q, input_type='textarea')
             self.assertTrue(len(ans) > 50, f"Answer too short for essay prompt {q}: {ans}")
-            self.assertNotIn(ans, ['4.2', '5', '4', 'Yes', 'No'])
+            self.assertNotIn(ans, ['4.5', '5', '4', 'Yes', 'No'])
 
     def test_role_seniority_tools_and_mentoring(self):
         q_role = 'How would you best describe your current/most recent role?'
@@ -336,7 +336,7 @@ class TestQAAuditFixes(unittest.TestCase):
         self.assertIn("Spring Boot", ans)
         self.assertIn("@Component", ans)
         self.assertIn("auto-configuration", ans.lower())
-        self.assertNotIn(ans, ['4.2', '4.2 Years', '5', '9'])
+        self.assertNotIn(ans, ['4.5', '4.5 Years', '5', '9'])
 
     def test_concurrenthashmap_thread_safety_essay(self):
         q = "How does ConcurrentHashMap achieve thread safety without locking the entire map? Explain internal working and trade-offs."
@@ -344,7 +344,7 @@ class TestQAAuditFixes(unittest.TestCase):
         self.assertIsNotNone(ans)
         self.assertIn("ConcurrentHashMap", ans)
         self.assertIn("thread safety", ans.lower())
-        self.assertNotIn(ans, ['4.2', '4.2 Years', '5', '9'])
+        self.assertNotIn(ans, ['4.5', '4.5 Years', '5', '9'])
 
     def test_lru_cache_o1_design_essay(self):
         q = "Design an LRU Cache with O(1) get and put operations. Briefly explain your approach and data structures used."
@@ -352,7 +352,7 @@ class TestQAAuditFixes(unittest.TestCase):
         self.assertIsNotNone(ans)
         self.assertIn("LRU Cache", ans)
         self.assertIn("Doubly Linked List", ans)
-        self.assertNotIn(ans, ['4.2', '4.2 Years', '5', '9'])
+        self.assertNotIn(ans, ['4.5', '4.5 Years', '5', '9'])
 
     def test_service_10x_traffic_scaling_essay(self):
         q = "Your service is receiving 10x traffic suddenly and starts failing. What steps would you take to stabilize and scale it?"
@@ -360,7 +360,7 @@ class TestQAAuditFixes(unittest.TestCase):
         self.assertIsNotNone(ans)
         self.assertIn("traffic", ans.lower())
         self.assertIn("scale", ans.lower())
-        self.assertNotIn(ans, ['4.2', '4.2 Years', '5', '9'])
+        self.assertNotIn(ans, ['4.5', '4.5 Years', '5', '9'])
 
     def test_combined_current_and_expected_ctc(self):
         questions = [

@@ -145,7 +145,7 @@ class TestInstahyreGemmaAnswers(unittest.IsolatedAsyncioTestCase):
                     rows = list(csv.DictReader(f))
                     self.assertEqual(len(rows), 1)
                     self.assertEqual(rows[0]["source"], "unmatched_fallback")
-                    self.assertEqual(rows[0]["answer"], "4.2 Years")
+                    self.assertEqual(rows[0]["answer"], "4.5 Years")
 
     async def test_instahyre_logs_one_row_per_control_type(self):
         """Every questionnaire control is written to the CSV with its real input type."""

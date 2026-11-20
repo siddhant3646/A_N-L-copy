@@ -3,7 +3,7 @@ Unit tests for the CSV audit fixes from October 22.
 
 Covers:
 - Blanket tech-skill rule: every tech experience question answers the
-  candidate's total experience (4.2 Years / 4 on LinkedIn/Indeed/Hirist)
+  candidate's total experience (4.5 Years / 4 on LinkedIn/Indeed/Hirist)
 - Role/domain overrides (product manager, price elasticity) still answer 0
 - Year-threshold eligibility gates ("5+ years", "8+ years", "10-15 years")
 - 0-5 self-rating scales
@@ -47,8 +47,8 @@ class TestQACSVFixesOct22(unittest.TestCase):
         for q in cases:
             ans, conf = self.agent._fuzzy_match_question(q)
             self.assertTrue(
-                ans.startswith("4.2"),
-                f"Expected total experience (4.2) for {q!r}, got {ans!r} (conf {conf})",
+                ans.startswith("4.5"),
+                f"Expected total experience (4.5) for {q!r}, got {ans!r} (conf {conf})",
             )
 
     def test_role_domain_skills_still_answer_zero(self):
@@ -65,11 +65,11 @@ class TestQACSVFixesOct22(unittest.TestCase):
 
     def test_real_skills_use_their_own_years(self):
         cases = {
-            "how many years of work experience do you have with python (programming language)?": "4.2",
-            "how many years of work experience do you have with jquery?": "4.2",
-            "how many years of work experience do you have with react?": "4.2",
-            "how many years of work experience do you have with aws?": "4.2",
-            "how many years of work experience do you have with azure": "4.2",
+            "how many years of work experience do you have with python (programming language)?": "4.5",
+            "how many years of work experience do you have with jquery?": "4.5",
+            "how many years of work experience do you have with react?": "4.5",
+            "how many years of work experience do you have with aws?": "4.5",
+            "how many years of work experience do you have with azure": "4.5",
         }
         for q, expected in cases.items():
             ans, _ = self.agent._fuzzy_match_question(q)
@@ -82,12 +82,12 @@ class TestQACSVFixesOct22(unittest.TestCase):
         q = "how many years of hands-on experience do you have with go, rust, or java?"
         ans, _ = self.agent._fuzzy_match_question(q)
         # Blanket rule: every tech skill answers the total experience.
-        self.assertTrue(ans.startswith("4.2"), f"Expected total experience, got {ans!r}")
+        self.assertTrue(ans.startswith("4.5"), f"Expected total experience, got {ans!r}")
 
     def test_and_list_takes_lowest_skill_years(self):
         q = "how many years of experience do you have with django and rest apis?"
         ans, _ = self.agent._fuzzy_match_question(q)
-        self.assertTrue(ans.startswith("4.2"), f"Expected total experience, got {ans!r}")
+        self.assertTrue(ans.startswith("4.5"), f"Expected total experience, got {ans!r}")
 
     # ------------------------------------------------------------------
     # Experience threshold gates
@@ -170,7 +170,7 @@ class TestQACSVFixesOct22(unittest.TestCase):
         self.assertEqual(ans, "Yes")
 
         ans, _ = self.agent._fuzzy_match_question("how many years of experience do you have with go?")
-        self.assertTrue(ans.startswith("4.2"), f"Expected total experience for Go, got {ans!r}")
+        self.assertTrue(ans.startswith("4.5"), f"Expected total experience for Go, got {ans!r}")
 
     def test_integration_migration_question_including_typo(self):
         cases = [
@@ -194,7 +194,7 @@ class TestQACSVFixesOct22(unittest.TestCase):
     def test_relevant_full_time_experience_excludes_platform_rounding(self):
         q = "How many years of relevant full-time experience do you have? (Excluding internship)*"
         ans, _ = self.agent._fuzzy_match_question(q)
-        self.assertEqual(ans, "4.2 Years")
+        self.assertEqual(ans, "4.5 Years")
 
     # ------------------------------------------------------------------
     # Notice status and salary component questions
@@ -237,7 +237,7 @@ class TestQACSVFixesOct22(unittest.TestCase):
             "employment_from_year": "2022",
             "employment_to_year": "2026",
             "mentioned_skills_yes_no": "Yes",
-            "experience_leading_backend_systems": "4.2 Years",
+            "experience_leading_backend_systems": "4.5 Years",
         }
         patterns = self.patterns_data["patterns"]
         for key, default in expected.items():
@@ -295,7 +295,7 @@ class TestQACSVFixesOct22(unittest.TestCase):
             'How many years of experience do you have in "data science, classical ML and model building" ?',
         ):
             ans, _ = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans, "4.2 Years")
+            self.assertEqual(ans, "4.5 Years")
         ans, _ = self.agent._fuzzy_match_question(
             "Do you have hands-on experience in both Machine Learning and Data Science?"
         )

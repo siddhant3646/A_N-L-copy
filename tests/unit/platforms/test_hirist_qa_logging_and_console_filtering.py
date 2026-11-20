@@ -343,7 +343,7 @@ class TestHiristQALoggingAndConsoleFiltering(unittest.IsolatedAsyncioTestCase):
         ]
 
         self.agent._hirist_click_option = AsyncMock(return_value=True)
-        self.agent._fuzzy_match_question = MagicMock(return_value=("4.2 Years", 0.98))
+        self.agent._fuzzy_match_question = MagicMock(return_value=("4.5 Years", 0.98))
         self.agent.log_qa_result = MagicMock()
 
         mock_page = MagicMock()
@@ -367,7 +367,7 @@ class TestHiristQALoggingAndConsoleFiltering(unittest.IsolatedAsyncioTestCase):
         """_hirist_pick_option correctly resolves numeric experience into brackets."""
         q = 'How many years of hands-on experience do you have with Java development?'
         opts = ['6 to 10 years', '8 to 12 years', '10 to 15 years']
-        picked = self.agent._hirist_pick_option('4.2 Years', opts, q)
+        picked = self.agent._hirist_pick_option('4.5 Years', opts, q)
         self.assertEqual(picked, '6 to 10 years')
 
         picked_4 = self.agent._hirist_pick_option('4', opts, q)
@@ -375,5 +375,5 @@ class TestHiristQALoggingAndConsoleFiltering(unittest.IsolatedAsyncioTestCase):
 
         react_q = 'Experience in React'
         react_opts = ['1 to 3 years', '3 to 5 years', '5 to 8 years', '8+ years']
-        picked_react = self.agent._hirist_pick_option('4.2 Years', react_opts, react_q)
+        picked_react = self.agent._hirist_pick_option('4.5 Years', react_opts, react_q)
         self.assertEqual(picked_react, '3 to 5 years')

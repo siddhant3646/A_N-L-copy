@@ -108,7 +108,7 @@ class TestQAAug25Fixes(unittest.TestCase):
         q_java = 'Do you have experience in Java. If yes then please share number of years.'
         res_java = self.matcher.match_with_details(q_java)
         self.assertIsNotNone(res_java)
-        self.assertIn('4.2', str(res_java.get('answer')))
+        self.assertIn('4.5', str(res_java.get('answer')))
 
         q_k8s = 'Do You have hands on exp in Kubernetes, If yes then please share number of years of exp.'
         res_k8s = self.matcher.match_with_details(q_k8s)

@@ -8,7 +8,7 @@ Covers:
 5. Attended interviews or received calls regarding companies previously (No)
 6. Non-spoken foreign languages (Arabic, German, French, etc. -> No)
 7. IIT / NIT / IIIT education background (No)
-8. Bare tech name on text input (e.g. Kafka -> 4 / 4.2 Years, not Yes)
+8. Bare tech name on text input (e.g. Kafka -> 4 / 4.5 Years, not Yes)
 9. Experience managing engineering teams (No)
 10. Shift preference on checkbox (Day Job, not Yes)
 """
@@ -85,7 +85,7 @@ class TestQACSVFixesNov12(unittest.TestCase):
 
         ans_a, score_a = self.agent._fuzzy_match_question(q)
         self.assertIn("0", ans_a)
-        self.assertNotIn(ans_a, ("4", "4.2", "4.2 Years"))
+        self.assertNotIn(ans_a, ("4", "4.5", "4.5 Years"))
 
     def test_interviewed_or_calls_previously(self):
         q = "Have you attended any interviews or received any calls regarding IBM previously?"

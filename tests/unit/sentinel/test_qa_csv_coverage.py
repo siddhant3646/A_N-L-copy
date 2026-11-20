@@ -126,13 +126,13 @@ class QaCsvCoverageTest(unittest.TestCase):
         self.agent._page = _FakePage(url=NAUKRI_URL)
         self.agent._current_job_url = NAUKRI_URL
         written = self.agent._log_qa_entries(
-            {"q": "Total years of experience?", "a": "4.2 Years", "t": "radio",
-             "s": "4.2 Years", "options": ["3-5 Years", "5-8 Years"]},
+            {"q": "Total years of experience?", "a": "4.5 Years", "t": "radio",
+             "s": "4.5 Years", "options": ["3-5 Years", "5-8 Years"]},
             platform="naukri", url=NAUKRI_URL, default_source="naukri_chatbot_fuzzy")
         self.assertEqual(written, 1)
         row = self.rows()[0]
         self.assertEqual((row["platform"], row["input_type"], row["answer"], row["selected_option"]),
-                         ("naukri", "radio", "4.2 Years", "4.2 Years"))
+                         ("naukri", "radio", "4.5 Years", "4.5 Years"))
         self.assertEqual(row["options"], "3-5 Years, 5-8 Years")
         self.assertEqual(row["source"], "naukri_chatbot_fuzzy")
 
@@ -171,7 +171,7 @@ class QaCsvCoverageTest(unittest.TestCase):
         self.agent._page = _FakePage(url=NAUKRI_URL)
         self.agent._pattern_matcher = None
         before = self.agent.metrics.get("questions_answered", 0)
-        payload = {"q": "Total experience?", "a": "4.2 Years", "t": "text"}
+        payload = {"q": "Total experience?", "a": "4.5 Years", "t": "text"}
         self.agent._log_naukri_chatbot_result("CHATBOT_ANSWERED|" + json.dumps(payload), payload)
         self.agent._log_naukri_chatbot_result("CHATBOT_ANSWERED|" + json.dumps(payload), payload)
         self.assertEqual(len(self.rows()), 1)

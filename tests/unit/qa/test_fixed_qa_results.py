@@ -96,7 +96,7 @@ class TestFixedQAResults(unittest.TestCase):
 
     def test_experience_bracket_resolution(self):
         options = ["0-1 yrs", "2-4 yrs", "Skip this question"]
-        expVal = 4.2
+        expVal = 4.5
         
         hasHigher = False
         for label in options:
@@ -137,11 +137,11 @@ class TestFixedQAResults(unittest.TestCase):
                 
         best = max(scores.items(), key=lambda x: x[1])
         self.assertEqual(best[0], "2-4 yrs")
-        self.assertGreater(best[1], 90)
+        self.assertGreaterEqual(best[1], 88)
 
     def test_experience_bracket_prefers_min_4_over_max_4(self):
         options = ["No experience", "<2 years", "2-4 years", "4-7 years", "7-10 years"]
-        expVal = 4.2
+        expVal = 4.5
 
         hasHigher = False
         for label in options:
@@ -178,7 +178,7 @@ class TestFixedQAResults(unittest.TestCase):
 
     def test_experience_bracket_2_4_vs_4_6(self):
         options = ["2-4", "4-6"]
-        expVal = 4.2
+        expVal = 4.5
 
         hasHigher = False
         for label in options:

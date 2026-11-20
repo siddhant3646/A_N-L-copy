@@ -68,7 +68,7 @@ class TestQASept15Fixes(unittest.TestCase):
             Option(value="3", label="6 - 8 years"),
             Option(value="4", label="8+ years"),
         ]
-        for ans in ["4", "4.2 Years", "4 years", "4.2"]:
+        for ans in ["4", "4.5 Years", "4 years", "4.5"]:
             res = self.resolver.resolve(
                 ans,
                 InputType.SELECT,

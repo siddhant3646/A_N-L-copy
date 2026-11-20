@@ -7,7 +7,7 @@ Covers:
 4. Primary area of expertise (Back End, not Front End)
 5. Additional months of experience (2, not 0)
 6. Lowball offered CTC / budget check (No, candidate earns 23 LPA ask 30 LPA)
-7. Mainframes / Mainframe zero experience (0 Years / 0, not 4.2)
+7. Mainframes / Mainframe zero experience (0 Years / 0, not 4.5)
 8. Serving notice period with Yes: LWD template
 """
 
@@ -147,12 +147,12 @@ class TestQACSVFixesNov13Part2(unittest.TestCase):
         ]
         for q in questions:
             ans_m, _ = self.matcher.fuzzy_match(q, input_type="text")
-            self.assertIn(ans_m, ("4.2 Years", "4.2", "4"), f"Matcher failed for: {q}")
+            self.assertIn(ans_m, ("4.5 Years", "4.5", "4"), f"Matcher failed for: {q}")
             ans_m_num, _ = self.matcher.fuzzy_match(q, input_type="number")
-            self.assertIn(ans_m_num, ("4.2", "4"), f"Matcher number failed for: {q}")
+            self.assertIn(ans_m_num, ("4.5", "4"), f"Matcher number failed for: {q}")
 
             ans_a, _ = self.agent._fuzzy_match_question(q)
-            self.assertIn(ans_a, ("4.2 Years", "4.2", "4"), f"Agent failed for: {q}")
+            self.assertIn(ans_a, ("4.5 Years", "4.5", "4"), f"Agent failed for: {q}")
 
     def test_serving_notice_period_yes_lwd_template(self):
         q = "Serving Notice Period? (Yes/No) * Yes: Last Working Day(LWD) ________* No: Official Notice Period ________"

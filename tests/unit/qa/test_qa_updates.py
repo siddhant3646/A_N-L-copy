@@ -38,7 +38,7 @@ class TestQAUpdates(unittest.TestCase):
         for q in questions:
             ans, score = self.agent._fuzzy_match_question(q)
             print(f"Q: '{q}' -> A: '{ans}' (Score: {score})")
-            self.assertIn(ans, ['4.2', '4.2'], f"Failed for question: {q}") 
+            self.assertIn(ans, ['4.5', '4.5'], f"Failed for question: {q}") 
             self.assertGreater(score, 0.8, f"Low confidence for question: {q}")
 
     def test_area_of_experience(self):
@@ -234,7 +234,7 @@ class TestQAUpdates(unittest.TestCase):
             Option("5", ">10 years")
         ]
         res = resolver.resolve(
-            answer="4.2",
+            answer="4.5",
             input_type=InputType.RADIO,
             options=options,
             question="How many years of experience do you have in \"Java\" ?"
@@ -251,7 +251,7 @@ class TestQAUpdates(unittest.TestCase):
             Option("4", "8+ years")
         ]
         res2 = resolver.resolve(
-            answer="4.2",
+            answer="4.5",
             input_type=InputType.RADIO,
             options=options2,
             question="How many years of experience do you have as Java Full Stack Developer?"

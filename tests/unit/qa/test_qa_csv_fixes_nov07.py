@@ -23,7 +23,7 @@ def test_programming_tool_hands_on(agent, pattern_matcher):
     """
     Question asks which development/programming tool candidate is hands-on with:
     'Which of these development/programming tool are you hands-on with - C++, Java or Golang'
-    Must answer 'Java', not '4.2 Years'.
+    Must answer 'Java', not '4.5 Years'.
     """
     q = "Which of these development/programming tool are you hands-on with - C++, Java or Golang"
     ans_m, conf_m = pattern_matcher.fuzzy_match(q, input_type="text")
@@ -224,12 +224,12 @@ def test_available_in_30_days_notice_period(agent, pattern_matcher):
 def test_self_rating_splunk_dynatrace(pattern_matcher):
     """
     Self rating in technical tools (Splunk, Dynatrace) on 1-5 scale.
-    Must return rating (e.g. '4/5_Advanced' or '4'), not '4.2 Years' or '9'.
+    Must return rating (e.g. '4/5_Advanced' or '4'), not '4.5 Years' or '9'.
     """
     for q in ("Self Rating in Splunk", "Self Rating in Dynatrace"):
         ans_m, conf_m = pattern_matcher.fuzzy_match(q, input_type="radio")
         assert ans_m in ("4/5_Advanced", "4", "4/5")
-        assert ans_m != "4.2 Years"
+        assert ans_m != "4.5 Years"
         assert ans_m != "9"
         assert conf_m >= 0.90
 

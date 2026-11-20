@@ -57,7 +57,7 @@ class TestQAAug27Fixes(unittest.TestCase):
             res = self.matcher.match_with_details(q)
             self.assertIsNotNone(res)
             ans = str(res.get('answer', ''))
-            self.assertTrue(ans.startswith('4'), f"Expected '4' or '4.2 Years', got '{ans}'")
+            self.assertTrue(ans.startswith('4'), f"Expected '4' or '4.5 Years', got '{ans}'")
             self.assertNotIn('3000000', ans)
 
     # 4. Educational % Above 50 Threshold (Not Bachelor's Degree)
@@ -149,18 +149,18 @@ class TestQAAug27Fixes(unittest.TestCase):
         self.assertIn('23', ans)
         self.assertIn('30', ans)
 
-    # 9. Niche Skills Set to 4.2 Years / Yes as Requested
+    # 9. Niche Skills Set to 4.5 Years / Yes as Requested
     def test_niche_non_resume_skills(self):
         cases = [
-            ('How many years of experience do you have in Calypso?', '4.2'),
+            ('How many years of experience do you have in Calypso?', '4.5'),
             ('Do you have hands-on experience customizing Frappe/ERPNext (DocTypes, server/client scripts, workflows)', 'Yes'),
-            ('How many years of experience do you have in Camunda Bpm?', '4.2'),
-            ('How many years of experience do you have in Credit Risk ?', '4.2'),
-            ('Rel exp in Incorta?', '4.2'),
-            ('How many years of experience do you have in Azure Data Factory?', '4.2'),
-            ('How many years of experience do you have in Snowflake?', '4.2'),
-            ('How many years of experience do you have in Blockchain?', '4.2'),
-            ('How many years of experience do you have in Solana?', '4.2')
+            ('How many years of experience do you have in Camunda Bpm?', '4.5'),
+            ('How many years of experience do you have in Credit Risk ?', '4.5'),
+            ('Rel exp in Incorta?', '4.5'),
+            ('How many years of experience do you have in Azure Data Factory?', '4.5'),
+            ('How many years of experience do you have in Snowflake?', '4.5'),
+            ('How many years of experience do you have in Blockchain?', '4.5'),
+            ('How many years of experience do you have in Solana?', '4.5')
         ]
         for q, expected in cases:
             res = self.matcher.match_with_details(q)

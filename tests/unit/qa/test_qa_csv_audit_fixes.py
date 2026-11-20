@@ -80,7 +80,7 @@ class TestQACSVAuditFixes(unittest.TestCase):
         q = "Specify your relevant years of experience"
         ans, score = self.matcher.fuzzy_match(q, input_type="select")
         self.assertIsNotNone(ans)
-        self.assertEqual(ans, "4.2 Years")
+        self.assertEqual(ans, "4.5 Years")
         self.assertGreaterEqual(score, 0.90)
 
     def test_gender_selection(self):
@@ -94,28 +94,28 @@ class TestQACSVAuditFixes(unittest.TestCase):
         q = "How many years of experience in Agentic AI?"
         ans, score = self.matcher.fuzzy_match(q, input_type="select")
         self.assertIsNotNone(ans)
-        self.assertEqual(ans, "4.2 Years")
+        self.assertEqual(ans, "4.5 Years")
         self.assertGreaterEqual(score, 0.90)
 
     def test_experience_full_stack_select(self):
         q = "How many years of experience in Full Stack Development?"
         ans, score = self.matcher.fuzzy_match(q, input_type="select")
         self.assertIsNotNone(ans)
-        self.assertEqual(ans, "4.2 Years")
+        self.assertEqual(ans, "4.5 Years")
         self.assertGreaterEqual(score, 0.90)
 
     def test_experience_cloud_devops_select(self):
         q = "How many years of experience in Azure, Docker, Kubernetes, and GitHub?"
         ans, score = self.matcher.fuzzy_match(q, input_type="select")
         self.assertIsNotNone(ans)
-        self.assertEqual(ans, "4.2 Years")
+        self.assertEqual(ans, "4.5 Years")
         self.assertGreaterEqual(score, 0.90)
 
     def test_preserved_tool_rule_dotnet_core(self):
         q = "How many years of experience do you have in .Net Core?"
         ans, score = self.matcher.fuzzy_match(q, input_type="text")
         self.assertIsNotNone(ans)
-        self.assertEqual(ans, "4.2 Years")
+        self.assertEqual(ans, "4.5 Years")
         self.assertNotEqual(ans, "0")
         self.assertGreaterEqual(score, 0.90)
 
@@ -123,7 +123,7 @@ class TestQACSVAuditFixes(unittest.TestCase):
         q = "Rel Exp in .Netcore:"
         ans, score = self.matcher.fuzzy_match(q, input_type="text")
         self.assertIsNotNone(ans)
-        self.assertEqual(ans, "4.2 Years")
+        self.assertEqual(ans, "4.5 Years")
         self.assertNotEqual(ans, "0")
         self.assertGreaterEqual(score, 0.90)
 
@@ -131,14 +131,14 @@ class TestQACSVAuditFixes(unittest.TestCase):
         q = "How many years of experience do you have in Calypso?"
         ans, score = self.matcher.fuzzy_match(q, input_type="text")
         self.assertIsNotNone(ans)
-        self.assertEqual(ans, "4.2 Years")
+        self.assertEqual(ans, "4.5 Years")
         self.assertGreaterEqual(score, 0.90)
 
     def test_preserved_tool_rule_aem_backend(self):
         q = "How many years of experience do you have in AEM backend?"
         ans, score = self.matcher.fuzzy_match(q, input_type="text")
         self.assertIsNotNone(ans)
-        self.assertEqual(ans, "4.2 Years")
+        self.assertEqual(ans, "4.5 Years")
         self.assertGreaterEqual(score, 0.90)
 
     def test_diagnose_and_solve_problems_affirmative(self):
@@ -335,10 +335,10 @@ class TestInputTypeAwareResolving(unittest.TestCase):
             p = self.patterns_db.get(k)
             self.assertIsNotNone(p, f"Pattern {k} must exist")
             defaults = p.get("input_type_defaults", {})
-            self.assertEqual(defaults.get("text"), "4.2 Years")
-            self.assertEqual(defaults.get("select"), "4.2 Years")
-            self.assertEqual(defaults.get("radio"), "4.2")
-            self.assertEqual(defaults.get("number"), "4.2")
+            self.assertEqual(defaults.get("text"), "4.5 Years")
+            self.assertEqual(defaults.get("select"), "4.5 Years")
+            self.assertEqual(defaults.get("radio"), "4.5")
+            self.assertEqual(defaults.get("number"), "4.5")
             self.assertIn("textarea", defaults)
             self.assertTrue(len(defaults["textarea"]) > 0)
 
@@ -405,26 +405,26 @@ class TestPlatformOverrides(unittest.TestCase):
     def test_naukri_experience_x_years(self):
         self.agent._current_platform = "naukri"
         ans, score = self.agent._fuzzy_match_question("years of experience")
-        self.assertEqual(ans, "4.2 Years")
+        self.assertEqual(ans, "4.5 Years")
         self.assertGreaterEqual(score, 0.90)
 
     def test_calypso_platform_overrides(self):
         p = self.patterns_db.get("calypso_experience")
-        self.assertEqual(p["default"], "4.2 Years")
+        self.assertEqual(p["default"], "4.5 Years")
         self.assertEqual(p["platform_overrides"]["linkedin"], "4")
 
     def test_dotnet_platform_overrides(self):
         p = self.patterns_db.get("dotnet_core_exp")
-        self.assertEqual(p["default"], "4.2 Years")
+        self.assertEqual(p["default"], "4.5 Years")
         self.assertEqual(p["platform_overrides"]["linkedin"], "4")
 
         p_rel = self.patterns_db.get("rel_exp_dotnetcore")
-        self.assertEqual(p_rel["default"], "4.2 Years")
+        self.assertEqual(p_rel["default"], "4.5 Years")
         self.assertEqual(p_rel["platform_overrides"]["linkedin"], "4")
 
     def test_aem_platform_overrides(self):
         p = self.patterns_db.get("aem_backend_experience")
-        self.assertEqual(p["default"], "4.2 Years")
+        self.assertEqual(p["default"], "4.5 Years")
         self.assertEqual(p["platform_overrides"]["linkedin"], "4")
 
     def test_salary_platform_overrides(self):
@@ -451,36 +451,36 @@ class TestRuleR4ExperiencePreservation(unittest.TestCase):
         q = "How many years of experience do you have in .Net Core?"
         ans, score = self.matcher.fuzzy_match(q)
         self.assertNotEqual(ans, "0")
-        self.assertIn(ans, ["4.2 Years", "4", "4.2"])
+        self.assertIn(ans, ["4.5 Years", "4", "4.5"])
         self.assertGreaterEqual(score, 0.90)
 
     def test_r4_rel_exp_dotnetcore_not_zero(self):
         q = "Rel Exp in .Netcore:"
         ans, score = self.matcher.fuzzy_match(q)
         self.assertNotEqual(ans, "0")
-        self.assertIn(ans, ["4.2 Years", "4", "4.2"])
+        self.assertIn(ans, ["4.5 Years", "4", "4.5"])
         self.assertGreaterEqual(score, 0.90)
 
     def test_r4_calypso_not_zero(self):
         q = "How many years of experience do you have in Calypso?"
         ans, score = self.matcher.fuzzy_match(q)
         self.assertNotEqual(ans, "0")
-        self.assertIn(ans, ["4.2 Years", "4", "4.2"])
+        self.assertIn(ans, ["4.5 Years", "4", "4.5"])
         self.assertGreaterEqual(score, 0.90)
 
     def test_r4_aem_backend_not_zero(self):
         q = "How many years of experience do you have in AEM backend?"
         ans, score = self.matcher.fuzzy_match(q)
         self.assertNotEqual(ans, "0")
-        self.assertIn(ans, ["4.2 Years", "4", "4.2"])
+        self.assertIn(ans, ["4.5 Years", "4", "4.5"])
         self.assertGreaterEqual(score, 0.90)
 
     def test_r4_json_pattern_defaults(self):
         for key in ["dotnet_core_exp", "rel_exp_dotnetcore", "calypso_experience", "aem_backend_experience"]:
             p = self.patterns_db.get(key)
             self.assertIsNotNone(p, f"Missing pattern {key}")
-            self.assertEqual(p.get("default"), "4.2 Years")
-            self.assertEqual(p.get("numeric_default"), "4.2")
+            self.assertEqual(p.get("default"), "4.5 Years")
+            self.assertEqual(p.get("numeric_default"), "4.5")
             self.assertEqual(p.get("platform_overrides", {}).get("linkedin"), "4")
 
 
@@ -561,7 +561,7 @@ class TestTextareaInputAwareGuards(unittest.TestCase):
         for q in questions:
             ans, score = self.matcher.fuzzy_match(q, input_type="textarea")
             self.assertTrue(ans and len(ans) > 40, f"{q} -> {ans!r}")
-            self.assertNotIn(str(ans).strip(), ("4.2 Years", "4.2", "4", "Yes", "No"))
+            self.assertNotIn(str(ans).strip(), ("4.5 Years", "4.5", "4", "Yes", "No"))
             radio_ans, _ = self.matcher.fuzzy_match(q, input_type="radio")
             self.assertEqual(radio_ans, "Yes", f"{q} radio -> {radio_ans!r}")
 
@@ -597,7 +597,7 @@ class TestQASpanishAndNoticeFixes(unittest.TestCase):
         for q in questions:
             ans, score = self.matcher.fuzzy_match(q, input_type="select")
             self.assertIsNotNone(ans, f"No answer for Spanish question: '{q}'")
-            self.assertIn(ans, ["4.2", "4.2 Years", "4"], f"Wrong answer for '{q}': '{ans}'")
+            self.assertIn(ans, ["4.5", "4.5 Years", "4"], f"Wrong answer for '{q}': '{ans}'")
 
     def test_spanish_gender_question_pattern(self):
         questions = [
@@ -713,7 +713,7 @@ class TestDropdownPlaceholderGuards(unittest.TestCase):
         """
         extracted = OptionExtractor.extract_select_options(html)
         resolver = InputAwareResolver()
-        res = resolver.resolve("4.2 Years", InputType.SELECT, options=extracted)
+        res = resolver.resolve("4.5 Years", InputType.SELECT, options=extracted)
         self.assertIsNotNone(res.matched_option)
         self.assertEqual(res.matched_option.label, "3-6 years")
         self.assertNotEqual(res.matched_option.label, "Selecciona una opción")
@@ -748,7 +748,7 @@ class TestQAPatternsSchemaValidation(unittest.TestCase):
         for key in ["dotnet_core_exp", "rel_exp_dotnetcore", "calypso_experience", "aem_backend_experience"]:
             self.assertIn(key, patterns)
             p = patterns[key]
-            self.assertEqual(p.get("default"), "4.2 Years")
+            self.assertEqual(p.get("default"), "4.5 Years")
             self.assertEqual(p.get("platform_overrides", {}).get("linkedin"), "4")
 
 

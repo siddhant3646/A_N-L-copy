@@ -126,11 +126,11 @@ class TestQACSVFixesNov13(unittest.TestCase):
     def test_cloudformation_explanation_not_years(self):
         q = "Have you worked with CloudFormation? Please explain your experience."
         ans_m, _ = self.matcher.fuzzy_match(q, input_type="text")
-        self.assertNotEqual(ans_m, "4.2 Years")
+        self.assertNotEqual(ans_m, "4.5 Years")
         self.assertTrue("CloudFormation" in ans_m or "Terraform" in ans_m)
 
         ans_a, _ = self.agent._fuzzy_match_question(q)
-        self.assertNotEqual(ans_a, "4.2 Years")
+        self.assertNotEqual(ans_a, "4.5 Years")
 
     def test_us_hours_acceptable(self):
         q = "This job requires working US hours i.e. from 7PM India time to 4AM India time. Is that acceptable? I"

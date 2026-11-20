@@ -30,8 +30,8 @@ class TestNumberControlBlanks:
         assert sanitize_answer("Bangalore", "number", question="Current location?", category="location") == ""
 
     def test_experience_years_still_numeric(self):
-        got = sanitize_answer("4.2 Years", "number", question="How many years of experience?", category="experience")
-        assert got == "4.2"
+        got = sanitize_answer("4.5 Years", "number", question="How many years of experience?", category="experience")
+        assert got == "4.5"
 
     def test_notice_period_still_numeric(self):
         assert sanitize_answer("15 days", "number", question="What is your notice period?", category="notice_period") == "15"
@@ -59,8 +59,8 @@ class TestTelAndInrFallthrough:
         assert got == "7905828880"
 
     def test_experience_answer_never_becomes_inr(self):
-        got = sanitize_answer("4.2 Years", "text_inr", question="How many years of experience?", category="experience")
-        assert got == "4.2 Years"
+        got = sanitize_answer("4.5 Years", "text_inr", question="How many years of experience?", category="experience")
+        assert got == "4.5 Years"
 
     def test_salary_still_coerced_to_inr(self):
         got = sanitize_answer("23 LPA", "text_inr", question="Current CTC?", category="salary")
@@ -73,11 +73,11 @@ class TestTelAndInrFallthrough:
 class TestHonestyRule:
     def test_invented_rating_number_is_dishonest(self):
         intent = detect_intent("Provide examples of projects", "experience", "Yes, I led an AI document tool")
-        assert number_value_is_honest("4.2", "Yes, I led an AI document tool", intent) is False
+        assert number_value_is_honest("4.5", "Yes, I led an AI document tool", intent) is False
 
     def test_number_grounded_in_default_is_honest(self):
-        intent = detect_intent("experience in kafka", "skills", "4.2 Years")
-        assert number_value_is_honest("4.2", "4.2 Years", intent) is True
+        intent = detect_intent("experience in kafka", "skills", "4.5 Years")
+        assert number_value_is_honest("4.5", "4.5 Years", intent) is True
 
     def test_dob_digits_are_honest(self):
         intent = detect_intent("What is your date of birth?", "personal_info", "17/12/2000")

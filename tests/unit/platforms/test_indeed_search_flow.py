@@ -274,8 +274,8 @@ class TestIndeedRadioAlignment(unittest.TestCase):
     def test_unmatched_non_binary_answer_is_left_untouched(self):
         # A range/salary question must not be coerced to a yes/no option.
         self.assertEqual(
-            self.align('How many years of experience?', ['0-1 Years', '1-3 Years', '3-5 Years'], '4.2'),
-            '4.2',
+            self.align('How many years of experience?', ['0-1 Years', '1-3 Years', '3-5 Years'], '4.5'),
+            '4.5',
         )
 
 
@@ -311,7 +311,7 @@ class TestIndeedInputAnswerFormatting(unittest.TestCase):
 
     def test_non_date_field_is_untouched(self):
         self.assertEqual(self.fmt('Java', ph='', it='text'), 'Java')
-        self.assertEqual(self.fmt('4.2 Years', ph='Enter years', it='text'), '4.2 Years')
+        self.assertEqual(self.fmt('4.5 Years', ph='Enter years', it='text'), '4.5 Years')
 
 
 class TestIndeedCheckboxQuestions(unittest.TestCase):

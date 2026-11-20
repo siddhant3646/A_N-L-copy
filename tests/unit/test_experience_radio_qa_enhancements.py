@@ -49,10 +49,10 @@ class TestExperienceRadioAndQAEnhancements(unittest.TestCase):
         self.assertIn("4", ans)
 
     def test_experience_radio_matching_js_logic(self):
-        # Python test simulating the updated scoreRadio logic with candidate experience 4.2 years
+        # Python test simulating the updated scoreRadio logic with candidate experience 4.5 years
         import re
 
-        def score_radio(label: str, answer: str = "4.2", exp_val: float = 4.2) -> float:
+        def score_radio(label: str, answer: str = "4.5", exp_val: float = 4.5) -> float:
             clean_label = label.lower().strip()
             answer_lower = answer.lower().strip()
 
@@ -296,7 +296,7 @@ class TestExperienceRadioAndQAEnhancements(unittest.TestCase):
             yn_ans, _ = self.matcher.fuzzy_match(yn_q)
             num_ans, _ = self.matcher.fuzzy_match(num_q)
             self.assertEqual(yn_ans, "Yes", f"Expected Yes for '{yn_q}', got '{yn_ans}'")
-            self.assertTrue("4" in num_ans or "4.2" in num_ans, f"Expected numeric years for '{num_q}', got '{num_ans}'")
+            self.assertTrue("4" in num_ans or "4.5" in num_ans, f"Expected numeric years for '{num_q}', got '{num_ans}'")
 
 
 if __name__ == '__main__':

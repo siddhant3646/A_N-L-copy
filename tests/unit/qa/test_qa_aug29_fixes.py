@@ -57,7 +57,7 @@ class TestQAAug29Fixes(unittest.TestCase):
             self.assertEqual(ans, 'No')
             self.assertNotEqual(ans, 'Yes')
 
-    # 4. Technical Lead / Architect Role Description (Not Bare 4.2)
+    # 4. Technical Lead / Architect Role Description (Not Bare 4.5)
     def test_technical_lead_architect_summary(self):
         questions = [
             'Have you worked as a Technical Lead / Architect?',
@@ -69,7 +69,7 @@ class TestQAAug29Fixes(unittest.TestCase):
             self.assertIsNotNone(res, f"Failed to match '{q}'")
             ans = res.get('answer', '')
             self.assertIn('microservices', ans.lower())
-            self.assertNotEqual(ans, '4.2')
+            self.assertNotEqual(ans, '4.5')
 
     # 5. Kafka / Confluent Production Summary (Not Bare 4)
     def test_kafka_confluent_production_summary(self):

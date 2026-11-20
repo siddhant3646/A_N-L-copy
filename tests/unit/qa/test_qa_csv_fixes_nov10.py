@@ -17,7 +17,7 @@ class TestQACSVFixesNov10(unittest.TestCase):
         self.assertIn("React.js:", ans)
         self.assertIn("Java:", ans)
         self.assertIn("Spring Boot:", ans)
-        self.assertNotIn(ans, ("4", "4.2", "4.2 Years", "Yes"))
+        self.assertNotIn(ans, ("4", "4.5", "4.5 Years", "Yes"))
 
     def test_backend_technologies_hands_on(self):
         q = "Which backend technologies have you worked with hands-on?"
@@ -46,14 +46,14 @@ class TestQACSVFixesNov10(unittest.TestCase):
         q = "Metadata-Driven / Schema-Driven Architecture Do you have practical experience designing metadata/schema-driven execution engines, JSON-based configuration contracts or dynamic configuration interpretation?"
         ans, score = self.agent._fuzzy_match_question(q)
         self.assertGreaterEqual(score, 0.95)
-        self.assertNotIn(ans, ("4", "4.2", "4.2 Years", "4 Years"))
+        self.assertNotIn(ans, ("4", "4.5", "4.5 Years", "4 Years"))
         self.assertIn("metadata-driven", ans.lower())
 
     def test_pattern_matcher_intent_guard(self):
-        # A question with 'Do you have' and experience should never return '4.2 Years' when quantity isn't asked
+        # A question with 'Do you have' and experience should never return '4.5 Years' when quantity isn't asked
         ans, score = self.matcher._resolve_question_intent(
             "Do you have practical experience in microservices development?",
-            "4.2 Years",
+            "4.5 Years",
             0.90,
             input_type="radio"
         )

@@ -186,13 +186,13 @@ class TestInputAwareResolver:
         assert result.matched_option.label == "4-6 years"
 
     def test_resolve_numeric_range_4_2_skips_2_4(self):
-        """Answer 4.2 should NOT match '2-4 years' (above upper bound)."""
+        """Answer 4.5 should NOT match '2-4 years' (above upper bound)."""
         resolver = InputAwareResolver()
         options = [
             Option(value="2-4", label="2-4 years"),
             Option(value="4-6", label="4-6 years"),
         ]
-        result = resolver.resolve("4.2", InputType.RADIO, options)
+        result = resolver.resolve("4.5", InputType.RADIO, options)
         assert result.matched_option is not None
         assert result.match_type == "numeric_range"
         assert result.matched_option.label == "4-6 years"
@@ -225,7 +225,7 @@ class TestInputAwareResolver:
             Option(value="4-7", label="4-7 years"),
             Option(value="7+", label="7+ years"),
         ]
-        result = resolver.resolve("4.2", InputType.RADIO, options)
+        result = resolver.resolve("4.5", InputType.RADIO, options)
         assert result.matched_option is not None
         assert result.matched_option.label == "4-7 years"
 
@@ -235,7 +235,7 @@ class TestInputAwareResolver:
             Option(value="lt4", label="< 4 years"),
             Option(value="gte4", label="4+ years"),
         ]
-        result = resolver.resolve("4.2 Years", InputType.RADIO, options)
+        result = resolver.resolve("4.5 Years", InputType.RADIO, options)
         assert result.matched_option is not None
         assert result.matched_option.label == "4+ years"
 
@@ -247,7 +247,7 @@ class TestInputAwareResolver:
         best_int = EnhancedAnswerValidator._closest_option("4", ["2-4 years", "4-6 years"])
         assert best_int == "4-6 years"
 
-        best_float = EnhancedAnswerValidator._closest_option("4.2", ["2-4", "4-6"])
+        best_float = EnhancedAnswerValidator._closest_option("4.5", ["2-4", "4-6"])
         assert best_float == "4-6"
 
     def test_resolve_synonym_match(self):

@@ -1,7 +1,7 @@
 """Unit tests for September 18 QA CSV audit fixes and enhancements.
 
 Covers:
-1. DSA experience queries returning experience ('4.2 Years' / '4') rather than rating score ('9').
+1. DSA experience queries returning experience ('4.5 Years' / '4') rather than rating score ('9').
 2. Full time work experience questions returning 'Yes' rather than 'Full-time'.
 3. Work authorization in country of job returning 'Yes' rather than country name 'India'.
 4. Work mode multi-choice returning 'Hybrid' rather than Notice Period '15'.
@@ -40,7 +40,7 @@ class TestQACSVAuditFixesSept18(unittest.TestCase):
         self.assertTrue(ans_rate in ("5", "8", "9", "10") or ans_rate.isdigit())
 
     def test_full_time_experience_yes_no(self):
-        # Candidate has 4.2 years: a 6-year minimum must be answered truthfully as No.
+        # Candidate has 4.5 years: a 6-year minimum must be answered truthfully as No.
         q = "Do you have minimum 6 years of full time work experience in Full Stack Development ?"
         self.agent._current_platform = "naukri"
         ans, conf = self.agent._fuzzy_match_question(q)

@@ -97,7 +97,7 @@ class TestHiristApplyCap(unittest.TestCase):
         self.assertIn('confirm', calls)
 
     def test_suitability_filter_skips_unsuitable_jobs(self):
-        """Jobs with executive titles must be skipped; experience filter for 4.2 yrs is removed."""
+        """Jobs with executive titles must be skipped; experience filter for 4.5 yrs is removed."""
         unsuitable_vp = {'title': 'Medi Assist - Vice President', 'exp': '9 - 16 yrs'}
         unsuitable_director = {'title': 'Unisys - Engineering Director', 'exp': '12 - 20 yrs'}
         suitable_lead = {'title': 'Lead Software Engineer', 'exp': '8 - 12 yrs'}

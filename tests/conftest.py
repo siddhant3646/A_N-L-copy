@@ -172,8 +172,8 @@ def sample_qa_patterns():
         "experience": {
             "patterns": ["years of experience", "total experience", "work experience"],
             "category": "experience",
-            "default": "4.2",
-            "numeric_default": "4.2"
+            "default": "4.5",
+            "numeric_default": "4.5"
         },
         "notice_period": {
             "patterns": ["notice period", "serving notice", "np"],
@@ -204,11 +204,11 @@ def sample_questions():
     """Sample questions for testing pattern matching."""
     return [
         ("What is your current salary?", "13.5 LPA", "salary"),
-        ("How many years of experience do you have?", "4.2", "experience"),
+        ("How many years of experience do you have?", "4.5", "experience"),
         ("What is your notice period?", "Serving Notice Period", "notice_period"),
         ("Where are you currently located?", "Bangalore", "location"),
         ("Current CTC in LPA?", "13.5", "salary"),
-        ("Total years of experience", "4.2", "experience"),
+        ("Total years of experience", "4.5", "experience"),
     ]
 
 

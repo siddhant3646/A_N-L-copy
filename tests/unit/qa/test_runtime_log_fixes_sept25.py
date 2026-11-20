@@ -26,21 +26,21 @@ class TestRuntimeLogFixesSept25:
         """Test that 'YOE in document parsing / document processing -' returns '4' on LinkedIn."""
         agent._current_platform = 'linkedin'
         ans, score = agent._fuzzy_match_question("YOE in document parsing / document processing -")
-        assert ans in ('4', '4.2 Years', '4 Years')
+        assert ans in ('4', '4.5 Years', '4 Years')
         assert score >= 0.90
 
     def test_yoe_document_parsing_naukri(self, agent):
-        """Test that 'YOE in document parsing / document processing -' returns '4.2 Years' on Naukri."""
+        """Test that 'YOE in document parsing / document processing -' returns '4.5 Years' on Naukri."""
         agent._current_platform = 'naukri'
         ans, score = agent._fuzzy_match_question("YOE in document parsing / document processing -")
-        assert ans == '4.2 Years'
+        assert ans == '4.5 Years'
         assert score >= 0.90
 
     def test_yoe_general_variants(self, agent):
         """Test general YOE phrasings like 'YOE in React', 'Total YOE'."""
         agent._current_platform = 'linkedin'
         ans1, score1 = agent._fuzzy_match_question("YOE in React")
-        assert ans1 in ('4', '4.2 Years')
+        assert ans1 in ('4', '4.5 Years')
         assert score1 >= 0.90
 
         ans2, score2 = agent._fuzzy_match_question("Total YOE")

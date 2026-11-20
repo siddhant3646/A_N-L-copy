@@ -18,7 +18,7 @@ Test cases cover:
 10. Numbered notice period options '(6) --Serving Notice Period'
 11. Multi-select prior experience technologies (Java, JavaScript, AWS, MongoDB, MySQL; not corrupted by 'r experience')
 12. Why work with Supersourcing (tailored to Supersourcing, not hardcoded Wissen)
-13. AI tools & usage with specified tools (4.2 Years with GitHub Copilot, ChatGPT, etc.)
+13. AI tools & usage with specified tools (4.5 Years with GitHub Copilot, ChatGPT, etc.)
 14. Product/platform built from 0 to 1 role description (SDE-2 / Lead Backend Engineer)
 15. Data Structures & Algorithm experience brief
 16. Instahyre HTML section headers (skipped)
@@ -68,7 +68,7 @@ class TestQACSVFixesOct08:
         q = "Explain your experience in Kubernetes in detail"
         ans, score = matcher.fuzzy_match(q, input_type="textarea")
         assert "production environments" in ans.lower() or "microservices" in ans.lower()
-        assert ans not in ("4.2 Years", "4.2", "4", "Yes")
+        assert ans not in ("4.5 Years", "4.5", "4", "Yes")
         assert score >= 0.85
 
     # 3. Ex-Amazon employee check
@@ -126,7 +126,7 @@ class TestQACSVFixesOct08:
         q = "What traffic volume is your system currently handling?"
         ans, score = matcher.fuzzy_match(q, input_type="text")
         assert "10m+" in ans.lower() or "rpm" in ans.lower()
-        assert ans.lower() not in ("yes", "no", "4.2 years")
+        assert ans.lower() not in ("yes", "no", "4.5 years")
         assert score >= 0.85
 
     # 7. Contractual role employment arrangement
@@ -164,7 +164,7 @@ class TestQACSVFixesOct08:
         q = "Select all the options you have prior experience with."
         ans, score = matcher.fuzzy_match(q, input_type="checkbox")
         assert "Java" in ans and "AWS" in ans
-        assert ans != "4.2 Years"
+        assert ans != "4.5 Years"
         assert score >= 0.85
 
     # 12. Why work with Supersourcing
@@ -180,7 +180,7 @@ class TestQACSVFixesOct08:
         q = "How many years of experience do you have with AI Tools & usage? Please specify tools you have used"
         ans, score = matcher.fuzzy_match(q, input_type="text")
         assert "copilot" in ans.lower() or "chatgpt" in ans.lower()
-        assert ans != "4.2 Years"
+        assert ans != "4.5 Years"
         assert score >= 0.85
 
     # 14. Product from 0 to 1 role
@@ -204,7 +204,7 @@ class TestQACSVFixesOct08:
         q = "<p><strong>Behavioral questions</strong></p><p><span>To assess how you have handled specific employment-related situations in your previous jobs.</span></p>"
         ans, score = matcher.fuzzy_match(q, input_type="text")
         assert ans == "N/A"
-        assert ans != "4.2 Years"
+        assert ans != "4.5 Years"
 
     # 17. Relocate to Gurugram city selection
     def test_relocate_gurugram_city_matcher(self, matcher):

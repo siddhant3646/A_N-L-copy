@@ -51,7 +51,7 @@ def test_gdpr_notice_consent(agent, pattern_matcher):
 def test_which_database_experience(agent, pattern_matcher):
     """
     Questions asking which database experience candidate has (SQL/MySQL/Drupal/MSSQL/others)
-    must return database names, not '4.2 Years'.
+    must return database names, not '4.5 Years'.
     """
     q = "Which database experience do you have, mention if it's SQL/ MySQL/ Drupal DB/ MSSQL/ others?"
     ans_m, conf_m = pattern_matcher.fuzzy_match(q)
@@ -68,17 +68,17 @@ def test_which_database_experience(agent, pattern_matcher):
 def test_backend_engineering_experience_and_technologies_production(agent, pattern_matcher):
     """
     Descriptive prompt asking for hands-on backend experience and technologies used in production
-    must return a technical description, not '4.2 Years'.
+    must return a technical description, not '4.5 Years'.
     """
     q = "What is your hands-on backend engineering experience and which technologies have you used in production?"
     ans_m, conf_m = pattern_matcher.fuzzy_match(q)
     assert "Java" in ans_m or "Spring Boot" in ans_m
-    assert ans_m != "4.2 Years"
+    assert ans_m != "4.5 Years"
     assert conf_m >= 0.90
 
     ans_a, conf_a = agent._fuzzy_match_question(q)
     assert "Java" in ans_a or "Spring Boot" in ans_a
-    assert ans_a != "4.2 Years"
+    assert ans_a != "4.5 Years"
     assert conf_a >= 0.90
 
 
@@ -90,12 +90,12 @@ def test_mention_strong_experience_skills(agent, pattern_matcher):
     q = "Please mention Strong experience skills(like React, Angular Typescript, Java Script, ES6, Express..js, node.js ect...,)"
     ans_m, conf_m = pattern_matcher.fuzzy_match(q)
     assert "Java" in ans_m or "React" in ans_m or "TypeScript" in ans_m
-    assert ans_m not in ("4", "4.2", "4.2 Years")
+    assert ans_m not in ("4", "4.5", "4.5 Years")
     assert conf_m >= 0.90
 
     ans_a, conf_a = agent._fuzzy_match_question(q)
     assert "Java" in ans_a or "React" in ans_a or "TypeScript" in ans_a
-    assert ans_a not in ("4", "4.2", "4.2 Years")
+    assert ans_a not in ("4", "4.5", "4.5 Years")
     assert conf_a >= 0.90
 
 
@@ -177,7 +177,7 @@ def test_shift_preference_options(agent, pattern_matcher):
 def test_dou_you_have_agentic_ai_fullstack(agent, pattern_matcher):
     """
     'Dou you have Agentic AI and Python Full stack Experience?' has typo 'Dou'
-    and must answer 'Yes', not '4.2'.
+    and must answer 'Yes', not '4.5'.
     """
     q = "Dou you have Agentic AI and Python Full stack Experience?"
     ans_m, conf_m = pattern_matcher.fuzzy_match(q)

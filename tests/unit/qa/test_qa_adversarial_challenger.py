@@ -5,7 +5,7 @@ Empirically challenges:
 1. Boundary conditions, casing, punctuation, and whitespace fuzzing around the 29 audit questions.
 2. Platform overrides (LinkedIn whole number / raw INR, Naukri X Years / raw INR, Instahyre LPA).
 3. Rule R4: Calypso, .NET/C#, and AEM backend queries never yielding 0 or empty answers under any fuzzing/phrasing variations.
-4. Radio button numeric range bracket resolution for candidate 4.2 years experience.
+4. Radio button numeric range bracket resolution for candidate 4.5 years experience.
 5. Multi-language dropdown placeholder detection and elimination.
 6. Empirical failure mode reproduction (LinkedIn fingerprint early-return bypass, radio range collapse on non-standard phrasings, and AEM full name omission).
 """
@@ -135,7 +135,7 @@ class TestAdversarialBoundaryAndFuzzing(unittest.TestCase):
         for v in variants:
             ans, score = self.matcher.fuzzy_match(v, input_type="select")
             self.assertIsNotNone(ans, f"Failed on: '{v}'")
-            self.assertIn(ans, ["4.2 Years", "4", "4.2"])
+            self.assertIn(ans, ["4.5 Years", "4", "4.5"])
             self.assertNotEqual(ans, "Selecciona una opción")
             self.assertGreaterEqual(score, 0.90)
 
@@ -168,7 +168,7 @@ class TestAdversarialBoundaryAndFuzzing(unittest.TestCase):
             self.assertIsNotNone(ans, f"Failed on: '{q}'")
             self.assertNotEqual(ans, "Yes", f"Answered 'Yes' to experience question: '{q}'")
             self.assertNotEqual(ans, "No", f"Answered 'No' to experience question: '{q}'")
-            self.assertIn(ans, ["4.2 Years", "4", "4.2"])
+            self.assertIn(ans, ["4.5 Years", "4", "4.5"])
             self.assertGreaterEqual(score, 0.90)
 
     # --- Item 20: Capability Diagnostic Affirmative ---
@@ -324,7 +324,7 @@ class TestPlatformOverridesAdversarial(unittest.TestCase):
         ]
         for q in test_phrasings:
             ans, score = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans, "4.2 Years", f"Naukri experience must be '4.2 Years', got '{ans}' for '{q}'")
+            self.assertEqual(ans, "4.5 Years", f"Naukri experience must be '4.5 Years', got '{ans}' for '{q}'")
             self.assertGreaterEqual(score, 0.90)
 
     def test_salary_raw_inr_versus_lpa(self):
@@ -417,7 +417,7 @@ class TestRuleR4DeepAdversarial(unittest.TestCase):
 
 
 class TestAdversarialRadioRangeBrackets(unittest.TestCase):
-    """Stress tests candidate 4.2 years matching into diverse radio button option ranges."""
+    """Stress tests candidate 4.5 years matching into diverse radio button option ranges."""
 
     @classmethod
     def setUpClass(cls):
@@ -527,11 +527,11 @@ class TestEmpiricalChallengerBugDemonstration(unittest.TestCase):
 
         pattern_matcher.py used to coerce numeric experience into 'Yes' when
         input_type='radio', which broke range resolution in InputAwareResolver.
-        The sanitizer now keeps '4.2', so the matching range resolves correctly.
+        The sanitizer now keeps '4.5', so the matching range resolves correctly.
         """
         q = "Rel Exp in .Netcore:"
         ans, score = self.matcher.fuzzy_match(q, input_type="radio")
-        self.assertEqual(ans, "4.2")
+        self.assertEqual(ans, "4.5")
 
         # Now test what happens when range options are presented:
         options = [
@@ -552,7 +552,7 @@ class TestEmpiricalChallengerBugDemonstration(unittest.TestCase):
         """
         q = "Adobe Experience Manager backend experience"
         ans, score = self.matcher.fuzzy_match(q, input_type="select")
-        self.assertEqual(ans, "4.2", "Fell back to tech_specific_experience instead of AEM pattern")
+        self.assertEqual(ans, "4.5", "Fell back to tech_specific_experience instead of AEM pattern")
         self.assertGreaterEqual(score, 0.90, "Score resolved with high confidence")
 
 

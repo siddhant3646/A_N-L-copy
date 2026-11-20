@@ -7,7 +7,7 @@ Covers:
 4. Cooling-off period & recent interview inquiries (No)
 5. Shift preference on job boards (Day Job)
 6. Primary backend language (Java, not full-stack dump)
-7. Reactive programming experience (4.2 Years / Spring WebFlux / Project Reactor, not JavaScript/Python)
+7. Reactive programming experience (4.5 Years / Spring WebFlux / Project Reactor, not JavaScript/Python)
 8. Current location "based out of" (Bengaluru)
 9. Candidate willing to work from location (Bangalore)
 10. Face-to-Face interview location preference (Bangalore)
@@ -15,7 +15,7 @@ Covers:
 12. Desired start date dynamic resolution (__DYNAMIC_LWD__)
 13. Embedded C zero-experience (0 Years / 0)
 14. Lowball monthly CTC comfort gate (28k-30k -> No)
-15. AWS migration experience boolean & numeric (Yes / 4.2 Years)
+15. AWS migration experience boolean & numeric (Yes / 4.5 Years)
 16. Professional background company type (Top product company)
 """
 
@@ -132,11 +132,11 @@ class TestQACSVFixesNov19(unittest.TestCase):
         ]
         for q in questions:
             ans_m, _ = self.matcher.fuzzy_match(q, input_type="text")
-            self.assertIn("4.2 Years", ans_m, f"Matcher failed for: {q}")
+            self.assertIn("4.5 Years", ans_m, f"Matcher failed for: {q}")
             self.assertNotIn("JavaScript", ans_m, f"Matcher confused with languages: {q}")
 
             ans_num, _ = self.matcher.fuzzy_match(q, input_type="number")
-            self.assertIn(ans_num, ("4", "4.2"), f"Matcher numeric failed for: {q}")
+            self.assertIn(ans_num, ("4", "4.5"), f"Matcher numeric failed for: {q}")
 
     def test_are_you_based_out_of_returns_bengaluru(self):
         questions = [
@@ -200,9 +200,9 @@ class TestQACSVFixesNov19(unittest.TestCase):
         ]
         for q in questions:
             ans_m, _ = self.matcher.fuzzy_match(q, input_type="text")
-            self.assertIn(ans_m, ("4.2 Years", "4.2", "4"), f"Matcher text failed for: {q}")
+            self.assertIn(ans_m, ("4.5 Years", "4.5", "4"), f"Matcher text failed for: {q}")
             ans_num, _ = self.matcher.fuzzy_match(q, input_type="number")
-            self.assertIn(ans_num, ("4.2", "4"), f"Matcher number failed for: {q}")
+            self.assertIn(ans_num, ("4.5", "4"), f"Matcher number failed for: {q}")
 
     def test_low_monthly_ctc_gate_returns_no(self):
         questions = [

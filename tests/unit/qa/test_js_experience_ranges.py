@@ -1,4 +1,4 @@
-"""Unit tests verifying JS form-filling functions in agent.py select 4-6 over 2-4 for candidate with 4.2 years experience."""
+"""Unit tests verifying JS form-filling functions in agent.py select 4-6 over 2-4 for candidate with 4.5 years experience."""
 
 import ast
 import json
@@ -43,7 +43,7 @@ class TestJSExperienceRanges(unittest.TestCase):
             { text: "4-6 years", value: "opt2", index: 2 }
         ];
 
-        const match4_2 = findBestMatch("4.2", options);
+        const match4_2 = findBestMatch("4.5", options);
         const match4 = findBestMatch("4", options);
         const match4Years = findBestMatch("4 Years", options);
 
@@ -80,7 +80,7 @@ class TestJSExperienceRanges(unittest.TestCase):
         const r2 = { id: 'r2', value: '4-6', getAttribute: () => '4-6 years', closest: () => null, parentElement: null };
         const radios = [r1, r2];
 
-        const match4_2 = findBestRadioMatch("4.2", radios);
+        const match4_2 = findBestRadioMatch("4.5", radios);
         const match4 = findBestRadioMatch("4", radios);
         const match4Years = findBestRadioMatch("4 Years", radios);
 
@@ -127,7 +127,7 @@ class TestJSExperienceRanges(unittest.TestCase):
         };
         const radios = [r1, r2];
 
-        const match4_2 = findBestCustomRadioMatch("4.2", radios);
+        const match4_2 = findBestCustomRadioMatch("4.5", radios);
         const match4 = findBestCustomRadioMatch("4", radios);
         const match4Years = findBestCustomRadioMatch("4 Years", radios);
 

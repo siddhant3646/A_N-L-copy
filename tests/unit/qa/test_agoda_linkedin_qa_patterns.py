@@ -54,7 +54,7 @@ class TestAgodaLinkedInQAPatterns:
     def test_relevant_full_time_experience_excluding_internship(self, agent, resolver):
         q = "How many years of relevant full-time experience do you have? (Excluding internship)*"
         ans, conf = agent._fuzzy_match_question(q)
-        assert ans == "4.2 Years"
+        assert ans == "4.5 Years"
         assert conf >= 0.95
 
         options = ["0-4 Years", "4-8 Years", "8-10 Years", "10-12 Years", "12+ Years"]

@@ -358,13 +358,13 @@ class TestQACSVFixesOct06:
     def test_experience_java_go_rust_matcher(self, matcher):
         q = "How many Years of Experience do you have in Java/ Go/ Rust ?"
         ans, score = matcher.fuzzy_match(q, input_type="text")
-        assert "4.2" in ans
+        assert "4.5" in ans
         assert score >= 0.85
 
     def test_experience_java_go_rust_agent(self, agent):
         q = "How many Years of Experience do you have in Java/ Go/ Rust ?"
         ans, score = agent._fuzzy_match_question(q)
-        assert "4.2" in ans
+        assert "4.5" in ans
         assert score >= 0.90
 
     # 25. WFO opportunity in Bangalore HSR + F2F interview + current location readiness

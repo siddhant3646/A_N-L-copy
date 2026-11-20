@@ -5,7 +5,7 @@ Covers:
 2. Portfolio URL regex safety: Tools/technologies proficiency prompt (containing 'github' in examples) returns tools stack, NOT portfolio URL.
 3. Joining availability / notice period questions ("How soon can you join") returning '15' / '15 Days', not experience '4'.
 4. Domain payment experience questions ("How many years of experience do you have in payment?") returning experience, NOT CTC '3000000'.
-5. Experience category select dropdown defaults fixed from 'Yes' to '4.2 Years' / '4.2', resolving range matching.
+5. Experience category select dropdown defaults fixed from 'Yes' to '4.5 Years' / '4.5', resolving range matching.
 6. Work mode multi-choice returning 'Hybrid' across platforms.
 7. Negative options (None, None of the above) excluded during affirmative checkbox selections.
 """

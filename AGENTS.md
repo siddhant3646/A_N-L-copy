@@ -105,21 +105,32 @@ LinkedIn and Naukri form filling use injected JavaScript via `page.evaluate()`. 
 
 ## Platform-Specific Rules
 
+**Experience policy:** total experience is **4.5 years (54 months)** everywhere. Every platform answers **"4.5 Years"** (numeric controls carry `4.5`) **except LinkedIn**, whose numeric-only fields get a bare **`"4"`** — truncated, never rounded (`Math.round(4.5)` would yield `5`).
+
 ### LinkedIn
-- Experience answers as **whole numbers** (4, not 4.5)
+- Experience as **bare whole numbers**, truncated (`4`, not `4.5` or `5`)
 - Salary as **raw INR** (2300000 / 3000000)
 - Notice as **days** (15)
 - Form filling via injected JS with 6-pass `fuzzyMatch`
 
 ### Naukri
-- Experience as **"X Years"** (4.5 Years)
+- Experience as **"4.5 Years"** (numeric controls `4.5`)
 - Salary as **raw INR** (2300000 / 3000000)
 - Chatbot-based Q&A flow with input-type-aware `fuzzyMatch`
 
 ### Instahyre
+- Experience as **"4.5 Years"** (numeric years fields keep one decimal: `4.5`)
 - LLM (Gemma) based answering for questionnaire
 - CTC as **"23 LPA" / "30 LPA"**
 - Angular scope manipulation for form interaction
+
+### Indeed
+- Experience as **"4.5 Years"**; numeric controls extract the bare number (`4.5`)
+- Salary as **raw INR** (2300000 / 3000000)
+
+### Hirist
+- Experience as **"4.5 Years"**; numeric controls carry `4.5`
+- Salary as **raw INR** (2300000 / 3000000)
 
 ---
 
@@ -267,7 +278,7 @@ FINAL: Return (None, best_score) (line 1194)
 {
   "version": "3.0",
   "description": "...",
-  "platform_defaults": { "naukri": {...}, "linkedin": {...}, "instahyre": {...} },
+  "platform_defaults": { "naukri": {...}, "linkedin": {...}, "instahyre": {...}, "indeed": {...}, "hirist": {...} },
   "platform_specific_rules": { "naukri": {...}, "linkedin": {...}, "instahyre": {...} },
   "patterns": { ... },
   "categories": { ... },
@@ -605,7 +616,7 @@ Single-branch development on `master` (local) / `main` (remote). No feature bran
 
 3. **Negative patterns on broad matchers** — `project_count` and `rating_scale_dsa` must have `negative_patterns` like `"years of experience"`, `"how many years"` to prevent them from stealing experience questions.
 
-4. **Platform-specific formatting** — LinkedIn wants whole numbers (4), Naukri wants decimals (4.5 Years), Instahyre wants LPA strings (23 LPA). Always check `self._current_platform`.
+4. **Platform-specific formatting** — only LinkedIn wants whole numbers (truncated `4`); Naukri/Instahyre/Indeed/Hirist want `"4.5 Years"` (numeric controls `4.5`); Instahyre wants LPA strings (23 LPA). Always check `self._current_platform`.
 
 5. **JS-side patterns must stay in sync** — When adding patterns to Python-side `qa_patterns.json`, also add corresponding patterns to the embedded JS `KNOWN_PATTERNS` in `agent.py` for LinkedIn and Naukri.
 

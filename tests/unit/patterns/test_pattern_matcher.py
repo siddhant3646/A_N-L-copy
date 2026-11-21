@@ -461,3 +461,87 @@ class TestGetAnswerSanitization:
         matcher = self._matcher()
         value = matcher._get_answer("last_working_date", "date")
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", value or "")
+
+
+class TestChoiceAnswerPreservation:
+    """Structural, not semantic, sanitisation must keep intentional choices.
+
+    Re-deriving an answer from the question at match time used to convert a
+    stored radio option into a rating/notice number (``"Fluent"`` -> ``"5"``,
+    ``"Open to discussion"`` -> ``"15"`` -> ``"Yes"``).  These regressions pin
+    the choice-control values in place.
+    """
+
+    def _matcher(self):
+        return PatternMatcher({
+            "patterns": {
+                "english_proficiency": {
+                    "patterns": ["how would you rate your english", "english proficiency"],
+                    "category": "skills",
+                    "default": "Fluent",
+                    "input_type_defaults": {
+                        "radio": "Fluent",
+                        "select": "Fluent",
+                        "text": "Fluent",
+                        "number": "5",
+                    },
+                },
+                "expertise_level": {
+                    "patterns": ["expertise level", "what is your expertise level"],
+                    "category": "experience",
+                    "default": "Advanced",
+                    "input_type_defaults": {
+                        "radio": "Advanced",
+                        "select": "Advanced",
+                        "text": "Advanced",
+                        "number": "4.5",
+                    },
+                },
+                "joining_bonus": {
+                    "patterns": ["joining bonus", "sign on bonus"],
+                    "category": "salary",
+                    "default": "Open to discussion",
+                    "input_type_defaults": {
+                        "radio": "Open to discussion",
+                        "select": "Open to discussion",
+                        "text": "Open to discussion",
+                        "number": "0",
+                    },
+                },
+                "desired_start_date": {
+                    "patterns": ["start date", "when can you start"],
+                    "category": "availability",
+                    "default": "15",
+                    "input_type_defaults": {
+                        "radio": "15",
+                        "select": "15",
+                        "text": "15",
+                        "number": "15",
+                    },
+                },
+            }
+        })
+
+    @pytest.mark.parametrize(
+        "pattern_id,question,input_type,expected",
+        [
+            ("english_proficiency", "how would you rate your english", "radio", "Fluent"),
+            ("english_proficiency", "how would you rate your english", "select", "Fluent"),
+            ("expertise_level", "expertise level", "radio", "Advanced"),
+            ("expertise_level", "expertise level", "select", "Advanced"),
+            ("joining_bonus", "joining bonus", "radio", "Open to discussion"),
+            ("desired_start_date", "start date", "radio", "15"),
+        ],
+    )
+    def test_choice_value_reaches_fuzzy_match(self, pattern_id, question, input_type, expected):
+        matcher = self._matcher()
+        answer, score = matcher.fuzzy_match(question, input_type=input_type)
+        assert answer == expected, (pattern_id, question, input_type, answer)
+        assert score >= 0.5
+
+    def test_get_answer_does_not_rerate_choice(self):
+        matcher = self._matcher()
+        assert matcher._get_answer("english_proficiency", "radio") == "Fluent"
+        assert matcher._get_answer("expertise_level", "radio") == "Advanced"
+        assert matcher._get_answer("desired_start_date", "radio") == "15"
+

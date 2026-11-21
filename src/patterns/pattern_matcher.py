@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 from .pattern_loader import PatternLoader
 from .answer_validator import AnswerValidator
-from .input_type_sanitizer import sanitize_answer
+from .input_type_sanitizer import sanitize_answer, sanitize_answer_structural
 
 
 def _lwd_numeric(days: int = 15) -> str:
@@ -1004,10 +1004,11 @@ class PatternMatcher:
 
         if input_type in ('radio', 'checkbox'):
             if is_purely_numeric:
-                if is_quantity_q:
+                if is_quantity_q or not is_boolean_start:
                     # Preserve the numeric quantity so salary/CTC, notice-day,
-                    # experience, rating, and percentage radios/checkboxes keep
-                    # a usable value instead of collapsing to "Yes".
+                    # experience, rating, percentage, date and expertise values
+                    # keep a usable radio/checkbox value.  Only a genuine
+                    # yes/no question may turn "4"/"15" into Yes.
                     return answer, max(score, 0.95)
                 num_m = re.search(r'\d+(\.\d+)?', al)
                 val = float(num_m.group(0)) if num_m else 0.0
@@ -1032,7 +1033,11 @@ class PatternMatcher:
         if is_yes_no and not is_num_years:
             # If answer is purely numeric experience (e.g. "4.5", "4.5 Years", "<5 years", "4-5 years") or notice period days ("15")
             if is_purely_numeric:
-                if is_quantity_q:
+                if is_quantity_q or not is_boolean_start:
+                    # Same rule as the radio/checkbox branch above: keep the
+                    # numeric value unless the prompt is a literal "Do you /
+                    # Are you" boolean, which is the only case where a bare
+                    # number means "Yes".
                     return answer, max(score, 0.95)
                 num_m = re.search(r'\d+(\.\d+)?', al)
                 val = float(num_m.group(0)) if num_m else 0.0
@@ -1050,20 +1055,60 @@ class PatternMatcher:
 
         return answer, score
 
+    def _pattern_context(self, pattern_id: Optional[str]) -> Tuple[str, str]:
+        """Return ``(category, canonical_default)`` for a matched pattern."""
+        if not pattern_id:
+            return "", ""
+        pattern = self.patterns["patterns"].get(pattern_id) or {}
+        return str(pattern.get("category", "")), str(pattern.get("default", ""))
+
     def _sanitize_result(
         self,
         question: str,
         answer: Optional[str],
         score: float,
         input_type: Optional[str],
+        category: str = "",
+        default: str = "",
     ) -> Tuple[Optional[str], float]:
-        """Make the final answer safe for the target HTML control."""
+        """Make the final answer structurally safe for the target control.
+
+        Only the stored/build-time derived value is passed here; semantic
+        re-derivation would overwrite intentional choices (``"Fluent"`` on a
+        "rate your English" radio).  ``default`` is the pattern's canonical
+        answer, never the answer itself, so truncation detection stays honest.
+        """
         if answer is None or not input_type:
             return answer, score
-        safe = sanitize_answer(answer, input_type, question=question, default=answer)
+        safe = sanitize_answer_structural(
+            answer,
+            input_type,
+            question=question,
+            category=category,
+            default=default,
+        )
         if isinstance(safe, str):
             safe = self._resolve_dynamic(safe)
         return safe, score
+
+    def _finalize_match(
+        self,
+        question: str,
+        result: Tuple[Optional[str], float, Optional[str]],
+        input_type: Optional[str],
+    ) -> Tuple[Optional[str], float]:
+        answer, score, pattern_id = result
+        answer, score = self._resolve_question_intent(question, answer, score, input_type)
+        category, default = self._pattern_context(pattern_id)
+        answer, score = self._sanitize_result(
+            question, answer, score, input_type, category=category, default=default
+        )
+        if answer is not None:
+            # Serialise control-specific markers, then resolve them.  A
+            # missing input_type skips the structural step, so resolution must
+            # still happen here for plain (untyped) callers.
+            answer = self._resolve_dynamic(answer)
+        return answer, score
 
     def fuzzy_match(self, question: str, input_type: str = None) -> Tuple[Optional[str], float]:
         if not question:
@@ -1075,26 +1120,23 @@ class PatternMatcher:
         # Tier 1: Exact/word-boundary match (fast, reliable)
         result = self._tier1_match(normalized_q, question_lower, question, input_type)
         if result[0]:
-            answer, score = self._resolve_question_intent(question, result[0], result[1], input_type)
-            return self._sanitize_result(question, answer, score, input_type)
+            return self._finalize_match(question, result, input_type)
 
         # Tier 2: Category-scoped fuzzy match
         result = self._tier2_match(normalized_q, question_lower, question, input_type)
         if result[0]:
-            answer, score = self._resolve_question_intent(question, result[0], result[1], input_type)
-            return self._sanitize_result(question, answer, score, input_type)
+            return self._finalize_match(question, result, input_type)
 
         # Tier 3: Global fuzzy fallback
         result = self._tier3_match(normalized_q, question_lower, question, input_type)
-        answer, score = self._resolve_question_intent(question, result[0], result[1], input_type)
-        answer, score = self._sanitize_result(question, answer, score, input_type)
+        answer, score = self._finalize_match(question, result, input_type)
         if input_type and answer is not None and not str(answer).strip():
             # A deliberately blank control answer (e.g. a number field on an
             # open-ended question) is a non-answer; fall through to the next tier.
             return None, score
         return answer, score
 
-    def _tier1_match(self, normalized_q: str, question_lower: str, question: str, input_type: str) -> Tuple[Optional[str], float]:
+    def _tier1_match(self, normalized_q: str, question_lower: str, question: str, input_type: str) -> Tuple[Optional[str], float, Optional[str]]:
         q_words = normalized_q.split()
         n = len(q_words)
 
@@ -1112,11 +1154,11 @@ class PatternMatcher:
                 exact_len = len(normalized_q)
 
         if exact_id:
-            answer = self._get_answer(exact_id, input_type, question=question)
+            answer = self._get_answer(exact_id, input_type, question=question, sanitize=False)
             cat = self.patterns['patterns'][exact_id].get('category', '')
             is_valid, _ = AnswerValidator.validate(answer or '', cat, question)
             confidence = 0.98 if is_valid else 0.85
-            return answer, confidence
+            return answer, confidence, exact_id
 
         # 2. Word-boundary substring match (only if no exact match exists).
         #    Normalized patterns never contain spaces, so every word-boundary
@@ -1150,18 +1192,18 @@ class PatternMatcher:
                         best_len = len(sub)
 
         if best_id:
-            answer = self._get_answer(best_id, input_type, question=question)
+            answer = self._get_answer(best_id, input_type, question=question, sanitize=False)
             cat = self.patterns['patterns'][best_id].get('category', '')
             is_valid, _ = AnswerValidator.validate(answer or '', cat, question)
             confidence = 0.98 if is_valid else 0.85
-            return answer, confidence
+            return answer, confidence, best_id
 
-        return None, 0.0
+        return None, 0.0, None
 
-    def _tier2_match(self, normalized_q: str, question_lower: str, question: str, input_type: str) -> Tuple[Optional[str], float]:
+    def _tier2_match(self, normalized_q: str, question_lower: str, question: str, input_type: str) -> Tuple[Optional[str], float, Optional[str]]:
         detected_cats = self._detect_categories(question)
         if not detected_cats:
-            return None, 0.0
+            return None, 0.0, None
 
         best_id = None
         best_score = 0.0
@@ -1195,12 +1237,12 @@ class PatternMatcher:
                             best_priority = priority
 
         if best_id:
-            answer = self._get_answer(best_id, input_type, question=question)
-            return answer, best_score
+            answer = self._get_answer(best_id, input_type, question=question, sanitize=False)
+            return answer, best_score, best_id
 
-        return None, 0.0
+        return None, 0.0, None
 
-    def _tier3_match(self, normalized_q: str, question_lower: str, question: str, input_type: str) -> Tuple[Optional[str], float]:
+    def _tier3_match(self, normalized_q: str, question_lower: str, question: str, input_type: str) -> Tuple[Optional[str], float, Optional[str]]:
         best_id = None
         best_score = 0.0
         best_priority = -1
@@ -1231,10 +1273,10 @@ class PatternMatcher:
                         best_priority = priority
 
         if best_id:
-            answer = self._get_answer(best_id, input_type, question=question)
-            return answer, best_score
+            answer = self._get_answer(best_id, input_type, question=question, sanitize=False)
+            return answer, best_score, best_id
 
-        return None, 0.0
+        return None, 0.0, None
 
     @staticmethod
     def _resolve_dynamic(answer: Optional[str]) -> Optional[str]:
@@ -1281,10 +1323,11 @@ class PatternMatcher:
 
         When ``input_type`` is supplied the answer is taken from
         ``input_type_defaults`` (or ``numeric_default`` for numbers) and, by
-        default, passed through :func:`sanitize_answer` so callers that bypass
-        ``fuzzy_match`` still receive a control-safe value.  Sanitization is
-        idempotent with ``_sanitize_result``; internal callers that resolve the
-        question intent first can pass ``sanitize=False``.
+        default, passed through :func:`sanitize_answer_structural` so callers
+        that bypass ``fuzzy_match`` still receive a usable value.  Structural
+        sanitisation is idempotent with ``_sanitize_result``; internal tiers
+        pass ``sanitize=False`` because they sanitise exactly once after
+        intent resolution.
         """
         pattern = self.patterns['patterns'].get(pattern_id)
         if not pattern:
@@ -1304,15 +1347,20 @@ class PatternMatcher:
             answer = pattern.get('default')
 
         if input_type and sanitize and answer is not None:
-            answer = sanitize_answer(
+            answer = sanitize_answer_structural(
                 answer,
                 input_type,
                 question=question,
                 category=category,
-                default=answer,
+                default=str(pattern.get('default', '') or answer),
             )
 
-        return self._resolve_dynamic(answer)
+        # Internal tiers pass ``sanitize=False`` and let ``_finalize_match``
+        # serialise markers for the control type before resolving them; only
+        # external callers get a fully-resolved value here.
+        if sanitize:
+            return self._resolve_dynamic(answer)
+        return answer
 
     def match_with_details(self, question: str) -> Dict[str, Any]:
         answer, confidence = self.fuzzy_match(question)
@@ -1355,13 +1403,22 @@ class PatternMatcher:
                 best_sim = max(best_sim, sim)
             if best_sim >= min_confidence:
                 if input_type:
-                    answer = self._get_answer(pattern_id, input_type, question=question)
+                    answer = self._get_answer(
+                        pattern_id, input_type, question=question, sanitize=False
+                    )
                     answer, _ = self._resolve_question_intent(
                         question, answer, best_sim, input_type
                     )
                     answer, _ = self._sanitize_result(
-                        question, answer, best_sim, input_type
+                        question,
+                        answer,
+                        best_sim,
+                        input_type,
+                        category=str(pattern.get("category", "")),
+                        default=str(pattern.get("default", "")),
                     )
+                    if answer is not None:
+                        answer = self._resolve_dynamic(answer)
                 else:
                     answer = pattern.get('default', '')
                 matches.append((pattern_id, answer, best_sim))

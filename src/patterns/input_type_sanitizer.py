@@ -1729,6 +1729,94 @@ def _sanitize_answer_semantic(
     return answer
 
 
+# Values a browser control can never use.  Template markers are handled
+# separately because ``__DYNAMIC_*__`` is legitimate before resolution.
+STRUCTURAL_JUNK = {"null", "undefined", "nan", "dynamic_date"}
+
+
+def _has_template_leak(text: str) -> bool:
+    return "{{" in text or "}}" in text
+
+
+def _marker_for_control(marker: str, input_type: str) -> str:
+    """Serialise a dynamic date marker for a specific control type.
+
+    ``__DYNAMIC_LWD__`` resolves to prose ("06 Dec 2026"), which an
+    ``<input type="date">`` rejects and which a number control cannot hold.
+    Picking the control-appropriate variant is a serialisation choice, not a
+    semantic re-derivation from the question.
+    """
+    upper = marker.upper()
+    is_today = "TODAY" in upper
+    is_lwd = "LWD" in upper or "START_DATE" in upper
+    if not (is_today or is_lwd):
+        return marker
+    if input_type == "number":
+        return TODAY_NUMERIC_MARKER if is_today else LWD_NUMERIC_MARKER
+    if input_type == "date":
+        return TODAY_ISO_MARKER if is_today else LWD_ISO_MARKER
+    return marker
+
+
+def sanitize_answer_structural(
+    answer: Any,
+    input_type: Optional[str],
+    question: str = "",
+    category: str = "",
+    default: str = "",
+) -> Any:
+    """Repair only what a control cannot physically hold, at runtime.
+
+    The corpus' ``input_type_defaults`` are already the semantic, build-time
+    derivation (see :func:`build_input_type_defaults`).  Re-deriving them at
+    runtime from question intent corrupts intentional choices: a stored
+    ``"Fluent"`` radio became ``"5"`` because the question contained "rate",
+    and ``"Open to discussion"`` became ``"15"`` because a different tier
+    matched a numeric pattern first.  This function therefore never converts
+    between answer families; it only drops junk/template leaks and normalises
+    numeric text that is already numeric.  It is fail-open.
+    """
+    try:
+        normalized = normalize_input_type(input_type)
+        if normalized is None or answer is None:
+            return answer
+        text = str(answer).strip()
+        if not text:
+            return answer
+        if text.lower() in STRUCTURAL_JUNK or _has_template_leak(text):
+            return ""
+        if DYNAMIC_MARKER_RE.fullmatch(text):
+            return _marker_for_control(text, normalized)
+        if normalized == "number":
+            if text in (LWD_NUMERIC_MARKER, TODAY_NUMERIC_MARKER) or DYNAMIC_MARKER_RE.fullmatch(text):
+                return text
+            if text.upper() in ("N/A", "NA"):
+                return "N/A"
+            number = _as_number(text)
+            if number is not None:
+                return _format_number(number)
+            intent = detect_intent(question, category, default or text)
+            if intent.is_date and re.fullmatch(r"\d{8}", text):
+                # ``__DYNAMIC_LWD_DDMMYYYY__`` was already resolved to e.g.
+                # "06122026"; float() would strip the leading zero.
+                return text
+            if _is_quantity_intent(intent) or intent.is_date or intent.is_not_applicable:
+                match = re.search(r"-?\d+(?:\.\d+)?", text)
+                if match:
+                    return _format_number(float(match.group(0)))
+            return ""
+        if normalized in ("text", "textarea"):
+            if text.lower() == "dynamic_date":
+                intent = detect_intent(question, category, default or text)
+                return _date_text_placeholder(intent) or "__DYNAMIC_LWD__"
+            return correct_stale_date_default(question, category, text)
+        # Choice, date, tel and INR/LPA values were resolved at build time and
+        # are already usable; keep them exactly as stored.
+        return text
+    except Exception:
+        return answer
+
+
 def build_input_type_defaults(data: Dict[str, Any], existing: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Repair a pattern's input_type_defaults in place-safe form.
 

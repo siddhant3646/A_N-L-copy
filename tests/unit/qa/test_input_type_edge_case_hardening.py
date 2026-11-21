@@ -45,6 +45,30 @@ class TestNumberControlBlanks:
         assert sanitize_answer("I design for scale first", "number", question=q, category="skills") == ""
 
 
+class TestSanitizerFailOpen:
+    def test_optional_number_na_sentinel_does_not_raise(self):
+        # Regression: employee-id question ("If no, enter NA") stored a numeric
+        # "0" while the intent derives the "N/A" sentinel.  ``float("N/A")``
+        # used to raise ValueError deep inside the matcher.
+        got = sanitize_answer(
+            "0",
+            "number",
+            question="If response to above question is yes, please provide your Employee ID. If no, enter NA",
+            category="compliance",
+            default="NA",
+        )
+        assert got == "0"
+
+    def test_unexpected_error_returns_answer_unchanged(self, monkeypatch):
+        import src.patterns.input_type_sanitizer as sanitizer
+
+        def boom(*_args, **_kwargs):
+            raise RuntimeError("unexpected parser failure")
+
+        monkeypatch.setattr(sanitizer, "detect_intent", boom)
+        assert sanitizer.sanitize_answer("Advanced", "radio", question="expertise level") == "Advanced"
+
+
 class TestTelAndInrFallthrough:
     def test_salary_answer_never_becomes_candidate_phone(self):
         got = sanitize_answer("23 LPA", "tel", question="Current CTC?", category="salary", default="23 LPA")

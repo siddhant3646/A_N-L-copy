@@ -1587,8 +1587,31 @@ def sanitize_answer(
 ) -> Any:
     """Return a control-safe version of ``answer``.
 
-    The function is fail-open: unknown input types and empty answers are
-    returned unchanged.
+    Fail-open: any internal error (unexpected marker, malformed value) returns
+    the original answer instead of raising into the application flow.
+    """
+    try:
+        return _sanitize_answer_semantic(
+            answer,
+            input_type,
+            question=question,
+            category=category,
+            default=default,
+        )
+    except Exception:
+        return answer
+
+
+def _sanitize_answer_semantic(
+    answer: Any,
+    input_type: Optional[str],
+    question: str = "",
+    category: str = "",
+    default: str = "",
+) -> Any:
+    """Semantic (build-time) sanitisation behind :func:`sanitize_answer`.
+
+    Unknown input types and empty answers are returned unchanged.
     """
     normalized = normalize_input_type(input_type)
     if normalized is None or answer is None:
@@ -1614,7 +1637,12 @@ def sanitize_answer(
                 if number_value_is_honest(text, intent.default, intent):
                     return _format_number(number)
                 return ""
-            derived = float(derived_raw)
+            derived = _as_number(derived_raw)
+            if derived is None:
+                # A non-numeric sentinel ("N/A" for an optional question) has
+                # no numeric counterpart; the honest number already present in
+                # the answer must survive instead of crashing on float("N/A").
+                return _format_number(number)
             if _number_is_contradictory(number, derived, intent):
                 return derived_raw
             return _format_number(number)

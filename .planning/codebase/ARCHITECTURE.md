@@ -59,7 +59,7 @@ Sentinel is a script-driven job-application bot. A single long-lived `SentinelAg
 | `_handle_scripted_fallback()` | Injects corpus into page, evaluates the 10.6k-line universal JS function, drains page-side QA log | `src/sentinel/agent.py:15421` |
 | `_handle_chatbot_loop()` | Naukri chatbot state machine: 30 iterations of JS question extraction/answer, completion detection | `src/sentinel/agent.py:12356` |
 | `_answer_instahyre_questionnaire()` | Reads Angular scope questions, answers via patterns then Gemma, writes Angular model + DOM, submits | `src/sentinel/agent.py:11215` |
-| `_handle_hirist_apply_task()` | Hirist next-gen job feed apply flow, experience filters, questionnaire | `src/sentinel/agent.py:9731` |
+| `_handle_hirist_apply_task()` | Hirist next-gen job feed apply flow (applies to all jobs), questionnaire | `src/sentinel/agent.py:9731` |
 | `_handle_indeed_apply_task()` | Indeed SmartApply inside nested iframes, reCAPTCHA handling, question filling | `src/sentinel/agent.py:8089` |
 | `_handle_instahyre_inbox_task()` | Instahyre recruiter-inbox conversations + questionnaire invitations | `src/sentinel/agent.py:7125` |
 | `PatternMatcher` | 3-tier corpus matching (exact/word-boundary → category fuzzy → global fuzzy), dynamic placeholder resolution, intent overrides | `src/patterns/pattern_matcher.py:36` |
@@ -188,7 +188,7 @@ Answers are then adapted for the control: `_format_answer_for_field()` (`:594`) 
 
 ### Hirist / Indeed Paths
 
-- **Hirist:** `_handle_hirist_apply_task()` (`:9731`) navigates the Next.js job feed, applies experience filters, opens apply modals, scans the questionnaire (`_hirist_scan_questionnaire`, `:10344`), fills controls (`_hirist_fill_questionnaire`, `:10798`) and logs each attempt, including `validation_error` rows. `_hirist_recheck_applied()` (`:11200`) verifies the final state.
+- **Hirist:** `_handle_hirist_apply_task()` (`:9731`) navigates the Next.js job feed (applying to every collected job — no experience or seniority filtering), opens apply modals, scans the questionnaire (`_hirist_scan_questionnaire`, `:10344`), fills controls (`_hirist_fill_questionnaire`, `:10798`) and logs each attempt, including `validation_error` rows. `_hirist_recheck_applied()` (`:11200`) verifies the final state.
 - **Indeed:** `_handle_indeed_apply_task()` (`:8089`) drives search UI + "Easily apply" filter, opens cards, and runs `_indeed_run_apply_flow()` (`:8898`) inside the SmartApply iframe. `_indeed_answer_questions()` (`:9352`) scans `.ia-Questions-item`, answers from patterns then Gemma, and sets text/radio/checkbox/select via `_indeed_set_*` helpers (`:9514`–`9728`). reCAPTCHA/audio challenge handling lives at `:8589`/`:8742`.
 
 ### State Management

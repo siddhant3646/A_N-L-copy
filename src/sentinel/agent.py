@@ -10090,18 +10090,6 @@ class SentinelAgent:
                         continue
                     seen.add(url)
 
-                    # Pre-filter before navigating
-                    suitable, reason = self._is_hirist_job_suitable(
-                        job.get('title', ''),
-                        job.get('exp', ''),
-                        job.get('cardText', '')
-                    )
-                    if not suitable:
-                        skipped += 1
-                        batch_skipped += 1
-                        print(f"   ⏭️ Skipping unsuitable Hirist job ({reason}): {job.get('title', '')}")
-                        continue
-
                     scanned += 1
                     self._current_job_url = url
 
@@ -10113,14 +10101,6 @@ class SentinelAgent:
                         info = await self._hirist_read_meta(page)
                         title = info.get('jobTitle') or job.get('title') or '<untitled>'
                         company = info.get('companyName') or ''
-                        exp_req = info.get('exp') or job.get('exp') or ''
-
-                        suitable, reason = self._is_hirist_job_suitable(title, exp_req)
-                        if not suitable:
-                            skipped += 1
-                            batch_skipped += 1
-                            print(f"   ⏭️ Skipping unsuitable Hirist job ({reason}): {title} @ {company}")
-                            continue
 
                         status = await self._hirist_click_apply(page)
                         if status == 'external':
@@ -10193,207 +10173,6 @@ class SentinelAgent:
             except Exception:
                 continue
 
-    async def _hirist_apply_experience_filter(
-        self,
-        page,
-        target_val: str = "4",
-        target_label: str = "4 - 6 yrs"
-    ) -> bool:
-        """Apply experience level filter on Hirist search/category/feed pages.
-
-        Finds the MUI combobox '#lotus-select-experience', clicks it to open the
-        dropdown menu, selects the option matching target_val (default '4' for
-        '4 - 6 yrs'), and clicks the filter row's 'Apply' button to refresh the
-        job listings.
-        """
-        if not page or not hasattr(page, 'evaluate'):
-            return False
-
-        try:
-            filter_status = await page.evaluate("""() => {
-                const el = document.querySelector('#lotus-select-experience') ||
-                           document.querySelector('[data-name="experience"] [role="combobox"]');
-                if (!el) return { found: false };
-                const text = (el.innerText || el.textContent || '').trim();
-                const isAlreadySet = text.includes('4 - 6') || text.includes('4-6');
-                return {
-                    found: true,
-                    text: text,
-                    isAlreadySet: isAlreadySet
-                };
-            }""")
-            if not isinstance(filter_status, dict) or not filter_status.get('found'):
-                return False
-
-            if filter_status.get('isAlreadySet'):
-                print(f"   ℹ️ Hirist experience filter already set to {target_label}.")
-                return True
-
-            print(f"🎯 Applying Hirist experience filter: selecting {target_label}...")
-
-            # 1. Click experience combobox to open the MUI menu
-            clicked_combobox = False
-            if hasattr(page, 'locator'):
-                try:
-                    exp_select = page.locator('#lotus-select-experience, [data-name="experience"] [role="combobox"]').first
-                    if await exp_select.count() > 0:
-                        await exp_select.scroll_into_view_if_needed()
-                        await exp_select.click(timeout=4000)
-                        clicked_combobox = True
-                except Exception:
-                    pass
-
-            if not clicked_combobox:
-                clicked_combobox = await page.evaluate("""() => {
-                    const el = document.querySelector('#lotus-select-experience') ||
-                               document.querySelector('[data-name="experience"] [role="combobox"]');
-                    if (el) {
-                        el.scrollIntoView({ block: 'center' });
-                        el.click();
-                        return true;
-                    }
-                    return false;
-                }""")
-
-            if not clicked_combobox:
-                print("   ⚠️ Could not click Hirist experience filter dropdown.")
-                return False
-
-            await asyncio.sleep(random.uniform(0.6, 1.2))
-
-            # 2. Select option: data-value="4" or text "4 - 6 yrs"
-            selected_option = False
-            if hasattr(page, 'locator'):
-                try:
-                    opt = page.locator(
-                        f'li[role="option"][data-value="{target_val}"], '
-                        'li[role="option"]:has-text("4 - 6"), '
-                        'li[role="option"]:has-text("4-6")'
-                    ).first
-                    if await opt.count() > 0 and await opt.is_visible():
-                        await opt.click(timeout=4000)
-                        selected_option = True
-                except Exception:
-                    pass
-
-            if not selected_option:
-                selected_option = await page.evaluate("""(val) => {
-                    const opt = document.querySelector(`li[role="option"][data-value="${val}"]`) ||
-                                Array.from(document.querySelectorAll('li[role="option"]')).find(el => {
-                                    const t = (el.innerText || el.textContent || '').trim();
-                                    return t.includes('4 - 6') || t.includes('4-6');
-                                });
-                    if (opt) {
-                        opt.click();
-                        return true;
-                    }
-                    return false;
-                }""", target_val)
-
-            if not selected_option:
-                print(f"   ⚠️ Could not select '{target_label}' option in Hirist dropdown.")
-                try:
-                    if hasattr(page, 'keyboard'):
-                        await page.keyboard.press("Escape")
-                except Exception:
-                    pass
-                return False
-
-            await asyncio.sleep(random.uniform(0.6, 1.2))
-
-            # 3. Click the filter "Apply" button in the filter container
-            clicked_apply = False
-            if hasattr(page, 'locator'):
-                try:
-                    apply_btn = page.locator(
-                        '#lotus-select-experience >> xpath=ancestor::*[contains(@class, "MuiGrid-container")]//button[.//text()[contains(translate(., "APPLY", "apply"), "apply")]]'
-                    ).first
-                    if await apply_btn.count() > 0 and await apply_btn.is_visible():
-                        await apply_btn.click(timeout=3000)
-                        clicked_apply = True
-                except Exception:
-                    pass
-
-            if not clicked_apply:
-                clicked_apply = await page.evaluate("""() => {
-                    const exp = document.querySelector('#lotus-select-experience') ||
-                                document.querySelector('[data-name="experience"]');
-                    if (exp) {
-                        let parent = exp;
-                        for (let i = 0; i < 6; i++) {
-                            if (!parent) break;
-                            const btn = Array.from(parent.querySelectorAll('button, [role="button"]')).find(b =>
-                                (b.innerText || b.textContent || '').trim().toLowerCase() === 'apply'
-                            );
-                            if (btn) {
-                                btn.click();
-                                return true;
-                            }
-                            parent = parent.parentElement;
-                        }
-                    }
-                    const btns = Array.from(document.querySelectorAll('button, [role="button"]')).filter(b => {
-                        const txt = (b.innerText || b.textContent || '').trim().toLowerCase();
-                        if (txt !== 'apply') return false;
-                        if (b.closest('a[href*="/j/"]') || b.closest('[class*="card"]')) return false;
-                        const rect = b.getBoundingClientRect();
-                        return rect.top >= 0 && rect.top < 500;
-                    });
-                    if (btns[0]) {
-                        btns[0].click();
-                        return true;
-                    }
-                    return false;
-                }""")
-
-            if clicked_apply:
-                print("   🎯 Clicked Hirist filter Apply button. Waiting for listings to refresh...")
-                await asyncio.sleep(random.uniform(2.5, 3.5))
-                await self._hirist_dismiss_dialogs(page)
-            else:
-                await asyncio.sleep(random.uniform(1.5, 2.5))
-
-            # Verify the filter is now active
-            verify_text = str(await page.evaluate("""() => {
-                const el = document.querySelector('#lotus-select-experience') ||
-                           document.querySelector('[data-name="experience"] [role="combobox"]');
-                return el ? (el.innerText || el.textContent || '').trim() : '';
-            }""") or '')
-            if '4 - 6' in verify_text or '4-6' in verify_text or 'minexp=4' in str(getattr(page, 'url', '') or ''):
-                print(f"   ✅ Hirist experience filter successfully set to '{verify_text or target_label}'.")
-                return True
-            else:
-                print(f"   ⚠️ Experience filter verification status: '{verify_text}'.")
-                return True
-        except Exception as e:
-            print(f"   ⚠️ Error setting Hirist experience filter: {e}")
-            return False
-
-    def _is_hirist_job_suitable(self, title: Any, exp_text: str = "", card_text: str = "") -> Tuple[bool, str]:
-        """Check if a Hirist job is suitable for candidate.
-        Filters out senior executive roles (VP, Director, etc.).
-        Supports passing either a job dict or separate title, exp_text, card_text strings.
-        """
-        if isinstance(title, dict):
-            job_dict = title
-            title = job_dict.get('title', '')
-            exp_text = exp_text or job_dict.get('exp', '')
-            card_text = card_text or job_dict.get('cardText', '') or job_dict.get('card_text', '')
-
-        title_lower = (str(title) if title else '').lower()
-
-        # 1. Executive / Senior Management Blacklist
-        senior_roles = [
-            'vice president', 'vp ', ' director', 'director ', 'general manager', 'head of',
-            'chief ', 'principal architect', 'enterprise architect', 'managing director',
-            'country head', 'partner', 'c-level'
-        ]
-        for role in senior_roles:
-            if role in title_lower or f" {role} " in f" {title_lower} ":
-                return False, f"senior/executive role ({role.strip()})"
-
-        return True, "suitable"
-
     async def _hirist_read_meta(self, page) -> Dict[str, Any]:
         try:
             return await page.evaluate("""() => {
@@ -10459,16 +10238,10 @@ class SentinelAgent:
                         title = lines[0] || '';
                     }
 
-                    let exp = '';
-                    const expMatch = fullText.match(/(\\d+\\s*[-–]\\s*\\d+\\s*(?:yrs|years)|\\d+\\+?\\s*(?:yrs|years))/i);
-                    if (expMatch) exp = expMatch[1];
-
                     out.push({
                         id: id,
                         url: abs.split('?')[0],
-                        title: title,
-                        exp: exp,
-                        cardText: fullText
+                        title: title
                     });
                 });
                 return out;

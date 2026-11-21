@@ -131,6 +131,7 @@ LinkedIn and Naukri form filling use injected JavaScript via `page.evaluate()`. 
 ### Hirist
 - Experience as **"4.5 Years"**; numeric controls carry `4.5`
 - Salary as **raw INR** (2300000 / 3000000)
+- **Applies to all jobs** — no experience-range or senior/executive title filtering. `_handle_hirist_apply_task()` clicks apply for every collected job link.
 
 ---
 

@@ -8775,7 +8775,7 @@
       "default": "__DYNAMIC_LWD__",
       "input_type_defaults": {
         "radio": "__DYNAMIC_LWD__",
-        "checkbox": "Yes",
+        "checkbox": "15",
         "select": "__DYNAMIC_LWD__",
         "text": "__DYNAMIC_LWD__",
         "number": "__DYNAMIC_LWD_DDMMYYYY__",
@@ -17438,7 +17438,7 @@
         "number": "0",
         "radio": "0",
         "select": "0",
-        "checkbox": "0",
+        "checkbox": "No",
         "textarea": "0 - I have no product management experience; my 4.5 years are in backend/full-stack software engineering."
       },
       "requires_exact_match": true,
@@ -239071,7 +239071,8 @@
         "select": "No",
         "checkbox": "No",
         "number": "0",
-        "select-location": "Bengaluru"
+        "select-location": "Bengaluru",
+        "date": "__DYNAMIC_TODAY_ISO__"
       }
     },
     "industry_projects_experience": {
@@ -1314944,7 +1314945,7 @@
       "default": "Day Job",
       "priority": 18,
       "input_type_defaults": {
-        "checkbox": "Day Job",
+        "checkbox": "Yes",
         "radio": "Day Job",
         "select": "Day Job",
         "text": "Day Job",
@@ -1315027,7 +1315028,7 @@
         "select": "Within two weeks",
         "text": "15 days (serving notice period)",
         "textarea": "15 days (serving notice period)",
-        "checkbox": "Within two weeks",
+        "checkbox": "15",
         "number": "15"
       }
     },
@@ -1315157,7 +1315158,7 @@
         "radio": "4.5",
         "select": "4.5 Years",
         "textarea": "4.5 Years of experience in System Design (HLD, LLD, distributed microservices, and event-driven architectures)",
-        "checkbox": "Yes"
+        "checkbox": "4.5"
       }
     },
     "software_development_lifecycle_practices": {
@@ -1315207,7 +1315208,7 @@
         "text_inr": "3000000",
         "text_lpa": "30",
         "number": "3000000",
-        "checkbox": "Yes"
+        "checkbox": "30"
       }
     },
     "notice_period_how_many_years": {
@@ -1315230,7 +1315231,7 @@
         "text": "15 Days",
         "number": "15",
         "textarea": "15 days (serving notice period)",
-        "checkbox": "Yes"
+        "checkbox": "15"
       }
     },
     "shift_job_4pm_ready": {
@@ -1315279,7 +1315280,7 @@
         "number": "0",
         "radio": "0",
         "select": "0",
-        "checkbox": "0",
+        "checkbox": "No",
         "textarea": "0 - I am a hands-on Software Engineer 2, not an engineering manager."
       },
       "note": "Fix from qa_results.csv 2026-10-29: 'Total Years of Experience as Engineering Manager?' wrongly selected 6-8 yrs bucket. Candidate has no EM experience."
@@ -1315311,7 +1315312,7 @@
         "number": "0",
         "radio": "0",
         "select": "0",
-        "checkbox": "0",
+        "checkbox": "No",
         "textarea": "0 years of formal people-management experience. I have mentored junior developers and led project modules, but my role has been hands-on engineering (Software Engineer 2)."
       },
       "note": "Fix from qa_results.csv 2026-10-29: 'How many years of formal engineering leadership or people management experience?' wrongly selected 1-2 yrs bucket. 2026-11-03: added non-engineering/'how many years' phrasings so legacy leadership yes/no patterns cannot answer year-count questions."
@@ -1315375,7 +1315376,8 @@
         "radio": "15",
         "select": "15",
         "textarea": "15",
-        "checkbox": "15"
+        "checkbox": "15",
+        "date": "__DYNAMIC_LWD_ISO__"
       }
     },
     "naukri_registered_mobile_number": {
@@ -1315437,7 +1315439,7 @@
         "textarea": "30 LPA",
         "radio": "30",
         "select": "30 LPA",
-        "checkbox": "30",
+        "checkbox": "23",
         "text_lpa": "30"
       },
       "platform_overrides": {
@@ -1315476,8 +1315478,9 @@
         "textarea": "I am currently serving a 15-day notice period with Last Working Day on __DYNAMIC_LWD__.",
         "radio": "15 Days",
         "select": "15 Days",
-        "number": "15",
-        "checkbox": "15"
+        "number": "__DYNAMIC_LWD_DDMMYYYY__",
+        "checkbox": "Serving Notice Period",
+        "date": "__DYNAMIC_LWD_ISO__"
       },
       "platform_overrides": {
         "linkedin": "15",
@@ -1315532,7 +1315535,7 @@
         "textarea": "I am currently serving notice period with 15 days remaining (Last Working Day: __DYNAMIC_LWD__).",
         "radio": "15 Days",
         "select": "15 Days",
-        "checkbox": "15",
+        "checkbox": "Yes",
         "number": "15"
       }
     },
@@ -1315555,7 +1315558,7 @@
         "number": "4.5",
         "radio": "4.5",
         "select": "4.5 Years",
-        "checkbox": "Yes"
+        "checkbox": "4.5"
       },
       "platform_overrides": {
         "linkedin": "4",
@@ -1315582,7 +1315585,7 @@
         "number": "4.5",
         "radio": "4.5",
         "select": "4.5 Years",
-        "checkbox": "Yes"
+        "checkbox": "4.5"
       },
       "platform_overrides": {
         "linkedin": "4",
@@ -1316635,7 +1316638,7 @@
         "textarea": "2016 and 90%",
         "radio": "2016 and 90%",
         "select": "2016 and 90%",
-        "checkbox": "2016 and 90%",
+        "checkbox": "90",
         "number": "2016"
       },
       "priority": 22
@@ -1316655,7 +1316658,7 @@
         "textarea": "2018 and 85%",
         "radio": "2018 and 85%",
         "select": "2018 and 85%",
-        "checkbox": "2018 and 85%",
+        "checkbox": "85",
         "number": "2018"
       },
       "priority": 22
@@ -1316676,8 +1316679,9 @@
         "textarea": "B.Tech - 2022 - 85%",
         "radio": "B.Tech - 2022 - 85%",
         "select": "B.Tech - 2022 - 85%",
-        "checkbox": "B.Tech - 2022 - 85%",
-        "number": "2022"
+        "checkbox": "85",
+        "number": "2022",
+        "select-education": "Bachelor's Degree"
       },
       "priority": 22
     },
@@ -1316700,7 +1316704,7 @@
         "textarea": "0 Years",
         "radio": "0",
         "select": "0 Years",
-        "checkbox": "No"
+        "checkbox": "0"
       },
       "priority": 22,
       "negative_patterns": [
@@ -1316750,7 +1316754,8 @@
         "select": "No",
         "text": "No",
         "textarea": "No",
-        "number": "0"
+        "number": "0",
+        "select-education": "No"
       },
       "priority": 22
     },
@@ -1316870,7 +1316875,7 @@
         "textarea": "2 Weeks (15 days notice period, currently serving)",
         "radio": "2",
         "select": "2 Weeks",
-        "checkbox": "2"
+        "checkbox": "15"
       }
     },
     "serving_notice_period_when_is_lwd": {
@@ -1316891,11 +1316896,11 @@
       "input_type_defaults": {
         "text": "__DYNAMIC_LWD__",
         "textarea": "__DYNAMIC_LWD__",
-        "date": "__DYNAMIC_LWD__",
+        "date": "__DYNAMIC_LWD_ISO__",
         "radio": "Serving Notice Period",
         "select": "Serving Notice Period",
         "checkbox": "Serving Notice Period",
-        "number": "15"
+        "number": "__DYNAMIC_LWD_DDMMYYYY__"
       }
     },
     "official_notice_period_or_serving_lwd": {
@@ -1316913,10 +1316918,11 @@
       "input_type_defaults": {
         "text": "15 Days (Serving Notice Period, LWD: __DYNAMIC_LWD__)",
         "textarea": "15 Days (Serving Notice Period, LWD: __DYNAMIC_LWD__)",
-        "number": "15",
+        "number": "__DYNAMIC_LWD_DDMMYYYY__",
         "radio": "15 Days",
         "select": "15 Days",
-        "checkbox": "15 Days"
+        "checkbox": "Serving Notice Period",
+        "date": "__DYNAMIC_LWD_ISO__"
       }
     },
     "production_grade_application_description": {
@@ -1316938,7 +1316944,7 @@
         "textarea": "At Everbridge, I architected and built an event-driven notification dispatch pipeline using Java 21, Spring Boot, and Apache Kafka handling over 10M alerts daily. My role was backend lead: designed the multi-AZ deployment on AWS ECS/EKS, PostgreSQL with read replicas, Redis caching for recipient state (<5ms latency), and implemented Transactional Outbox pattern with idempotent consumers to guarantee zero message loss.",
         "radio": "At Everbridge, I architected and built an event-driven notification dispatch",
         "select": "At Everbridge, I architected and built an event-driven notification dispatch pipeline using Java 21, Spring Boot",
-        "checkbox": "Yes",
+        "checkbox": "21",
         "number": "21"
       }
     },
@@ -1317023,8 +1317029,10 @@
         "textarea": "Current CTC: 23 LPA, Expected CTC: 30 LPA",
         "radio": "Current CTC: 23 LPA, Expected CTC: 30 LPA",
         "select": "Current CTC: 23 LPA, Expected CTC: 30 LPA",
-        "checkbox": "Current CTC: 23 LPA, Expected CTC: 30 LPA",
-        "number": "23"
+        "checkbox": "23 LPA / 30 LPA",
+        "number": "23",
+        "text_inr": "2300000 / 3000000",
+        "text_lpa": "23 / 30"
       }
     },
     "government_employment_inquiry": {
@@ -1317082,7 +1317090,7 @@
         "text": "4.5 Years",
         "textarea": "4.5 Years",
         "number": "4.5",
-        "checkbox": "Yes"
+        "checkbox": "4.5"
       }
     },
     "integration_middleware_tools": {
@@ -1317103,7 +1317111,7 @@
         "text": "Yes",
         "textarea": "Yes",
         "checkbox": "Yes",
-        "number": ""
+        "number": "1"
       }
     },
     "zero_experience_specialized_skills": {
@@ -1317139,7 +1317147,7 @@
         "text": "4.5 Years",
         "textarea": "4.5 Years",
         "number": "4.5",
-        "checkbox": "Yes"
+        "checkbox": "4.5"
       }
     },
     "multi_part_notice_period_lwd": {
@@ -1317162,8 +1317170,9 @@
         "textarea": "Currently serving notice period (15 days), LWD: __DYNAMIC_LWD__",
         "radio": "Serving Notice Period",
         "select": "Serving Notice Period",
-        "checkbox": "15",
-        "number": "15"
+        "checkbox": "Serving Notice Period",
+        "number": "__DYNAMIC_LWD_DDMMYYYY__",
+        "date": "__DYNAMIC_LWD_ISO__"
       }
     },
     "pan_details_long_form": {
@@ -1317186,8 +1317195,8 @@
         "textarea": "MTKPS1941P",
         "radio": "MTKPS1941P",
         "select": "MTKPS1941P",
-        "checkbox": "MTKPS1941P",
-        "number": ""
+        "checkbox": "Yes",
+        "number": "1"
       }
     },
     "comfort_monthly_ctc_lowball": {
@@ -1317227,8 +1317236,8 @@
         "textarea": "NA",
         "radio": "NA",
         "select": "NA",
-        "checkbox": "NA",
-        "number": ""
+        "checkbox": "No",
+        "number": "N/A"
       }
     },
     "hold_an_offer_inquiry": {
@@ -1317288,8 +1317297,8 @@
         "select": "Product Based",
         "text": "Product Based",
         "textarea": "Product Based",
-        "checkbox": "Product Based",
-        "number": ""
+        "checkbox": "Yes",
+        "number": "1"
       }
     },
     "westernacher_data_privacy_consent": {
@@ -1317307,8 +1317316,8 @@
         "textarea": "I agree",
         "radio": "I agree",
         "select": "I agree",
-        "checkbox": "I agree",
-        "number": ""
+        "checkbox": "Yes",
+        "number": "1"
       }
     },
     "ai_agents_tested_eval_tools": {
@@ -1317368,7 +1317377,7 @@
         "textarea": "Currently serving notice period (15 days), available immediately upon completion.",
         "radio": "Serving Notice Period",
         "select": "Serving Notice Period",
-        "checkbox": "15",
+        "checkbox": "Serving Notice Period",
         "number": "15"
       }
     },
@@ -1317572,8 +1317581,8 @@
         "select": "Bengaluru",
         "text": "Bengaluru",
         "textarea": "Bengaluru, Karnataka, India",
-        "checkbox": "Bengaluru",
-        "number": "",
+        "checkbox": "Yes",
+        "number": "1",
         "select-location": "Bengaluru"
       },
       "negative_patterns": [
@@ -1317601,7 +1317610,8 @@
         "text": "Bangalore",
         "textarea": "Bangalore",
         "checkbox": "Bangalore",
-        "number": ""
+        "number": "",
+        "select-location": "Bengaluru"
       }
     },
     "f2f_interview_location_bangalore": {
@@ -1317620,8 +1317630,8 @@
         "select": "Bangalore (Ecospace)",
         "text": "Bangalore (Ecospace)",
         "textarea": "Bangalore (Ecospace)",
-        "checkbox": "Bangalore (Ecospace)",
-        "number": ""
+        "checkbox": "Yes",
+        "number": "1"
       }
     },
     "naukri_current_employment_status_options": {
@@ -1317661,7 +1317671,7 @@
         "text": "4.5 Years",
         "textarea": "4.5 Years of experience with C and embedded systems.",
         "number": "4.5",
-        "checkbox": "Yes"
+        "checkbox": "4.5"
       }
     },
     "low_monthly_ctc_gate": {
@@ -1317751,7 +1317761,8 @@
         "radio": "No",
         "select": "No",
         "checkbox": "No",
-        "number": "0"
+        "number": "__DYNAMIC_TODAY_DDMMYYYY__",
+        "date": "__DYNAMIC_TODAY_ISO__"
       }
     },
     "data_privacy_consent_acknowledgment": {
@@ -1317796,7 +1317807,7 @@
         "radio": "30%",
         "select": "30%",
         "textarea": "Around 30% of boilerplate, unit test scaffolding, and repetitive logic is AI-assisted using GitHub Copilot and Claude, while core architecture, business domain logic, and complex system designs are handcrafted.",
-        "checkbox": "Yes"
+        "checkbox": "30"
       }
     },
     "pure_python_fullstack_screening": {
@@ -1317836,8 +1317847,8 @@
         "textarea": "MTKPS1941P",
         "radio": "MTKPS1941P",
         "select": "MTKPS1941P",
-        "checkbox": "MTKPS1941P",
-        "number": ""
+        "checkbox": "Yes",
+        "number": "1"
       }
     },
     "embedded_systems_tech_skills": {
@@ -1317866,7 +1317877,7 @@
         "text": "4.5 Years",
         "textarea": "4.5 Years of experience in low-level systems and embedded technologies.",
         "number": "4.5",
-        "checkbox": "Yes"
+        "checkbox": "4.5"
       }
     },
     "product_design_experience_zero": {
@@ -1317885,7 +1317896,7 @@
         "text": "0 Years",
         "textarea": "0 Years",
         "number": "0",
-        "checkbox": "No"
+        "checkbox": "0"
       }
     },
     "terraform_remote_state_modules": {
@@ -1318079,7 +1318090,7 @@
         "textarea": "Product Based (Everbridge)",
         "radio": "Product Based",
         "select": "Product Based",
-        "checkbox": "Product Based",
+        "checkbox": "Yes",
         "number": "0"
       }
     },
@@ -1318130,12 +1318141,12 @@
       "input_type_defaults": {
         "text": "3000000",
         "text_inr": "3000000",
-        "text_lpa": "30 LPA",
+        "text_lpa": "30",
         "number": "3000000",
         "radio": "30",
         "select": "30 LPA",
         "textarea": "30 LPA",
-        "checkbox": "30 LPA"
+        "checkbox": "23"
       }
     },
     "associate_subsidiary_company_ever_before": {
@@ -1318180,8 +1318191,8 @@
         "textarea": "NA",
         "radio": "NA",
         "select": "NA",
-        "checkbox": "NA",
-        "number": "0"
+        "checkbox": "No",
+        "number": "N/A"
       }
     },
     "location_bangalore_residing_area": {
@@ -1318237,7 +1318248,7 @@
         "textarea": "I regularly use GitHub Copilot, Claude Code, Cursor, Antigravity, and ChatGPT for architectural reviews, rapid prototyping, and automated test authoring.",
         "radio": "GitHub Copilot",
         "select": "GitHub Copilot",
-        "checkbox": "GitHub Copilot",
+        "checkbox": "GitHub Copilot, Claude, Cursor, Antigravity, ChatGPT",
         "number": ""
       }
     },
@@ -1318294,7 +1318305,7 @@
         "textarea": "Primary stack: Java 17+, Spring Boot, Microservices, React.js, Node.js, Python, Apache Kafka, AWS (ECS, S3, RDS), PostgreSQL, and MongoDB.",
         "radio": "Java",
         "select": "Java",
-        "checkbox": "Java",
+        "checkbox": "Java, Spring Boot, React, Node.js, Python, AWS, Kafka, PostgreSQL, MongoDB",
         "number": ""
       }
     },
@@ -1318349,7 +1318360,7 @@
         "radio": "Yes",
         "select": "Yes",
         "checkbox": "Yes",
-        "number": ""
+        "number": "1"
       }
     },
     "startup_speed_vs_scalability_tradeoff": {
@@ -1318417,7 +1318428,8 @@
         "radio": "No",
         "select": "No",
         "checkbox": "No",
-        "number": "0"
+        "number": "0",
+        "date": "__DYNAMIC_TODAY_ISO__"
       }
     },
     "golang_performance_optimization_techniques": {
@@ -1318485,7 +1318497,7 @@
         "radio": "Yes",
         "select": "Yes",
         "checkbox": "Yes",
-        "number": ""
+        "number": "1"
       }
     }
   },

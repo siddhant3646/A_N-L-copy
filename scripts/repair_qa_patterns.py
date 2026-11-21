@@ -18,6 +18,11 @@ timestamped .bak backup next to the JSON):
                 delete field_* groups carrying https://example.com/profile,
                 set Indian-citizen visa groups to not-applicable, fill PII
                 groups from --values JSON when provided.
+    derive-input-types
+                Regenerate every group's input_type_defaults from its canonical
+                answer and question intent (build-time semantic derivation).
+                Adds missing core/specialised keys and repairs values that a
+                control cannot use.  Report with --report-out.
     validate    Post-check: schema, empty pattern lists, duplicate scan.
 
 Usage:
@@ -25,6 +30,7 @@ Usage:
     python scripts/repair_qa_patterns.py prune --apply
     python scripts/repair_qa_patterns.py dedup --apply [--report-out conflicts.csv]
     python scripts/repair_qa_patterns.py fix-data --apply --values values.json
+    python scripts/repair_qa_patterns.py derive-input-types --apply [--report-out derivations.csv]
     python scripts/repair_qa_patterns.py validate
 """
 
@@ -39,6 +45,9 @@ import time
 from collections import defaultdict
 
 PATTERNS_FILE = os.path.join(os.path.dirname(__file__), "..", "config", "qa_patterns.json")
+
+# Sentinel for "key absent" so None/"" values diff correctly.
+_MISSING = object()
 
 PRUNE_PREFIXES = ("prof_", "star_", "hr_", "worked_", "yn_", "comp_")
 PRUNE_SUFFIX = "_troubleshooting"
@@ -89,6 +98,7 @@ def atomic_write(path, data):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)
@@ -308,6 +318,106 @@ def cmd_fix_data(args):
     return 0
 
 
+def _load_deriver():
+    """Import ``build_input_type_defaults`` from the ``src`` package tree."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    src = os.path.join(root, "src")
+    if src not in sys.path:
+        sys.path.insert(0, src)
+    from patterns.input_type_sanitizer import build_input_type_defaults  # noqa: E402
+
+    return build_input_type_defaults
+
+
+def cmd_derive_input_types(args):
+    """Regenerate every group's ``input_type_defaults`` from intent + answer.
+
+    This is the build-time half of the sanitisation split: semantic derivation
+    happens once, here, so the Python matcher and the injected JS read exactly
+    the same values and nothing needs re-deriving at runtime.  A per-group
+    failure leaves that group untouched.  Dry-run unless ``--apply``.
+    """
+    build_input_type_defaults = _load_deriver()
+    data = load(args.file)
+    pats = data["patterns"]
+
+    rows = []
+    errors = []
+    changed_groups = 0
+    for key, group in pats.items():
+        if not isinstance(group, dict):
+            continue
+        existing = group.get("input_type_defaults")
+        if existing is not None and not isinstance(existing, dict):
+            existing = None
+        try:
+            repaired = build_input_type_defaults(group, existing=existing)
+        except Exception as exc:  # noqa: BLE001 - one bad group must not abort
+            errors.append((key, f"{type(exc).__name__}: {exc}"))
+            continue
+        old = existing or {}
+        group_rows = []
+        for input_type in dict.fromkeys(list(old) + list(repaired)):
+            before = old.get(input_type, _MISSING)
+            after = repaired.get(input_type, _MISSING)
+            if before == after:
+                continue
+            if before is _MISSING:
+                kind = "added"
+            elif after is _MISSING:
+                kind = "removed"
+            else:
+                kind = "changed"
+            group_rows.append({
+                "group": key,
+                "input_type": input_type,
+                "kind": kind,
+                "old": "" if before is _MISSING else before,
+                "new": "" if after is _MISSING else after,
+            })
+        if group_rows:
+            changed_groups += 1
+            rows.extend(group_rows)
+            pats[key]["input_type_defaults"] = repaired
+
+    by_kind = defaultdict(int)
+    for r in rows:
+        by_kind[r["kind"]] += 1
+
+    print(f"groups total   : {len(pats)}")
+    print(f"groups changed : {changed_groups}")
+    print(f"value changes  : {len(rows)} "
+          f"(changed {by_kind['changed']}, added {by_kind['added']}, "
+          f"removed {by_kind['removed']})")
+    if errors:
+        print(f"errors         : {len(errors)} (left untouched)")
+        for key, msg in errors[:10]:
+            print(f"  ! {key}: {msg}")
+
+    if args.report_out and rows:
+        with open(args.report_out, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            w.writeheader()
+            w.writerows(rows)
+        print(f"detail report  : {args.report_out} ({len(rows)} rows)")
+
+    preview = [r for r in rows if r["kind"] == "changed"][:25] or rows[:25]
+    if preview:
+        print("\nSample derivations:")
+        for r in preview:
+            print(f"  {r['group']}.{r['input_type']}: {str(r['old'])[:40]!r} -> {str(r['new'])[:50]!r}")
+
+    if not rows:
+        print("Nothing to do.")
+        return 0
+    if not args.apply:
+        print("[DRY RUN] use --apply to write")
+        return 0
+    backup = atomic_write(args.file, data)
+    print(f"Applied. Backup: {backup}. Groups now: {len(pats)}")
+    return 0
+
+
 def cmd_validate(args):
     data = load(args.file)
     pats = data["patterns"]
@@ -340,13 +450,14 @@ def main():
     common.add_argument("--values", default="", help="JSON file with PII values for fix-data")
     parser = argparse.ArgumentParser(description="Repair qa_patterns.json", parents=[common])
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("report", "prune", "dedup", "fix-data", "validate"):
+    for name in ("report", "prune", "dedup", "fix-data", "derive-input-types", "validate"):
         sub.add_parser(name, parents=[common])
     args = parser.parse_args()
     args.file = os.path.abspath(args.file)
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     return {"report": cmd_report, "prune": cmd_prune, "dedup": cmd_dedup,
-            "fix-data": cmd_fix_data, "validate": cmd_validate}[args.cmd](args)
+            "fix-data": cmd_fix_data, "derive-input-types": cmd_derive_input_types,
+            "validate": cmd_validate}[args.cmd](args)
 
 
 if __name__ == "__main__":

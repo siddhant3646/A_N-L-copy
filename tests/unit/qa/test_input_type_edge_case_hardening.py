@@ -145,6 +145,20 @@ class TestBuildInputTypeDefaults:
         repaired = build_input_type_defaults(data, data["input_type_defaults"])
         assert "tel" not in repaired
 
+    def test_open_ended_experience_duration_keeps_number(self):
+        # "What is your experience as a Technical Lead?" matches the
+        # open-ended regex ("your experience"), but its canonical answer is a
+        # duration. The number control must keep the year count instead of
+        # being blanked like an essay (2026-11-21 regeneration regression).
+        data = {
+            "patterns": ["what is your experience as a technical lead ?"],
+            "category": "experience",
+            "default": "1 Year",
+            "input_type_defaults": {"number": "1", "text": "1 Year"},
+        }
+        repaired = build_input_type_defaults(data, data["input_type_defaults"])
+        assert repaired["number"] == "1"
+
 
 class TestMatcherBlankFallthrough:
     def test_blank_typed_answer_falls_through_to_none(self, real_patterns_data):

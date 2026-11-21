@@ -209,6 +209,13 @@ LIST_RE = re.compile(
     r"databases?|services|stack|platforms?|areas?|domains?|industries)\b",
     re.IGNORECASE,
 )
+# A canonical answer that is itself a duration ("1 Year", "4.5 Years",
+# "15 days") is a measurement, not prose.  An open-ended-sounding question
+# ("what is your experience as a technical lead?") still deserves its numeric
+# control value instead of being blanked as if it were an essay.
+DURATION_DEFAULT_RE = re.compile(
+    r"^\s*\d+(?:\.\d+)?\s*(?:years?|yrs?|yoe|months?|days?)\b", re.IGNORECASE
+)
 
 
 @dataclass(frozen=True)
@@ -1864,8 +1871,11 @@ def build_input_type_defaults(data: Dict[str, Any], existing: Optional[Dict[str,
                 and not intent.is_salary
                 and not intent.is_notice
                 and not NUMERIC_HINT_RE.search(question)
+                and not DURATION_DEFAULT_RE.match(default)
             ):
                 # A stray "4" on an architecture question is not a numeric answer.
+                # A duration default ("1 Year") is the answer, even when the
+                # question itself reads open-ended.
                 result[input_type] = derived
                 continue
             existing_number = _as_number(text)

@@ -12690,8 +12690,14 @@ class SentinelAgent:
                     if (!data) return resolveDynamic(defaultVal);
                     const typeDefaults = data.input_type_defaults || {{}};
                     let answer = defaultVal;
-                    // Use input_type_defaults if present for this type
-                    if (typeDefaults[inputType]) {{
+                    // Read input_type_defaults verbatim, including an intentional
+                    // empty string. A truthiness test treated a blanked control
+                    // (e.g. number "" on a non-quantity essay) as absent and fell
+                    // back to the long canonical default, filling an essay into a
+                    // numeric input. Python honours the empty value, so JS must too.
+                    const hasTypeDefault = Object.prototype.hasOwnProperty.call(typeDefaults, inputType)
+                        && typeDefaults[inputType] !== null && typeDefaults[inputType] !== undefined;
+                    if (hasTypeDefault) {{
                         answer = typeDefaults[inputType];
                     }}
                     // Fallbacks for radio/checkbox when default is long text

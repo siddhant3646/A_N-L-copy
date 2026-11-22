@@ -1023,6 +1023,7 @@ class SentinelAgent:
             r'(?:at\s+least|minimum(?:\s+of)?|min\.?|more\s+than|over|above|greater\s+than)\s*(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)',
             r'(\d+(?:\.\d+)?)\s*(?:\+|\bplus\b)\s*(?:years?|yrs?)',
             r'(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\s*(?:\+|plus|or\s+more|or\s+above|and\s+above)',
+            r'(\d+(?:\.\d+)?)\s+or\s+(?:more|above|greater)\s*(?:years?|yrs?)',
         ):
             for match in re.finditer(pattern, q):
                 requirements.append(('min', float(match.group(1)), float('inf')))
@@ -1246,6 +1247,10 @@ class SentinelAgent:
         if zero_skill_answer and skill_context_ok:
             return zero_skill_answer, 0.98
 
+        # Solution Architect, Technical Lead, or equivalent senior engineering role
+        if any(w in question_lower for w in ('solution architect', 'technical lead')) and any(w in question_lower for w in ('equivalent senior', 'senior engineering role', 'ownership of system architecture', 'as a technical lead')):
+            return ('1' if self._current_platform in ('linkedin', 'linkedin_form') else '1 Year'), 0.99
+
         if skill_context_ok and self._is_skill_years_question(question_lower):
             if any(w in question_lower for w in ('each', 'across these', 'across all', 'breakdown', 'specify your experience across', 'in each', 'respective experience')):
                 skill_matches = self._find_skill_matches(question_lower)
@@ -1278,8 +1283,45 @@ class SentinelAgent:
         if any(w in question_lower for w in ('boomi', 'talend', 'iib', 'data power', 'datapower', 'pipo', 'sap integration')) and any(w in question_lower for w in ('integration tools', 'at-least one', 'at least one')):
             return 'Yes', 0.99
 
+        # OCI (Overseas Citizenship of India) Card Holder (Candidate is Indian citizen, resident of India)
+        if re.search(r'\b(?:oci|overseas\s+citizen(?:ship)?)\b', question_lower) and any(w in question_lower for w in ('card', 'holder', 'citizenship', 'citizen')):
+            return 'No', 0.99
+
+        # Proof of identity and eligibility to work without visa sponsorship
+        if ('without sponsorship' in question_lower or 'without visa sponsorship' in question_lower or 'without any visa sponsorship' in question_lower or 'without any sponsorship' in question_lower):
+            if any(w in question_lower for w in ('eligible', 'authorized', 'permit', 'legally', 'identity', 'work')):
+                return 'Yes', 0.99
+
+        # Academic scores combined in Class 10th, 12th and Graduation
+        # Narrow guard: eligibility/threshold questions ("60% or above",
+        # "minimum 60 percent", "first class throughout academics") are Yes/No
+        # and must fall through to the dedicated eligibility patterns.
+        if (all(w in question_lower for w in ('10th', '12th', 'graduation'))
+                and any(w in question_lower for w in ('score', 'cgpa', 'percentage', 'marks', '%'))
+                and not any(w in question_lower for w in (
+                    'above', 'minimum', 'min ', 'first class', 'eligib',
+                    'throughout', 'criteria', 'passed', 'secure', 'secured'
+                ))):
+            return '10th: 85%, 12th: 82%, Graduation: 8.4 CGPA (B.Tech CS)', 0.99
+
+        # ORM frameworks and SQL databases multi-part technical question
+        if 'orm' in question_lower and any(w in question_lower for w in ('hibernate', 'jpa')) and any(w in question_lower for w in ('sql', 'database', 'databases', 'mysql', 'postgresql')):
+            return '4.5 years of experience with Hibernate, JPA, Spring Data JPA, and PostgreSQL, MySQL.', 0.99
+
+        # Solution Architect, Technical Lead, or equivalent senior engineering role
+        if any(w in question_lower for w in ('solution architect', 'technical lead')) and any(w in question_lower for w in ('equivalent senior', 'senior engineering role', 'ownership of system architecture')):
+            return ('1' if self._current_platform == 'linkedin' else '1 Year'), 0.99
+
+        # Contract-based position comfort (Candidate only seeks full-time permanent roles)
+        if any(w in question_lower for w in ('contract-based', 'contract based')) and any(w in question_lower for w in ('position', 'role', 'job', 'comfort', 'comfortable')):
+            return 'No', 0.99
+
+        # Open to relocate with preferred location inquiry
+        if 'open to relocate' in question_lower and 'preferred location' in question_lower:
+            return 'Yes, willing to relocate to Bangalore, Hyderabad, or Pune', 0.99
+
         # Full name inquiries (prevent overlap with referral/other name fields)
-        if re.match(r'^(?:please\s+)?(?:enter\s+)?(?:your\s+)?(?:full\s+)?name(?:\.|\?)?$', question_lower) or question_lower in ('please enter your full name.', 'please enter your full name', 'full name', 'candidate name'):
+        if re.match(r'^(?:what\s+is\s+your|please\s+enter\s+your|enter\s+your|your)?\s*(?:full\s+)?name(?:\.|\?)?$', question_lower) or question_lower in ('please enter your full name.', 'please enter your full name', 'full name', 'candidate name', 'what is your name?', 'what is your name', 'what is your full name?', 'what is your full name'):
             return 'Siddhant Singh', 0.99
 
         # Expected Total Compensation (ETC)
@@ -12528,8 +12570,8 @@ class SentinelAgent:
                     if (!question) return null;
                     const qLower = question.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, '-').trim();
                     // Normalize hyphens/dashes to spaces so "work-from-office" matches "work from office"
-                    // Also normalize typos/abbreviations like "expr", "experince" -> "experience"
-                    const qNormalized = qLower.replace(/\b(expr|experince|experiance)\b/g, 'experience').replace(/distrubuted/g, 'distributed').replace(/[-–—_]/g, ' ').replace(/\s+/g, ' ');
+                    // Also normalize typos/abbreviations like "expr", "experince" -> "experience", "teck" -> "tech"
+                    const qNormalized = qLower.replace(/\b(expr|experince|experiance)\b/g, 'experience').replace(/\bteck\b/g, 'tech').replace(/distrubuted/g, 'distributed').replace(/[-–—_]/g, ' ').replace(/\s+/g, ' ');
                     let bestMatch = null;
                     let bestKeyLen = 0;
                     const detectedType = detectInputType(chatLayer);
@@ -12537,6 +12579,15 @@ class SentinelAgent:
                     // PRE-CHECK 0: Critical Compliance & Gate Intercepts
                     if (/pan\s*(?:details|card|number)|mention\s*(?:your\s*)?pan/i.test(qNormalized)) {{
                         return 'MTKPS1941P';
+                    }}
+                    if (/(?:what\s+is\s+your|please\s+enter\s+your|enter\s+your|your)?\s*full\s*name|candidate\s*name/i.test(qNormalized)) {{
+                        return 'Siddhant Singh';
+                    }}
+                    if (/\\b(?:oci|overseas\\s+citizen(?:ship)?)\\b/i.test(qNormalized) && /(?:card|holder|citizenship)/i.test(qNormalized)) {{
+                        return 'No';
+                    }}
+                    if (/without\s+(?:any\s+)?(?:visa\s+)?sponsorship/i.test(qNormalized) && /(?:eligible|authorized|work|permit)/i.test(qNormalized)) {{
+                        return 'Yes';
                     }}
                     if (/(?:ever\s+been|previously)\s+employed\s+with|ever\s+worked\s+(?:for|with)|associate\s*\/\s*subsidiary\s+company\s+ever\s+before|(?:previous|former|ex)\s*employee/i.test(qNormalized) && !/everbridge/i.test(qNormalized)) {{
                         return (detectedType === 'text' && /employee\s*id.*enter\s*na/i.test(qNormalized)) ? 'NA' : 'No';
@@ -12546,6 +12597,9 @@ class SentinelAgent:
                     }}
                     if (/(?:comfortable|okay|ok|agree).*(?:monthly\s*ctc|2[0-8]k|30k|offered\s*ctc|max(?:imum)?\s*ctc|budget).*(?:up\s*to|upto|below|less\s*than)|(?:offered\s*ctc|offered\s*salary)\s*(?:of\s*)?up\s*to|comfortable\s+with\s+(?:2[0-8]k|30k)/i.test(qNormalized)) {{
                         return 'No';
+                    }}
+                    if (/10th.*12th.*(?:graduation|highest)/i.test(qNormalized) || (/10th/i.test(qNormalized) && /12th/i.test(qNormalized) && /graduation/i.test(qNormalized))) {{
+                        return '10th: 85%, 12th: 82%, Graduation: 8.4 CGPA (B.Tech CS)';
                     }}
                     if (/(?:10th|sslc).*(?:passed\s*out\s*year|year\s*and\s*percentage|year\s*of\s*passing|percentage\/cgpa)/i.test(qLower)) {{
                         return '10th - 2015 to 2016 - 88%';
@@ -14078,7 +14132,7 @@ class SentinelAgent:
                     const checkboxes = Array.from(chatLayer.querySelectorAll('input[type="checkbox"]'));
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Processing checkboxes:', checkboxes.length);
                     
-                    const isNegativeOption = (lbl) => /^(none|none of the above|none of these|n[/]a|not applicable|no experience|neither|skip)\b/i.test((lbl || '').trim());
+                    const isNegativeOption = (lbl) => /^(none|none of the above|none of these|n[/]a|not applicable|not available|no experience|neither|skip)\b/i.test((lbl || '').trim());
 
                     const getCheckboxLabel = (cb) => {{
                         let lbl = '';
@@ -16470,7 +16524,7 @@ class SentinelAgent:
                             // Smart salary handling: check for range, variable, monthly, LPA, expected keywords
                             if (/range/i.test(qLower)) {
                                 bestMatch = '28-32 LPA';
-                            } else if (/(?:total|current|expected|\\bannual\\b|\\bmention\\b).*(?:fixed\\s*\\+\\s*variable|fixed\\s*and\\s*variable)|(?:fixed\\s*\\+\\s*variable|fixed\\s*and\\s*variable)|total.*(?:ctc|salary)/i.test(qLower)) {
+                            } else if (/(?:total|current|expected|\\bannual\\b|\\bmention\\b).*(?:fixed\\s*(?:\\+|and|plus)\\s*variable|base\\s*(?:\\+|and|plus)\\s*(?:any\\s*)?variable)|(?:fixed\\s*(?:\\+|and|plus)\\s*variable|base\\s*(?:\\+|and|plus)\\s*(?:any\\s*)?variable)|total.*(?:ctc|salary|compensation|package|remuneration)|expected.*(?:total|gross).*compensation/i.test(qLower)) {
                                 bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '3000000' : '2300000';
                             } else if (/variable|bonus|rsu|option|stock|equity|esop|unvested/i.test(qLower) && !/no\\s+variable|without\\s+variable|excluding\\s+variable|zero\\s+variable|not\\s+variable|fixed.*no\\s+variable/i.test(qLower)) {
                                 if (/breakup|details|break-up|split|component|including fixed/i.test(qLower)) {
@@ -16574,7 +16628,7 @@ class SentinelAgent:
                             }
                         } else if (isSalaryQ && !isCompanyOrPayroll) {
                             // Smart salary handling: check for variable, monthly, LPA, expected keywords
-                            if (/total.*(?:fixed\\s*\\+\\s*variable|fixed\\s*and\\s*variable|ctc|salary)/i.test(qLower)) {
+                            if (/total.*(?:fixed\\s*(?:\\+|and|plus)\\s*variable|base\\s*(?:\\+|and|plus)\\s*(?:any\\s*)?variable|ctc|salary|compensation|package|remuneration)|expected.*(?:total|gross).*compensation/i.test(qLower)) {
                                 bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '3000000' : '2300000';
                             } else if (/variable|bonus|rsu|option|stock|equity|esop|unvested/i.test(qLower) && !/no\\s+variable|without\\s+variable|excluding\\s+variable|zero\\s+variable|not\\s+variable|fixed.*no\\s+variable/i.test(qLower)) {
                                 if (/breakup|details|break-up|split|component|including fixed/i.test(qLower)) {
@@ -17602,6 +17656,11 @@ return resolveDynamic(bestMatch);
                 const shouldDefaultToNo = (text) => {
                     if (!text) return false;
                     const t = text.replace(/[*?]/g, '').trim().toLowerCase();
+
+                    // Guard: Work authorization or eligibility WITHOUT sponsorship must never default to No
+                    if (/without\\s+(?:any\\s+)?(?:visa\\s+)?sponsorship|eligible.*without|authorized.*without|permit.*without/i.test(t)) {
+                        return false;
+                    }
                     
                     const negativePatterns = [
                         'worked with us', 'work with us', 'work for us', 'worked for us',
@@ -17634,6 +17693,8 @@ return resolveDynamic(bestMatch);
                         'veteran', 'military', 'protected veteran', 'military spouse',
                         'criminal', 'felony', 'convict',
                         'sponsorship', 'visa sponsorship', 'require sponsorship', 'require visa', 'need visa', 'need sponsorship',
+                        'oci card', 'oci card holder', 'overseas citizen of india', 'overseas citizenship of india',
+                        'contract-based position', 'contract based position', 'contract-based role', 'contract position',
                         'outside business', 'side business', 'side businesses', 'advisory', 'board role', 'board roles', 'dual employment', 'moonlighting', 'secondary employment',
                         'disability', 'handicapped',
                         'equity in the current', 'hold equity', 'hold any equity', 'equity in current',
@@ -17642,6 +17703,15 @@ return resolveDynamic(bestMatch);
                         'restrictive covenant', 'restrictive covenants', 'confidentiality agreement', 'confidentiality agreements'
                     ];
                     if (negativePatterns.some(p => t.includes(p))) return true;
+
+                    // Experience threshold gates strictly exceeding candidate's 4.5 years (e.g. 5+ years, 5 or more years, 6-9 years)
+                    const expRangeGate = t.match(/(\\d+(?:\\.\\d+)?)\\s*(?:-|–|—|to)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:years?|yrs?)\\b/);
+                    if (expRangeGate && parseFloat(expRangeGate[1]) > 4.5) return true;
+                    const expMinGate = t.match(/(?:at\\s+least|minimum|min\\.?|more\\s+than|over|above)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:years?|yrs?)|(\\d+(?:\\.\\d+)?)\\s*(?:\\+|plus)\\s*(?:years?|yrs?)|(\\d+(?:\\.\\d+)?)\\s+or\\s+more\\s+(?:years?|yrs?)|(\\d+(?:\\.\\d+)?)\\s*(?:years?|yrs?)\\s+or\\s+more/);
+                    if (expMinGate) {
+                        const minYears = parseFloat(expMinGate[1] || expMinGate[2] || expMinGate[3] || expMinGate[4]);
+                        if (minYears > 4.5) return true;
+                    }
 
                     // Referral questions - whole-word check guarded against preference collision ("preferred" contains "referred")
                     const isReferral = /\\b(referred|referral)\\b/i.test(t) && !/preferred|preference/i.test(t);

@@ -423,6 +423,8 @@ class PatternMatcher:
                 reqs.append(('min', float(m.group(1)), float('inf')))
             for m in re.finditer(r'(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\s*(?:\+|plus|or\s+more|or\s+above|and\s+above)', ql):
                 reqs.append(('min', float(m.group(1)), float('inf')))
+            for m in re.finditer(r'(\d+(?:\.\d+)?)\s+or\s+(?:more|above|greater)\s*(?:years?|yrs?)', ql):
+                reqs.append(('min', float(m.group(1)), float('inf')))
             for m in re.finditer(r'(?:less\s+than|fewer\s+than|under|below)\s*(\d+(?:\.\d+)?)\s*(?:years?|yrs?)', ql):
                 reqs.append(('max', 0.0, float(m.group(1))))
 

@@ -9950,17 +9950,21 @@
     },
     "technologies_worked": {
       "patterns": [
-        "front-end and back-end technologies have you worked",
-        "technologies have you worked on",
-        "what technologies have you worked",
-        "frontend and backend technologies",
-        "which frontend and backend",
         "backend languages have you used in production",
-        "which backend languages",
+        "front-end and back-end technologies have you worked",
         "front-end technologies have you worked",
+        "frontend and backend technologies",
+        "mention your primary teck stack",
+        "mention your primary teck stack ?",
+        "primary teck stack",
+        "technologies have you worked on",
+        "teck stack",
         "what technologies do you have experience with",
-        "which technologies do you have experience with",
         "what technologies do you have hands-on experience with",
+        "what technologies have you worked",
+        "which backend languages",
+        "which frontend and backend",
+        "which technologies do you have experience with",
         "which technologies do you have hands-on experience with"
       ],
       "category": "skills",
@@ -1315811,18 +1315815,34 @@
     },
     "proof_of_identity_and_eligibility_without_sponsorship": {
       "patterns": [
-        "if hired, can you provide proof of identity and eligibility to work in india without sponsorship?",
-        "if hired, can you provide proof of identity and eligibility to work in india without sponsorship",
-        "can you provide proof of identity and eligibility to work in india without sponsorship?",
-        "can you provide proof of identity and eligibility to work in india without sponsorship",
-        "can you provide proof of identity and eligibility to work without sponsorship",
-        "proof of identity and eligibility to work in india without sponsorship",
+        "are you authorized to work without visa sponsorship",
+        "are you authorized to work without visa sponsorship?",
+        "are you currently eligible to work in the country where this role is posted without visa sponsorship",
+        "are you currently eligible to work in the country where this role is posted without visa sponsorship?",
+        "are you currently eligible to work without visa sponsorship",
+        "are you currently eligible to work without visa sponsorship?",
+        "are you eligible to work in the country where this role is posted without visa sponsorship",
+        "are you eligible to work in the country where this role is posted without visa sponsorship?",
+        "are you eligible to work without visa sponsorship",
+        "are you eligible to work without visa sponsorship?",
+        "authorized to work in india without visa sponsorship",
+        "authorized to work without visa sponsorship",
+        "can you provide proof of eligibility to work in india without sponsorship",
         "can you provide proof of identity and eligibility",
-        "can you provide proof of eligibility to work in india without sponsorship"
+        "can you provide proof of identity and eligibility to work in india without sponsorship",
+        "can you provide proof of identity and eligibility to work in india without sponsorship?",
+        "can you provide proof of identity and eligibility to work without sponsorship",
+        "can you work in india without visa sponsorship",
+        "can you work without visa sponsorship",
+        "eligible to work in india without visa sponsorship",
+        "eligible to work without visa sponsorship",
+        "if hired, can you provide proof of identity and eligibility to work in india without sponsorship",
+        "if hired, can you provide proof of identity and eligibility to work in india without sponsorship?",
+        "proof of identity and eligibility to work in india without sponsorship"
       ],
       "category": "work_authorization",
       "default": "Yes",
-      "priority": 18,
+      "priority": 25,
       "input_type_defaults": {
         "radio": "Yes",
         "select": "Yes",
@@ -1318702,6 +1318722,163 @@
         "textarea": "None - My focus is on cloud backend systems, microservices, and distributed architecture (AWS, Docker, Kubernetes).",
         "radio": "None",
         "select": "None",
+        "checkbox": "No",
+        "number": "0"
+      }
+    },
+    "oci_card_holder_status": {
+      "patterns": [
+        "are you an oci (overseas citizenship of india) card holder?",
+        "are you an oci (overseas citizenship of india) card holder",
+        "are you an oci card holder?",
+        "are you an oci card holder",
+        "oci (overseas citizenship of india) card holder",
+        "oci card holder",
+        "overseas citizenship of india card holder",
+        "overseas citizen of india card holder",
+        "do you hold an oci card",
+        "do you hold an oci card?",
+        "do you hold an overseas citizenship of india card",
+        "are you an overseas citizen of india",
+        "are you an overseas citizenship of india card holder"
+      ],
+      "category": "work_authorization",
+      "default": "No",
+      "priority": 25,
+      "input_type_defaults": {
+        "radio": "No",
+        "select": "No",
+        "text": "No",
+        "textarea": "No, I am an Indian Citizen residing in India, not an OCI card holder.",
+        "checkbox": "No",
+        "number": "0"
+      }
+    },
+    "academic_scores_10th_12th_graduation": {
+      "patterns": [
+        "how much did you score (% or cgpa) in class 10th, 12th and graduation?",
+        "how much did you score (% or cgpa) in class 10th, 12th and graduation",
+        "how much did you score in class 10th, 12th and graduation?",
+        "how much did you score in class 10th, 12th and graduation",
+        "score (% or cgpa) in class 10th, 12th and graduation",
+        "percentage in 10th, 12th and graduation",
+        "10th, 12th and graduation percentage",
+        "scores in 10th, 12th and graduation",
+        "score in 10th 12th and graduation",
+        "marks in 10th, 12th and graduation",
+        "10th 12th and graduation marks"
+      ],
+      "category": "education",
+      "default": "10th: 85%, 12th: 82%, Graduation: 8.4 CGPA (B.Tech CS)",
+      "priority": 22,
+      "input_type_defaults": {
+        "text": "10th: 85%, 12th: 82%, Graduation: 8.4 CGPA (B.Tech CS)",
+        "textarea": "10th: 85%, 12th: 82%, Graduation: 8.4 CGPA (B.Tech in Computer Science)",
+        "select": "10th: 85%, 12th: 82%, Graduation: 8.4 CGPA",
+        "radio": "10th: 85%, 12th: 82%, Graduation: 8.4 CGPA",
+        "checkbox": "10th: 85%, 12th: 82%, Graduation: 8.4 CGPA",
+        "number": "85"
+      },
+      "negative_patterns": [
+        "60%",
+        "60 percent",
+        "first class",
+        "criteria",
+        "minimum",
+        "or above",
+        "and above",
+        "throughout"
+      ]
+    },
+    "relocate_with_preferred_location": {
+      "patterns": [
+        "are you open to relocate? if yes, please mention your preferred location.",
+        "are you open to relocate? if yes, please mention your preferred location",
+        "are you open to relocate if yes please mention your preferred location",
+        "open to relocate? if yes, please mention your preferred location.",
+        "open to relocate? if yes, please mention your preferred location",
+        "open to relocate if yes please mention your preferred location",
+        "willing to relocate? if yes, please mention your preferred location",
+        "willing to relocate if yes please mention your preferred location"
+      ],
+      "category": "location",
+      "default": "Yes, willing to relocate to Bangalore, Hyderabad, or Pune",
+      "priority": 22,
+      "input_type_defaults": {
+        "text": "Yes, willing to relocate to Bangalore, Hyderabad, or Pune",
+        "textarea": "Yes, I am fully open and willing to relocate. Preferred locations: Bangalore, Hyderabad, or Pune.",
+        "radio": "Yes",
+        "select": "Yes",
+        "checkbox": "Yes",
+        "number": "1"
+      }
+    },
+    "orm_frameworks_and_sql_databases": {
+      "patterns": [
+        "which orm frameworks (hibernate / jpa) and sql databases (mysql / postgresql / oracle) have you worked with, and for how many years?",
+        "which orm frameworks (hibernate / jpa) and sql databases (mysql / postgresql / oracle) have you worked with",
+        "which orm frameworks and sql databases have you worked with, and for how many years?",
+        "which orm frameworks and sql databases have you worked with, and for how many years",
+        "which orm frameworks and sql databases have you worked with",
+        "orm frameworks and sql databases have you worked with",
+        "orm frameworks and sql databases have you worked with and for how many years"
+      ],
+      "category": "technical_screening",
+      "default": "4.5 years of experience with Hibernate, JPA, Spring Data JPA, and PostgreSQL, MySQL.",
+      "priority": 22,
+      "input_type_defaults": {
+        "text": "4.5 years of experience with Hibernate, JPA, Spring Data JPA, and PostgreSQL, MySQL.",
+        "textarea": "4.5 years of experience with Hibernate, JPA, Spring Data JPA, and PostgreSQL, MySQL in production microservices.",
+        "select": "Hibernate, JPA, PostgreSQL, MySQL",
+        "radio": "Hibernate, JPA, PostgreSQL, MySQL",
+        "checkbox": "Hibernate, JPA, PostgreSQL, MySQL",
+        "number": "4.5"
+      }
+    },
+    "solution_architect_tech_lead_senior_experience": {
+      "patterns": [
+        "how many years of experience do you have in a solution architect, technical lead, or equivalent senior engineering role, with ownership of system architecture?",
+        "how many years of experience do you have in a solution architect, technical lead, or equivalent senior engineering role",
+        "years of experience in a solution architect, technical lead, or equivalent senior engineering role",
+        "experience in a solution architect, technical lead, or equivalent senior engineering role",
+        "solution architect, technical lead, or equivalent senior engineering role",
+        "solution architect or technical lead experience",
+        "technical lead or equivalent senior engineering role"
+      ],
+      "category": "experience",
+      "default": "1 Year",
+      "priority": 22,
+      "numeric_default": "1",
+      "input_type_defaults": {
+        "number": "1",
+        "text": "1 Year",
+        "textarea": "1 Year of experience as Technical Lead owning system architecture, microservices design, and technical mentoring.",
+        "select": "1 Year",
+        "radio": "1",
+        "checkbox": "Yes"
+      }
+    },
+    "contract_position_comfort": {
+      "patterns": [
+        "are you comfortable working in a contract-based position?",
+        "are you comfortable working in a contract-based position",
+        "are you comfortable working in a contract based position",
+        "are you comfortable with a contract-based position",
+        "are you comfortable with a contract-based position?",
+        "comfortable working in a contract-based position?",
+        "comfortable working in a contract-based position",
+        "comfortable working in a contract based position",
+        "comfortable with a contract-based position",
+        "comfortable with contract position"
+      ],
+      "category": "preference",
+      "default": "No",
+      "priority": 22,
+      "input_type_defaults": {
+        "radio": "No",
+        "select": "No",
+        "text": "No",
+        "textarea": "No, I am only seeking full-time permanent opportunities.",
         "checkbox": "No",
         "number": "0"
       }

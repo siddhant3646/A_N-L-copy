@@ -1444,7 +1444,7 @@ class SentinelAgent:
             return 'Yes', 0.99
 
         # US & Foreign Work Authorization & Visa Sponsorship
-        is_us_foreign = any(c in question_lower for c in ['united states', 'u.s.', 'us based', 'in the us', 'roles posted in the us', 'for us based', 'usa', 'canada', 'united kingdom', 'australia', 'europe', 'h-1b', 'h1b'])
+        is_us_foreign = bool(re.search(r'\b(united states|u\.?s\.?|us based|in the u\.?s\.?|roles posted in the u\.?s\.?|for us based|usa|canada|united kingdom|australia|europe|h-1b|h1b)(?!\w)', question_lower))
         if is_us_foreign:
             if any(kw in question_lower for kw in [
                 'authorized to work', 'legally permitted to work', 'legally authorized',
@@ -1741,7 +1741,7 @@ class SentinelAgent:
             return '(6) --Serving Notice Period', 0.99
 
         # Variable compensation / Bonus / Unvested stock
-        if any(w in question_lower for w in ['variable compensation', 'variable pay', 'unvested options', 'rsu value', 'stock rsu', 'bonus component', 'annual variable bonus', 'unvested stock', 'stock options value']):
+        if any(w in question_lower for w in ['variable compensation', 'variable pay', 'unvested options', 'rsu value', 'stock rsu', 'bonus component', 'annual variable bonus', 'unvested stock', 'stock options value']) and not any(k in question_lower for k in ['expected', 'desired', 'gross total', 'total compensation', 'total yearly', 'base plus']):
             if any(w in question_lower for w in ['details', 'explain', 'describe', 'breakup', 'frequency', 'recieving', 'receiving', 'please provide']):
                 return 'No variable pay, 100% fixed salary (23 LPA Fixed)', 0.98
             return '0', 0.98
@@ -2028,6 +2028,7 @@ class SentinelAgent:
 
         # Ex-employee / Previously employed with check (Deterministic 'No' unless current employer)
         if (any(kw in question_lower for kw in [
+            'previous employee of', 'previous employee', 'former employee of', 'former employee',
             'previously employed with freshworks', 'previously employed with',
             'previously worked with freshworks', 'previously worked with',
             'ever worked for freshworks', 'ex-employee of', 'ex-employee with',
@@ -2121,7 +2122,7 @@ class SentinelAgent:
             return 'No', 0.98
 
         # PF records, payslips, and employment documents available
-        if ('payslip' in question_lower or 'payslips' in question_lower or 'employment documents' in question_lower or 'service certificate' in question_lower) and any(kw in question_lower for kw in ['available', 'provide', 'verification', 'previous employers', 'all previous employers', 'documents', 'form 16']):
+        if ('payslip' in question_lower or 'payslips' in question_lower or 'salary slip' in question_lower or 'salary slips' in question_lower or 'employment documents' in question_lower or 'service certificate' in question_lower) and any(kw in question_lower for kw in ['available', 'provide', 'verification', 'previous employers', 'all previous employers', 'documents', 'form 16']):
             return 'Yes, all documents available', 0.98
 
         # Notice period negotiable / buyout
@@ -2323,7 +2324,7 @@ class SentinelAgent:
             return 'He/Him/His', 0.98
 
         # Work Authorization in India & Visa Sponsorship
-        is_us_foreign = any(c in question_lower for c in ['united states', 'u.s.', 'us based', 'in the us', 'roles posted in the us', 'for us based', 'usa', 'canada', 'united kingdom', 'australia', 'europe', 'h-1b', 'h1b'])
+        is_us_foreign = bool(re.search(r'\b(united states|u\.?s\.?|us based|in the u\.?s\.?|roles posted in the u\.?s\.?|for us based|usa|canada|united kingdom|australia|europe|h-1b|h1b)(?!\w)', question_lower))
         if is_us_foreign:
             if any(kw in question_lower for kw in [
                 'authorized to work', 'legally permitted to work', 'legally authorized',
@@ -2419,11 +2420,11 @@ class SentinelAgent:
         if ('rate your fit' in question_lower or 'fit for this role' in question_lower or 'fit for this position' in question_lower) and any(r in question_lower for r in ['1-10', '1 to 10', '1 10', 'scale', 'rate']):
             return '9', 0.98
 
-        # Team management / leadership experience (3 years leading teams / mentor)
-        if ('team management' in question_lower or 'leading a team' in question_lower or 'lead a team' in question_lower or 'managed teams' in question_lower) and any(kw in question_lower for kw in ['year', 'how many', 'yoe', 'experience', 'much']):
+        # Team management / leadership experience (Candidate is hands-on SDE-2, 0 years formal people management)
+        if ('team management' in question_lower or 'leading a team' in question_lower or 'lead a team' in question_lower or 'managed teams' in question_lower or 'people management' in question_lower) and any(kw in question_lower for kw in ['year', 'how many', 'yoe', 'experience', 'much']):
             if self._current_platform in ('linkedin', 'indeed', 'hirist'):
-                return '3', 0.98
-            return '3 Years', 0.98
+                return '0', 0.98
+            return '0 Years', 0.98
 
         # Rating scale (1-10 or 1-5) for technical skills, ability, or understanding
         if any(p in question_lower for p in ['out of 10', 'scale of 10', '1 to 10', '1-10', 'out of 5', 'scale of 5', '1 to 5', '1-5']) and any(p in question_lower for p in ['rate your', 'rate yourself', 'rating', 'rate proficiency', 'rate understanding', 'rate ability']):
@@ -3729,24 +3730,34 @@ class SentinelAgent:
             if options:
                 log_entry += f"  Options: {', '.join(options)}\n"
             # Note: logging to all_questions.log removed per user preference; qa_results.csv is the single source of truth
-            # Also write to consolidated CSV sheet
+            # Also write to consolidated CSV sheet. Route through _log_qa_entries so
+            # the per-job dedupe key (question + answer + input type + status)
+            # collapses the duplicate rows that used to appear when the JS-drain
+            # path (platform='linkedin') and this payload path
+            # (platform='LinkedIn_Form') both recorded the same control.
             status = "prefilled" if prefilled else "submitted"
-            self._log_qa_result(
-                question=question,
-                answer=answer,
-                input_type=input_type,
-                options=options or [],
-                selected_option=selected_option,
-                confidence=match_confidence if match_confidence else "",
-                status=status,
-                url=self._page.url if self._page else "",
+            entry = {
+                'question': question,
+                'answer': answer,
+                'inputType': input_type,
+                'selectedOption': selected_option or answer,
+                'options': options or [],
+                'status': status,
+                'confidence': match_confidence or "",
+                'source': source or "pattern_match",
+            }
+            if prefilled:
+                entry['prefilled'] = True
+            wrote = self._log_qa_entries(
+                [entry],
                 platform=context or self._current_platform or "",
-                source=source or "pattern_match",
-                job_id_or_url=job_id_or_url or getattr(self, '_current_job_url', ''),
+                url=self._page.url if self._page else "",
+                default_source=source or "pattern_match",
             )
-            
-            # Track in metrics
-            self.metrics['questions_answered'] += 1
+
+            # Track in metrics (only for rows that were actually written)
+            if wrote:
+                self.metrics['questions_answered'] += 1
         except Exception as e:
             print(f"   ⚠️ Failed to log question: {e}")
 
@@ -3854,7 +3865,8 @@ class SentinelAgent:
                            or entry.get('s') or answer)
             options = entry.get('options') or []
             status = str(entry.get('status') or
-                         ('submitted' if answer.strip() else 'unknown'))
+                         ('prefilled' if entry.get('prefilled') else
+                          ('submitted' if answer.strip() else 'unknown')))
             source = str(entry.get('source') or default_source)
             if entry.get('prefilled'):
                 source = "profile_prefilled"
@@ -10475,6 +10487,32 @@ class SentinelAgent:
                     const prefilledVal = (textInput && textInput.value) ? textInput.value.trim() : (textarea && textarea.value ? textarea.value.trim() : '');
                     const isPrefilledValid = !!prefilledVal && !prefilledVal.includes('15 Days, LWD:') && (!isNumberInput || !isNaN(Number(prefilledVal)));
 
+                    // Detect already-answered choice controls (radio / pill / select).
+                    // Previously only text/textarea prefills were detected, so choice
+                    // questions answered from the profile were re-answered and the
+                    // pre-filled value never reached the CSV audit trail.
+                    let choicePrefilled = '';
+                    if (choiceType === 'radio' || choiceType === 'checkbox') {
+                        const checkedInput = container.querySelector('input[type="radio"]:checked, input[type="checkbox"]:checked');
+                        if (checkedInput) {
+                            const cl = checkedInput.closest('label') ||
+                                (checkedInput.id && container.querySelector('label[for="' + checkedInput.id + '"]')) ||
+                                checkedInput.closest('.MuiFormControlLabel-root') || checkedInput.parentElement;
+                            choicePrefilled = clean((cl ? (cl.innerText || cl.textContent) : checkedInput.value) || '');
+                        }
+                    } else if (choiceType === 'pill') {
+                        const activePill = Array.from(pills).find(b => {
+                            const cls = (b.className || '').toLowerCase();
+                            return cls.includes('selected') || cls.includes('active') || b.getAttribute('aria-pressed') === 'true';
+                        });
+                        if (activePill) choicePrefilled = clean(activePill.innerText || activePill.textContent || '');
+                    } else if (choiceType === 'select' && selectEl) {
+                        const selOpt = selectEl.options[selectEl.selectedIndex];
+                        if (selOpt && selOpt.value && !/^(select|choose|please select)/i.test(clean(selOpt.text || ''))) {
+                            choicePrefilled = clean(selOpt.text || '');
+                        }
+                    }
+
                     out.push({
                         qid: qid,
                         question: q,
@@ -10486,8 +10524,8 @@ class SentinelAgent:
                         isDate: isDateInput,
                         isNumber: isNumberInput,
                         placeholder: placeholder,
-                        prefilled: isPrefilledValid,
-                        prefilledValue: prefilledVal,
+                        prefilled: isPrefilledValid || !!choicePrefilled,
+                        prefilledValue: prefilledVal || choicePrefilled,
                         maxChars: maxChars
                     });
                 });
@@ -10530,17 +10568,10 @@ class SentinelAgent:
         if not opts:
             return None
 
-        # 1) Input-aware resolver: exact / synonym / yes-no / numeric-range.
-        try:
-            matched, conf = self._match_answer_to_options(
-                str(answer), opts, question=question, input_type=ResolverInputType.RADIO
-            )
-            if matched and conf >= 0.6 and matched in opts:
-                return matched
-        except Exception:
-            pass
-
-        # Notice period / joining availability priority resolution
+        # Notice period / joining availability priority resolution runs FIRST —
+        # the input-aware resolver's synonym scoring can rank "Immediately
+        # Available" above "1 month" for a serving-notice answer (conf 0.96),
+        # so the resolver must not short-circuit these questions.
         if re.search(r'notice|joining|join\b|how soon|available to (?:join|start)|start date',
                      question or '', re.IGNORECASE):
             # Priority 1: Serving notice period
@@ -10564,16 +10595,25 @@ class SentinelAgent:
             for o in opts:
                 if any(k in o.lower() for k in ('< 1 month', '<= 1 month', 'less than a month', 'less than 1 month', '1 month or less', 'within a month', 'less than 30 days', 'less than 30', '< 30 days', '<= 30 days', 'within 30 days')):
                     return o
-            # Priority 4: 1 month / 30 days (covers 15 days notice when no 15-day option exists)
-            for o in opts:
-                if any(k in o.lower() for k in ('1 month', '30 days')):
-                    return o
-            # Priority 5: Immediately available (only if candidate is immediate or answer indicates immediate)
+            # Priority 4: "Immediately Available" — only when the ANSWER itself is
+            # an explicit short-availability claim ("15 days", "immediate", "asap").
+            # A notice STATUS ("Currently Serving Notice Period") is not a claim of
+            # immediacy: it falls through to "1 month" below, which covers the
+            # 15 days (platforms/notice-period expectation).
             ans_days = self._hirist_option_to_days(answer)
-            if ans_days == 0 or any(k in str(answer).lower() for k in ('immediate', '0 day', 'ready', 'asap')):
+            ans_lower = str(answer).lower()
+            ans_is_notice_status = bool(re.search(r'serving notice|serving np|on notice|notice period', ans_lower))
+            ans_explicit_days = bool(re.search(r'\b\d+\s*days?\b', ans_lower))
+            if ans_days == 0 or re.search(r'\b(?:immediate|asap|ready)\b', ans_lower) or \
+               (ans_explicit_days and not ans_is_notice_status and ans_days is not None and ans_days <= 15):
                 for o in opts:
                     if any(k in o.lower() for k in ('immediately available', 'immediate joiner', 'immediate', 'available now', 'right away', 'asap')):
                         return o
+            # Priority 5: 1 month / 30 days (covers a 15-day notice when the
+            # answer does not itself claim immediacy)
+            for o in opts:
+                if any(k in o.lower() for k in ('1 month', '30 days')):
+                    return o
             # Fallback to days calculation
             ans_days = self._hirist_option_to_days(answer)
             if ans_days is not None:
@@ -10584,6 +10624,16 @@ class SentinelAgent:
                     if covering:
                         return covering[0][0]
                     return min(ranked, key=lambda r: r[1])[0]
+
+        # 1) Input-aware resolver: exact / synonym / yes-no / numeric-range.
+        try:
+            matched, conf = self._match_answer_to_options(
+                str(answer), opts, question=question, input_type=ResolverInputType.RADIO
+            )
+            if matched and conf >= 0.6 and matched in opts:
+                return matched
+        except Exception:
+            pass
 
         # 3) Plain token-overlap fallback.
         ans_tokens = set(re.findall(r'[a-z0-9]+', str(answer).lower()))
@@ -10828,6 +10878,28 @@ class SentinelAgent:
             if q.get('kind') == 'single':
                 raw_opts = [o.get('text', '') for o in q.get('options', []) if o.get('text')]
                 choice_itype = q.get('choiceType') or 'radio'
+                # Already-answered choice question (radio checked / pill selected /
+                # select prefilled from the profile): log it as prefilled and keep
+                # the existing answer instead of clicking a new option.
+                if q.get('prefilled') and (q.get('prefilledValue') or '').strip():
+                    pref_val = q.get('prefilledValue').strip()
+                    if seen_questions is not None:
+                        seen_questions.add(qtext_key)
+                    self.log_qa_result(
+                        question=qtext,
+                        answer=pref_val,
+                        input_type=choice_itype,
+                        options=raw_opts,
+                        selected_option=pref_val,
+                        confidence=1.0,
+                        status='prefilled',
+                        platform='hirist',
+                        url=current_job_url,
+                        source='profile_prefilled',
+                        job_id_or_url=current_job_url,
+                    )
+                    print(f"      Q: '{qtext}' -> A: '{pref_val}' (prefilled from profile)")
+                    continue
                 option = self._hirist_pick_option(
                     answer or '', raw_opts, qtext
                 )
@@ -11269,6 +11341,21 @@ class SentinelAgent:
                         const isRadioInput = card ? card.querySelector('input[type="radio"]') !== null : false;
                         const isCheckboxInput = card ? card.querySelector('input[type="checkbox"]') !== null : false;
                         const isTextarea = card ? card.querySelector('textarea') !== null : false;
+                        // Detect questions already answered (pre-filled from a previous
+                        // visit or from the profile) so they reach the CSV audit trail.
+                        const existingAns = (function() {
+                            if (q.choice_options && q.choice_options.length) {
+                                const selCo = q.choice_options.find(co => co && (co.selected || co.is_selected));
+                                if (selCo) return (selCo.label || selCo.text || selCo.name || selCo.option_text || '');
+                            }
+                            if (q.answer) {
+                                if (q.answer.text) return q.answer.text;
+                                if (q.answer.number !== undefined && q.answer.number !== null) return String(q.answer.number);
+                                if (q.answer.value !== undefined && q.answer.value !== null && q.answer.value !== '') return String(q.answer.value);
+                            }
+                            return '';
+                        })();
+                        const alreadyAns = !!existingAns || (q.choice_options || []).some(co => co && (co.selected || co.is_selected));
                         return {
                             index: idx,
                             id: q.id,
@@ -11278,6 +11365,8 @@ class SentinelAgent:
                             isRadioInput: isRadioInput,
                             isCheckboxInput: isCheckboxInput,
                             isTextarea: isTextarea,
+                            alreadyAnswered: alreadyAns,
+                            existingAnswer: existingAns,
                             minValue: q.min_value !== undefined ? q.min_value : null,
                             maxValue: q.max_value !== undefined ? q.max_value : null,
                             choiceOptions: (q.choice_options || []).map(co => ({
@@ -11362,6 +11451,28 @@ class SentinelAgent:
                 and re.search(r'\b(?:years?|yrs?|yoe|experience|exp)\b', q_text or '', re.I)
                 and not re.search(r'salary|ctc|lpa|compensation|package|remuneration', q_text or '', re.I)
             )
+
+            # Question already answered (pre-filled from a previous visit or the
+            # profile): record the existing value as a prefilled row so it reaches
+            # the CSV audit trail, then continue with the normal answering flow.
+            existing_ans = (q.get('existingAnswer') or '').strip()
+            if q.get('alreadyAnswered') and existing_ans:
+                self.log_qa_result(
+                    question=q_text,
+                    answer=existing_ans,
+                    input_type=('number' if is_numeric_question else
+                                'radio' if (q.get('isRadioInput') or q_type == 2) else
+                                'checkbox' if (q.get('isCheckboxInput') or q_type == 3) else
+                                'textarea' if q.get('isTextarea') else 'text'),
+                    options=[co.get('label', '') for co in choice_options],
+                    selected_option=existing_ans,
+                    confidence=1.0,
+                    status='prefilled',
+                    platform='instahyre',
+                    url=q_url,
+                    source='profile_prefilled',
+                    job_id_or_url=q_url
+                )
 
             pattern_ctx_parts = []
             if ans_pattern:
@@ -12427,7 +12538,7 @@ class SentinelAgent:
                     if (/pan\s*(?:details|card|number)|mention\s*(?:your\s*)?pan/i.test(qNormalized)) {{
                         return 'MTKPS1941P';
                     }}
-                    if (/(?:ever\s+been|previously)\s+employed\s+with|ever\s+worked\s+(?:for|with)|associate\s*\/\s*subsidiary\s+company\s+ever\s+before/i.test(qNormalized) && !/everbridge/i.test(qNormalized)) {{
+                    if (/(?:ever\s+been|previously)\s+employed\s+with|ever\s+worked\s+(?:for|with)|associate\s*\/\s*subsidiary\s+company\s+ever\s+before|(?:previous|former|ex)\s*employee/i.test(qNormalized) && !/everbridge/i.test(qNormalized)) {{
                         return (detectedType === 'text' && /employee\s*id.*enter\s*na/i.test(qNormalized)) ? 'NA' : 'No';
                     }}
                     if (/(?:holding|hold)\s*(?:any\s*|an?\s*)?offer|offer\s*in\s*hand|competing\s*offer|counter\s*offer/i.test(qNormalized)) {{
@@ -12574,7 +12685,7 @@ class SentinelAgent:
 
                     // PRE-CHECK 2: Team management / leading a team experience
                     if (/team management|leading a team|lead a team|managed a team|manage a team|people management/i.test(qNormalized)) {{
-                        return (detectedType === 'radio' || detectedType === 'number') ? '3' : '3 Years';
+                        return (detectedType === 'radio' || detectedType === 'number') ? '0' : '0 Years';
                     }}
 
                     // PRE-CHECK 3: "How many years of exp/experience in X?" -> force experience pattern
@@ -12980,6 +13091,8 @@ class SentinelAgent:
                                    qLower.includes('your lwd') ||
                                    qLower.includes('your ldw') ||
                                    qLower.includes('last working day') ||
+                                   qLower.includes('las working day') ||
+                                   qLower.includes('las working date') ||
                                    qLower.includes('ldw') ||
                                    qLower.includes('lwd');
                 // Special pre-match: Career break questions -> No
@@ -13035,7 +13148,7 @@ class SentinelAgent:
                     answer = /out of 5|scale of 5|1 to 5|1-5/.test(qLower) ? '5' : '9';
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Rating scale question detected, answering:', answer);
                 }} else if (/team management|leading a team|lead a team|managed a team|manage a team|people management/i.test(qLower) && /years|how many|experience/i.test(qLower)) {{
-                    answer = '3 Years';
+                    answer = '0 Years';
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Team management question detected, answering:', answer);
                 }} else {{
                     const isWorkLinkQ = /paste\s+a\s+link|link\s+to\s+(some\s+of\s+)?your\s+work|portfolio\s+link|github\s+link/i.test(qLower);
@@ -13467,7 +13580,7 @@ class SentinelAgent:
                     const answerNumeric = answerNumericMatch ? parseFloat(answerNumericMatch[1]) : null;
                     const isTeamLeadQ = /team management|leading a team|lead a team|managed a team|manage a team|people management/i.test(qLower);
                     const isExpQ = /experience|\bexpr\b|years|hands-on|hands on|worked on|indicate your experience/i.test(qLower);
-                    const expVal = isTeamLeadQ ? 3.0 : ((answerNumeric !== null && answerNumeric >= 3.5 && answerNumeric <= 5.5) ? 4.5 : (answerNumeric !== null ? answerNumeric : (isExpQ ? 4.5 : null)));
+                    const expVal = isTeamLeadQ ? 0.0 : ((answerNumeric !== null && answerNumeric >= 3.5 && answerNumeric <= 5.5) ? 4.5 : (answerNumeric !== null ? answerNumeric : (isExpQ ? 4.5 : null)));
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Answer:', answer, '| Numeric:', answerNumeric, '| ExpVal:', expVal);
                     
                     // Pre-scan: if candidate experience is ~4.5, check if any radio has min >= 4 or covers 4.5 with max > 4
@@ -13515,6 +13628,11 @@ class SentinelAgent:
                                 return 95;
                             }}
                         }}
+                        if (isTeamLeadQ || expVal === 0.0) {{
+                            if (/\b(no experience|none|0 years|0 yrs|fresher)\b/i.test(cleanLabel) || val === 'no experience' || val === 'none') {{
+                                return 98;
+                            }}
+                        }}
 
                         // Yes/No matching with strict word boundaries
                         const isLabelYes = /\byes\b/i.test(cleanLabel) || cleanLabel.includes('serving notice') || cleanLabel.includes('agree') || cleanLabel.includes('consent') || val === 'yes' || val === 'true';
@@ -13532,6 +13650,7 @@ class SentinelAgent:
                         if (isNoticeQ) {{
                             if (/serving\s*notice|serving/i.test(cleanLabel)) return 99;
                             if (/15\s*days\s*or\s*less|15\s*days|<\s*15|<=\s*15|2\s*weeks?/i.test(cleanLabel)) return 98;
+                            if (/available\s*now|immediate|immediately/i.test(cleanLabel)) return 95;
                             if (/1\s*month|30\s*days/i.test(cleanLabel) && !/1\.5/i.test(cleanLabel)) return 70;
                             if (/1\.5\s*months?|2\s*months?|3\s*months?|60\s*days|90\s*days/i.test(cleanLabel)) return 10;
                         }}
@@ -17810,6 +17929,9 @@ return resolveDynamic(bestMatch);
                         }
 
                         const formResults = attachQaLog([]);
+                        // Controls this script selected itself on an earlier pass are
+                        // tracked here so re-passes don't log them as 'prefilled'.
+                        const selfTouchedRadios = (window.__SENTINEL_SELF_TOUCHED__ = window.__SENTINEL_SELF_TOUCHED__ || new Set());
 
                         // Helper: Check if a string looks like a question/heading rather than an option label
                         const isQuestionText = (t) => {
@@ -17895,6 +18017,12 @@ return resolveDynamic(bestMatch);
                             if (input.type === 'checkbox' && input.checked) {
                                 window.__SENTINEL_DEBUG__&&console.log('clickInput: checkbox is already checked, skipping');
                                 return;
+                            }
+
+                            // Track bot-initiated checkbox selections so later fill
+                            // passes don't re-log them as profile-prefilled.
+                            if (input.type === 'checkbox') {
+                                selfTouchedRadios.add('cb:' + (input.id || input.name || getOptionLabel(input) || 'checked'));
                             }
 
                             // LinkedIn: click the <div role="radio"> container
@@ -19104,6 +19232,21 @@ return resolveDynamic(bestMatch);
                                 const hasAnyModalError = !!queryDeep('.artdeco-inline-feedback--error, .fb-dash-form-element__error-field', modal);
                                 const isDateSelect = Array.from(select.options).some(o => /^(?:january|february|march|april|may|june|july|august|september|october|november|december)/i.test(o.text.trim()) || /^(?:19|20)\\d{2}$/.test(o.text.trim()));
                                 if (!hasSelectError && (!hasAnyModalError || !isDateSelect)) {
+                                    // Capture profile-prefilled sub-form dropdowns (e.g. start
+                                    // date month/year carried over from the profile) before
+                                    // skipping — these were previously invisible in the CSV.
+                                    const subPfOpt = select.options[select.selectedIndex];
+                                    if (subPfOpt && !isSelectPlaceholderText(subPfOpt.text, select.value, select.selectedIndex) &&
+                                        subPfOpt.text.trim() !== '2026' && subPfOpt.value.trim() !== '2026') {
+                                        let subPfLabel = select.getAttribute('aria-label') || '';
+                                        if (!subPfLabel) {
+                                            const subParent = select.closest('.fb-dash-form-element, .jobs-easy-apply-form-section__question, [class*="form-element"]');
+                                            const subLbl = subParent ? subParent.querySelector('label, legend, .artdeco-form-field__label') : null;
+                                            if (subLbl) subPfLabel = subLbl.innerText || subLbl.textContent || '';
+                                        }
+                                        formResults.push({ question: ((subPfLabel || '').trim() || '(experience/education dropdown)').substring(0, 100), answer: subPfOpt.text, inputType: 'select', prefilled: true, source: 'profile_prefilled' });
+                                        window.__SENTINEL_DEBUG__&&console.log('Pre-filled sub-form select captured:', subPfLabel, '=', subPfOpt.text);
+                                    }
                                     window.__SENTINEL_DEBUG__&&console.log('Skipping select inside work experience/education sub-form:', select);
                                     continue;
                                 }
@@ -19138,8 +19281,28 @@ return resolveDynamic(bestMatch);
                                         if (lbl) pfLabel = lbl.innerText || lbl.textContent || '';
                                     }
                                 }
-                                if (pfOpt && pfLabel) {
-                                    formResults.push({ question: pfLabel, answer: pfOpt.text, inputType: 'select', prefilled: true });
+                                if (pfOpt) {
+                                    // Capture the pre-filled value even when the label is
+                                    // undetectable — previously these rows were silently
+                                    // dropped, leaving dropdown questions missing from the CSV.
+                                    if (!pfLabel) {
+                                        const pfLabelledBy = select.getAttribute('aria-labelledby');
+                                        if (pfLabelledBy) {
+                                            const pfLblEl = document.getElementById(pfLabelledBy);
+                                            if (pfLblEl) pfLabel = pfLblEl.innerText || pfLblEl.textContent || '';
+                                        }
+                                    }
+                                    if (!pfLabel) pfLabel = select.getAttribute('aria-label') || '';
+                                    if (!pfLabel) {
+                                        let pfWalk = select.parentElement;
+                                        for (let pfWi = 0; pfWi < 4 && pfWalk && pfWalk !== modal && !pfLabel; pfWi++) {
+                                            const pfWlbl = pfWalk.querySelector('label, legend');
+                                            if (pfWlbl && (pfWlbl.innerText || '').trim().length > 2) pfLabel = pfWlbl.innerText.trim();
+                                            pfWalk = pfWalk.parentElement;
+                                        }
+                                    }
+                                    pfLabel = (pfLabel || '').trim() || '(unlabeled pre-selected dropdown)';
+                                    formResults.push({ question: pfLabel.substring(0, 100), answer: pfOpt.text, inputType: 'select', prefilled: true, options: Array.from(select.options).map(o => (o.text || '').trim()).filter(Boolean).slice(0, 40) });
                                     window.__SENTINEL_DEBUG__&&console.log('Pre-filled select captured:', pfLabel, '=', pfOpt.text);
                                 }
                                 select.setAttribute('data-sentinel-handled', 'true');
@@ -21232,8 +21395,12 @@ return resolveDynamic(bestMatch);
                         
                         // Process each radio group
                         for (const [name, radios] of Object.entries(radioGroupsByName)) {
-                            // Skip if any radio in group is already checked
-                            if (radios.some(r => r.checked)) continue;
+                            // NOTE: already-answered groups (any radio checked) are no
+                            // longer skipped silently — the checked option is captured
+                            // as a prefilled row further below, once the question text
+                            // has been resolved. LinkedIn prefills radio answers from
+                            // previous applications, and those questions used to be
+                            // invisible in the CSV audit trail.
                             
                             // Find label/question text for this group
                             let questionText = '';
@@ -21297,6 +21464,20 @@ return resolveDynamic(bestMatch);
                             if (radios.length === 2 && (standaloneRadioOptions.length === 0 || standaloneRadioOptions.every(o => isQuestionText(o)))) {
                                 standaloneRadioOptions = ['Yes', 'No'];
                             }
+
+                            // Already-answered group: capture the checked option as a
+                            // prefilled row instead of skipping silently. Groups the bot
+                            // selected itself on an earlier pass are tracked in
+                            // window.__SENTINEL_SELF_TOUCHED__ and skipped here.
+                            if (radios.some(r => r.checked)) {
+                                const checkedR = radios.find(r => r.checked);
+                                const checkedLbl = (getInputLabelText(checkedR) || checkedR.value || '').trim();
+                                if (questionText && checkedR && !selfTouchedRadios.has('radio:' + name)) {
+                                    formResults.push({ question: questionText.substring(0, 100), answer: checkedLbl, inputType: 'radio', options: standaloneRadioOptions, selectedOption: checkedLbl, prefilled: true, source: 'profile_prefilled' });
+                                    window.__SENTINEL_DEBUG__&&console.log('Pre-filled radio captured:', questionText.substring(0, 50), '=', checkedLbl);
+                                }
+                                continue;
+                            }
                             // Critical compliance / negative-default intercept
                             if (questionText && shouldDefaultToNo(questionText)) {
                                 let targetRadio = findBestRadioMatch('No', radios);
@@ -21310,6 +21491,7 @@ return resolveDynamic(bestMatch);
                                 if (targetRadio) {
                                     window.__SENTINEL_DEBUG__&&console.log('Explicitly selecting No for compliance standalone radio:', questionText.substring(0, 50));
                                     clickInput(targetRadio);
+                                    selfTouchedRadios.add('radio:' + name);
                                     formResults.push({ question: questionText.substring(0, 100), answer: 'No', inputType: 'radio', options: standaloneRadioOptions, selectedOption: 'No', source: 'compliance_no' });
                                     continue;
                                 }
@@ -21334,6 +21516,7 @@ return resolveDynamic(bestMatch);
                                     if (bestRadio) {
                                         window.__SENTINEL_DEBUG__&&console.log('Clicking standalone radio:', questionText.substring(0, 50), 'with:', bestRadio.value || bestRadio.id);
                                         clickInput(bestRadio);
+                                        selfTouchedRadios.add('radio:' + name);
                                         let selectedVal = (getInputLabelText(bestRadio) || bestRadio.value || bestRadio.id || answer).trim();
                                         if (isQuestionText(selectedVal) || selectedVal === 'on') {
                                             selectedVal = (answer === 'No' || shouldDefaultToNo(questionText)) ? 'No' : (answer && answer !== 'on' && !isQuestionText(answer) ? answer : (radios.indexOf(bestRadio) === 0 ? 'Yes' : 'Selected'));
@@ -21371,6 +21554,7 @@ return resolveDynamic(bestMatch);
                                             if (targetRadio) {
                                                 window.__SENTINEL_DEBUG__&&console.log(`Defaulting to ${defaultNo ? 'No' : 'Yes'} for Yes/No question:`, questionText.substring(0, 50));
                                                 clickInput(targetRadio);
+                                                selfTouchedRadios.add('radio:' + name);
                                                 formResults.push({ question: questionText.substring(0, 100), answer: defaultNo ? 'No' : 'Yes', inputType: 'radio', options: standaloneRadioOptions, selectedOption: defaultNo ? 'No' : 'Yes', source: 'default_rule' });
                                             }
                                         }
@@ -21404,6 +21588,7 @@ return resolveDynamic(bestMatch);
                                         if (targetRadio) {
                                             window.__SENTINEL_DEBUG__&&console.log(`Defaulting Yes/No question to ${defaultNo ? 'No' : 'Yes'}:`, questionText.substring(0, 50) || 'Unknown question');
                                             clickInput(targetRadio);
+                                            selfTouchedRadios.add('radio:' + name);
                                             formResults.push({ question: questionText.substring(0, 100) || 'Yes/No question', answer: defaultNo ? 'No' : 'Yes', inputType: 'radio', options: standaloneRadioOptions, selectedOption: defaultNo ? 'No' : 'Yes', source: 'default_rule' });
                                         }
                                     } else {
@@ -21415,6 +21600,7 @@ return resolveDynamic(bestMatch);
                                             }) || (radios.length === 2 ? radios[1] : null);
                                             if (noRadio) {
                                                 clickInput(noRadio);
+                                                selfTouchedRadios.add('radio:' + name);
                                                 formResults.push({ question: questionText.substring(0, 100), answer: 'No', inputType: 'radio', options: standaloneRadioOptions, selectedOption: 'No', source: 'compliance_no' });
                                                 continue;
                                             }
@@ -21433,6 +21619,7 @@ return resolveDynamic(bestMatch);
                                         if (chosenRadio) {
                                             window.__SENTINEL_DEBUG__&&console.log('Defaulting non-Yes/No standalone radio to:', getInputLabelText(chosenRadio) || chosenRadio.value);
                                             clickInput(chosenRadio);
+                                            selfTouchedRadios.add('radio:' + name);
                                             let chosenVal = (getInputLabelText(chosenRadio) || chosenRadio.value || 'Selected').trim();
                                             if (isQuestionText(chosenVal) || chosenVal === 'on') {
                                                 chosenVal = radios.indexOf(chosenRadio) === 0 ? 'Yes' : 'Selected';
@@ -21467,6 +21654,7 @@ return resolveDynamic(bestMatch);
                                     if (yesRadio && !yesRadio.checked) {
                                         window.__SENTINEL_DEBUG__&&console.log('Selecting Yes for unlabeled Yes/No question');
                                         clickInput(yesRadio);
+                                        selfTouchedRadios.add('radio:' + name);
                                         formResults.push({ question: 'Yes/No question (no label found)', answer: 'Yes', inputType: 'radio', options: standaloneRadioOptions.length ? standaloneRadioOptions : ['Yes', 'No'], selectedOption: 'Yes', source: 'default_rule' });
                                     }
                                 }
@@ -21630,7 +21818,22 @@ return resolveDynamic(bestMatch);
                         for (const fieldset of multiCheckboxFieldsets) {
                             if (isInsideExperienceOrEducationEditor(fieldset)) continue;
                             const groupCbsCheck = fieldset.querySelectorAll('input[type="checkbox"]');
-                            if (Array.from(groupCbsCheck).every(cb => handledCheckboxes.has(cb) || cb.checked)) continue;
+                            if (Array.from(groupCbsCheck).every(cb => handledCheckboxes.has(cb) || cb.checked)) {
+                                // Fully-answered group (pre-checked from profile or filled on an
+                                // earlier pass): audit the pre-checked state before skipping
+                                // re-answering, so the CSV trail records the existing answers.
+                                const pfGroupQuestion = getGroupQuestionText(fieldset);
+                                const pfGroupOpts = Array.from(groupCbsCheck).map(c => getOptionLabel(c).trim()).filter(Boolean);
+                                for (const pfCb of groupCbsCheck) {
+                                    if (handledCheckboxes.has(pfCb) || !pfCb.checked || !isVisible(pfCb)) continue;
+                                    const pfSelfKey = 'cb:' + (pfCb.id || pfCb.name || getOptionLabel(pfCb) || 'checked');
+                                    if (selfTouchedRadios.has(pfSelfKey)) continue;
+                                    const pfVal = (getOptionLabel(pfCb) || 'Yes').trim();
+                                    formResults.push({ question: (pfGroupQuestion || 'Checkbox group').substring(0, 100), answer: pfVal, inputType: 'checkbox', options: pfGroupOpts, selectedOption: pfVal, prefilled: true, source: 'profile_prefilled' });
+                                    window.__SENTINEL_DEBUG__&&console.log('Pre-filled checkbox group captured:', (pfGroupQuestion || '').substring(0, 50), '=', pfVal);
+                                }
+                                continue;
+                            }
 
                             const groupQuestion = getGroupQuestionText(fieldset);
                             window.__SENTINEL_DEBUG__&&console.log('Checkbox group question:', groupQuestion.substring(0, 80));
@@ -21647,11 +21850,21 @@ return resolveDynamic(bestMatch);
                                 let found = false;
                                 for (const cb of groupCbs) {
                                     handledCheckboxes.add(cb);
-                                    if (found || !isVisible(cb) || cb.checked) continue;
+                                    if (found || !isVisible(cb)) continue;
                                     const optLabel = getOptionLabel(cb);
+                                    if (cb.checked) {
+                                        // Already-selected nationality (pre-filled from profile):
+                                        // capture it instead of skipping silently.
+                                        if (optLabel.toLowerCase() === 'indian' && !selfTouchedRadios.has('cb:' + (cb.id || cb.name || 'indian'))) {
+                                            formResults.push({ question: groupQuestion || 'Nationality', answer: 'Indian', inputType: 'checkbox-nationality', prefilled: true, selectedOption: 'Indian', source: 'profile_prefilled' });
+                                            found = true;
+                                        }
+                                        continue;
+                                    }
                                     if (optLabel.toLowerCase() === 'indian') {
                                         window.__SENTINEL_DEBUG__&&console.log('Nationality: Selecting Indian checkbox');
                                         clickInput(cb);
+                                        selfTouchedRadios.add('cb:' + (cb.id || cb.name || 'indian'));
                                         const natOpts = Array.from(groupCbs).map(c => getOptionLabel(c).trim()).filter(Boolean);
                                         formResults.push({ question: groupQuestion || 'Nationality', answer: 'Indian', inputType: 'checkbox-nationality', options: natOpts, selectedOption: 'Indian', source: 'rule' });
                                         found = true;
@@ -21679,11 +21892,20 @@ return resolveDynamic(bestMatch);
                                     let found = false;
                                     for (const cb of groupCbsAll) {
                                         handledCheckboxes.add(cb);
-                                        if (found || !isVisible(cb) || cb.checked) continue;
+                                        if (found || !isVisible(cb)) continue;
                                         const optLabel = getOptionLabel(cb);
+                                        if (cb.checked) {
+                                            // Already-selected nationality (pre-filled): capture it.
+                                            if (optLabel.toLowerCase() === 'indian' && !selfTouchedRadios.has('cb:' + (cb.id || cb.name || 'indian'))) {
+                                                formResults.push({ question: 'Nationality (detected)', answer: 'Indian', inputType: 'checkbox-nationality', prefilled: true, selectedOption: 'Indian', source: 'profile_prefilled' });
+                                                found = true;
+                                            }
+                                            continue;
+                                        }
                                         if (optLabel.toLowerCase() === 'indian') {
                                             window.__SENTINEL_DEBUG__&&console.log('Nationality (heuristic): Selecting Indian checkbox');
                                             clickInput(cb);
+                                            selfTouchedRadios.add('cb:' + (cb.id || cb.name || 'indian'));
                                             formResults.push({ question: 'Nationality (detected)', answer: 'Indian', inputType: 'checkbox-nationality', options: sampleLabels, selectedOption: 'Indian', source: 'rule' });
                                             found = true;
                                         }
@@ -21786,8 +22008,20 @@ return resolveDynamic(bestMatch);
                             }
 
                             for (const cb of groupCbs) {
-                                if (!isVisible(cb) || cb.checked) {
+                                if (!isVisible(cb)) {
                                     handledCheckboxes.add(cb);
+                                    continue;
+                                }
+                                if (cb.checked) {
+                                    handledCheckboxes.add(cb);
+                                    // Pre-checked option in a partially-answered group:
+                                    // audit it instead of skipping silently.
+                                    const pfOptKey = 'cb:' + (cb.id || cb.name || getOptionLabel(cb) || 'checked');
+                                    if (!selfTouchedRadios.has(pfOptKey)) {
+                                        const pfOptVal = (getOptionLabel(cb) || 'Yes').trim();
+                                        formResults.push({ question: (groupQuestion || 'Checkbox group').substring(0, 100), answer: pfOptVal, inputType: 'checkbox', options: groupOptions, selectedOption: pfOptVal, prefilled: true, source: 'profile_prefilled' });
+                                        window.__SENTINEL_DEBUG__&&console.log('Pre-filled group checkbox captured:', (groupQuestion || '').substring(0, 50), '=', pfOptVal);
+                                    }
                                     continue;
                                 }
 
@@ -21971,7 +22205,43 @@ return resolveDynamic(bestMatch);
                         // Phase 2: Remaining singleton/consent checkboxes
                         for (const checkbox of checkboxes) {
                             if (handledCheckboxes.has(checkbox)) continue;
-                            if (!isVisible(checkbox) || checkbox.checked) continue;
+                            if (!isVisible(checkbox)) continue;
+                            if (checkbox.checked) {
+                                // Already-checked consent/singleton checkbox (pre-filled from
+                                // profile or checked on an earlier pass) — capture it instead
+                                // of skipping silently so the CSV audit trail stays complete.
+                                const cbSelfKey = 'cb:' + (checkbox.id || checkbox.name || getOptionLabel(checkbox) || 'checked');
+                                if (!selfTouchedRadios.has(cbSelfKey)) {
+                                    let pfCbQ = checkbox.getAttribute('aria-label') || '';
+                                    if (!pfCbQ && checkbox.id) {
+                                        const pfCbLbl = queryDeep(`label[for="${checkbox.id}"]`, modal);
+                                        if (pfCbLbl) pfCbQ = pfCbLbl.innerText || '';
+                                    }
+                                    if (!pfCbQ) {
+                                        const pfCbFs = checkbox.closest('fieldset');
+                                        if (pfCbFs) {
+                                            const pfCbLg = pfCbFs.querySelector('legend');
+                                            if (pfCbLg) pfCbQ = pfCbLg.innerText;
+                                        }
+                                    }
+                                    if (!pfCbQ) {
+                                        const pfCbParent = checkbox.closest('.fb-dash-form-element, .jobs-easy-apply-form-section__question, [data-test-form-element]');
+                                        const pfCbLbl = pfCbParent ? pfCbParent.querySelector('label, legend') : null;
+                                        if (pfCbLbl) pfCbQ = pfCbLbl.innerText || '';
+                                    }
+                                    pfCbQ = (pfCbQ || '').trim();
+                                    // Note: question-shaped labels are captured too — an
+                                    // already-CHECKED question checkbox ("Are you willing to
+                                    // relocate?") is an answered question and must reach the
+                                    // CSV trail. Capture is log-only; nothing is clicked.
+                                    if (pfCbQ) {
+                                        const cbVal = (getOptionLabel(checkbox) || 'Yes').trim();
+                                        formResults.push({ question: pfCbQ.substring(0, 100), answer: cbVal, inputType: 'checkbox', prefilled: true, selectedOption: cbVal, source: 'profile_prefilled' });
+                                        window.__SENTINEL_DEBUG__&&console.log('Pre-filled checkbox captured:', pfCbQ.substring(0, 50));
+                                    }
+                                }
+                                continue;
+                            }
                             if (isInsideExperienceOrEducationEditor(checkbox)) continue;
                             
                             // Get label text for the checkbox - try multiple methods
@@ -22220,6 +22490,7 @@ return resolveDynamic(bestMatch);
                             if (shouldCheck) {
                                 window.__SENTINEL_DEBUG__&&console.log('Checking checkbox:', (labelText || 'Affirmative/Consent Checkbox').substring(0, 50));
                                 clickInput(checkbox);
+                                selfTouchedRadios.add('cb:' + (checkbox.id || checkbox.name || labelText || 'checked'));
                                 formResults.push({ question: labelText || 'Consent/Terms Checkbox', answer: 'Checked', inputType: 'checkbox', options: [labelText || 'Yes'], selectedOption: 'Checked', source: 'rule' });
                             } else {
                                 window.__SENTINEL_DEBUG__&&console.log('Skipping checkbox - not consent/privacy related or no matching skill:', (labelText || '').substring(0, 50));

@@ -1,0 +1,2672 @@
+[
+  {
+    "platform": "linkedin",
+    "question": "What is Your Current CTC ?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "What is Your Current CTC ?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "keyword_match"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Please enter your current ctc in INR",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Please enter your current ctc in INR",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "keyword_match"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you currently reside in the country where this role is based?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you willing to work in a hybrid model that requires 3 days per week onsite in the office?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you currently reside in the country where this role is based?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you willing to work in a hybrid model that requires 3 days per week onsite in the office?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you comfortable commuting to this job's location?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you comfortable commuting to this job's location?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "What is your Current CTC ?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you available to attend the Client interview in face-to-face (F2F) mode ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "What is your Current CTC ?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "keyword_match"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you available to attend the Client interview in face-to-face (F2F) mode ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Current Salary",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Current Salary",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "keyword_match"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "",
+    "answers": [
+      "project reactor",
+      "5+ years of experience in engineering"
+    ],
+    "selected_options": [
+      "project reactor",
+      "5+ years of experience in engineering"
+    ],
+    "options": [
+      "5+ years of experience in engineering, 5+ years of experience in engineering",
+      "project reactor, project reactor"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "safe_fallback"
+    ],
+    "reasons": [
+      "Used fallback source: ['safe_fallback']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you willing to relocate if you are in a different location than where the role is located?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you legally authorized to work in the country for which you are applying?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you willing to relocate if you are in a different location than where the role is located?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you legally authorized to work in the country for which you are applying?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have hands-on experience with AWS services, particularly Amazon Cognito for authentication an",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you consent to receiving AI-assisted recruitment communications regarding this job opportunity?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you comfortable working in a contract-based position?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you open to working in a hybrid or fully onsite role?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "What is your Current Fixed CTC?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "textarea"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "What is your Current Fixed CTC?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "textarea"
+    ],
+    "sources": [
+      "keyword_match"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "What is your current salary?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you located in Bangalore or Willing to relocate to Bangalore?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you located in Bangalore or Willing to relocate to Bangalore?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "What is your current CTC?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "This is a hybrid role based in Bangalore (3 days WFO). Are you currently based in Bangalore or willi",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "What is your current CTC?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "keyword_match"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "This is a hybrid role based in Bangalore (3 days WFO). Are you currently based in Bangalore or willi",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have hands-on experience developing RESTful APIs?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have experience with SQL queries, joins, indexing, and query optimization?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you worked on AI/ML, Generative AI, or LLM-based applications?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you comfortable working from our Jaipur office (Work from Office)?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you independently developed and deployed a Python backend application?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you worked with asynchronous programming in Python?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you used Celery, Redis, Kafka, or RabbitMQ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you worked with AWS, Azure, or any cloud platform?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you worked on production-grade applications or SaaS products?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you have hands-on experience developing RESTful APIs?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you have experience with SQL queries, joins, indexing, and query optimization?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Have you worked on AI/ML, Generative AI, or LLM-based applications?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you comfortable working from our Jaipur office (Work from Office)?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Have you independently developed and deployed a Python backend application?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Have you worked with asynchronous programming in Python?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Have you used Celery, Redis, Kafka, or RabbitMQ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Have you worked with AWS, Azure, or any cloud platform?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Have you worked on production-grade applications or SaaS products?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "hirist",
+    "question": "What is your current and expected CTC: fixed /variable/ESOPs",
+    "answers": [
+      "Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)"
+    ],
+    "selected_options": [
+      "Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)"
+    ],
+    "options": [],
+    "input_types": [
+      "textarea"
+    ],
+    "sources": [
+      "pattern_match"
+    ],
+    "reasons": [
+      "Expected CTC answered with current CTC: Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)",
+      "Expected CTC answered with current CTC: Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)"
+    ]
+  },
+  {
+    "platform": "indeed",
+    "question": "How many years of notice period do you have?",
+    "answers": [
+      "15 Days"
+    ],
+    "selected_options": [
+      "15 Days"
+    ],
+    "options": [
+      "Immediate, 15 Days"
+    ],
+    "input_types": [
+      "select"
+    ],
+    "sources": [
+      "pattern_match"
+    ],
+    "reasons": [
+      "Experience question answered with salary/notice: 15 Days",
+      "Experience question answered with salary/notice: 15 Days"
+    ]
+  },
+  {
+    "platform": "hirist",
+    "question": "What is your current CTC, expected CTC and notice period?",
+    "answers": [
+      "Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)"
+    ],
+    "selected_options": [
+      "Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)"
+    ],
+    "options": [],
+    "input_types": [
+      "textarea"
+    ],
+    "sources": [
+      "pattern_match"
+    ],
+    "reasons": [
+      "Notice period answered with salary: Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)",
+      "Notice period answered with salary: Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)",
+      "Current CTC answered with expected CTC: Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)",
+      "Expected CTC answered with current CTC: Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)",
+      "Current CTC answered with expected CTC: Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)",
+      "Expected CTC answered with current CTC: Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Current Salary (gross annual)",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Current Salary (gross annual)",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "keyword_match"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you currently residing in / willing to relocate to Bengaluru ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you hold a degree in any of the following: BTech / BE / MCA / MTech / MS / MEng ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you currently residing in / willing to relocate to Bengaluru ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you hold a degree in any of the following: BTech / BE / MCA / MTech / MS / MEng ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "What is your current CTC  ?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have experience in Java and Springboot ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have experience in Angular?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "What is your current CTC  ?",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "keyword_match"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you have experience in Java and Springboot ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you have experience in Angular?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you currently residing in Mumbai?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "We follow a 4-days Work from Office and 1-day Work from Home policy each week. Are you comfortable w",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you currently residing in Mumbai?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "We follow a 4-days Work from Office and 1-day Work from Home policy each week. Are you comfortable w",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have Strong understanding of REST APIs, HTTP, internet protocols and API-first design?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you have Strong understanding of REST APIs, HTTP, internet protocols and API-first design?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you at least 18 years of age or older?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you an OCI (Overseas Citizenship of India) Card Holder?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you at least 18 years of age or older?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you an OCI (Overseas Citizenship of India) Card Holder?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you legally authorized to work in the country in which the job you are applying for is located f",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you legally authorized to work in the country in which the job you are applying for is located f",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you currently eligible to work in the country where this role is posted without visa sponsorship",
+    "answers": [
+      "No"
+    ],
+    "selected_options": [
+      "No"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "compliance_no"
+    ],
+    "reasons": [
+      "Work authorization answered NO: No",
+      "Work authorization answered NO: No"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you worked at G-P in the past?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you currently eligible to work in the country where this role is posted without visa sponsorship",
+    "answers": [
+      "No"
+    ],
+    "selected_options": [
+      "No"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "compliance_no"
+    ],
+    "reasons": [
+      "Work authorization answered NO: No",
+      "Work authorization answered NO: No"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Have you worked at G-P in the past?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "?\n\n\n\n\n\n\n\nAre you comfortable working with a 4\u20135-hour overlap with PST (Pacific Standard Time) workin",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "?\n\n\n\n\n\n\n\nAre you comfortable working with a 4\u20135-hour overlap with PST (Pacific Standard Time) workin",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you legally authorized to work in the country you reside?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you legally authorized to work in the country you reside?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Current Salary: Please do not leave this section blank, enter a zero, or a single digit.",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you worked in Endrolment?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Have you worked in Endrolment?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you legally authorized to work in the U.S ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you consent to receiving AI-assisted recruitment communications regarding this job opportunity?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Are you legally authorized to work in the U.S ?",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have formal Java Fullstack Development experience specifically within the range of 6 to 9 yea",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have 5 or more years of hands-on experience utilizing Java 8+, Spring Boot, Angular 7+, and A",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "APPLY ONLY IF YES TO ALL: You hold 6-9 yrs exp, 6+ yrs PF history, match all core skills/degree, and",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you have formal Java Fullstack Development experience specifically within the range of 6 to 9 yea",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you have 5 or more years of hands-on experience utilizing Java 8+, Spring Boot, Angular 7+, and A",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "APPLY ONLY IF YES TO ALL: You hold 6-9 yrs exp, 6+ yrs PF history, match all core skills/degree, and",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Current Fixed Compensation",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Current Fixed Compensation",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "keyword_match"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have mandatory hands-on experience in EMS ,NMS?(element management system ,network management",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you have mandatory hands-on experience in EMS ,NMS?(element management system ,network management",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have recent hands-on experience writing production-level code, in addition to designing softw",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have experience with microservices, API design, event-driven architecture, and distributed sy",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you have recent hands-on experience writing production-level code, in addition to designing softw",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "LinkedIn_Form",
+    "question": "Do you have experience with microservices, API design, event-driven architecture, and distributed sy",
+    "answers": [
+      "Yes"
+    ],
+    "selected_options": [
+      "Yes"
+    ],
+    "options": [
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have strong hands-on experience with Java and Spring Boot?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Current Compensation",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you available for in-person interview in Bangalore?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you able to work the overnight shift from 10:30 pm to 07:30 am IST?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Can you work on call, after hours and weekends, when needed?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Are you open to working hybrid from Bangalore or Pune?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you worked on Property and Casualty or Life and Annuity insurance projects?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Can you join within 45 days?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you built rules or rating logic in OpenL Tablets?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Have you worked on EIS V20?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Current CTC -",
+    "answers": [
+      "2300000"
+    ],
+    "selected_options": [
+      "2300000"
+    ],
+    "options": [],
+    "input_types": [
+      "text"
+    ],
+    "sources": [
+      "js_form_fill"
+    ],
+    "reasons": [
+      "Current CTC answered with expected CTC: 2300000",
+      "Current CTC answered with expected CTC: 2300000"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have strong hands-on experience with React JS?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  },
+  {
+    "platform": "linkedin",
+    "question": "Do you have working experience with Java and Spring Boot or another backend stack?",
+    "answers": [
+      "on",
+      "Yes"
+    ],
+    "selected_options": [
+      "on",
+      "Yes"
+    ],
+    "options": [
+      "on, on",
+      "Yes, No"
+    ],
+    "input_types": [
+      "radio"
+    ],
+    "sources": [
+      "default_rule",
+      "profile_prefilled"
+    ],
+    "reasons": [
+      "Used fallback source: ['default_rule', 'profile_prefilled']"
+    ]
+  }
+]

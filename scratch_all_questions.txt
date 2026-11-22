@@ -1,0 +1,4308 @@
+[1] Q: 
+    Platforms: ['naukri', 'LinkedIn_Form']
+    Answers: ['5+ years of experience in engineering', 'project reactor', '4.5 Years']
+    Selected: ['5+ years of experience in engineering', 'project reactor', '4.5 Years']
+    Options: ['5+ years of experience in engineering, 5+ years of experience in engineering', 'project reactor, project reactor']
+    Input Types: ['text', 'radio']
+    Sources: ['pattern_match', 'safe_fallback']
+
+[2] Q: ?
+
+
+
+
+
+
+
+Are you comfortable working with a 4–5-hour overlap with PST (Pacific Standard Time) workin
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[3] Q: AI Experience? Which all AI Tools you are using? -
+    Platforms: ['naukri']
+    Answers: ['Yes, worked with GPT APIs and LangChain']
+    Selected: ['Yes, worked with GPT APIs and LangChain']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[4] Q: AI development experience?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[5] Q: APPLY ONLY IF YES TO ALL: You hold 6-9 yrs exp, 6+ yrs PF history, match all core skills/degree, and
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[6] Q: AWS Experience?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[7] Q: Address Line 1
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bengaluru, Karnataka']
+    Selected: ['Bengaluru, Karnataka']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[8] Q: Address Line 2
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Karnataka, India']
+    Selected: ['Karnataka, India']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[9] Q: Address Type
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Home']
+    Selected: ['Home']
+    Input Types: ['select-universal-fallback']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[10] Q: All applicants are invited to complete this section. The information you provide will allow us to monitor the effectiveness of our policies and procedures, and enable us to conform to equal opportunities legislation. In providing this information, you consent to the information given below to be used for monitoring the effectiveness of equal opportunities policies.
+
+This information is confidential and only used for internal statistical purposes.
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Male']
+    Selected: ['Male']
+    Input Types: ['select-self-id']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[11] Q: Any experience into Order management/ Critical Scale Services/ Payment / Claims / Ads or PR?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[12] Q: Are you a previous employee of Aptiv as contractor full time
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[13] Q: Are you able to work in office 5-days a week in adherance to our RTO (return to office) policy?
+    Platforms: ['linkedin']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['select']
+    Sources: ['js_form_fill']
+
+[14] Q: Are you able to work in office 5-days a week in adherance to our RTO (return to office) policy?*
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['select']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[15] Q: Are you able to work the overnight shift from 10:30 pm to 07:30 am IST?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[16] Q: Are you an OCI (Overseas Citizenship of India) Card Holder?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[17] Q: Are you at least 18 years of age or older?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[18] Q: Are you authorized to work in India?
+    Platforms: ['indeed']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[19] Q: Are you available for Face 2 Face drive at Hyderabad location on 28th Nov-2026 if yes call - 7709618055 and get you r profile screened
+    Platforms: ['hirist']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[20] Q: Are you available for Saturday for virtual Interview please confirmed slot is 10-5pm
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[21] Q: Are you available for in-person interview in Bangalore?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[22] Q: Are you available for the Face-to-Face Interview on 21st Nov'26 at our office location in Delhi?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No, Skip this question']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[23] Q: Are you available to attend the Client interview in face-to-face (F2F) mode ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[24] Q: Are you comfortable commuting to this job's location?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[25] Q: Are you comfortable completing a hands-on coding assessment as part of the interview process in 48-hours timeline?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[26] Q: Are you comfortable for 4 days work from office?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No, Skip this question']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[27] Q: Are you comfortable with 6-12 months remote contract position?
+    Platforms: ['linkedin']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[28] Q: Are you comfortable working from our HSR Layout, Bangalore office 5 days a week and visiting the office for the final interview?
+    Platforms: ['hirist']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['checkbox']
+    Sources: ['pattern_match']
+
+[29] Q: Are you comfortable working from our Jaipur office (Work from Office)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[30] Q: Are you comfortable working in Agile teams (Scrum or Kanban)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[31] Q: Are you comfortable working in a contract-based position?
+    Platforms: ['linkedin']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[32] Q: Are you comfortable working in an onsite setting?
+    Platforms: ['linkedin']
+    Answers: ['on']
+    Selected: ['on']
+    Options: ['on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled']
+
+[33] Q: Are you comfortable working onsite, 5 days a week?
+    Platforms: ['linkedin']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[34] Q: Are you comfortable workings in 5 Days as work from office?
+    Platforms: ['hirist']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[35] Q: Are you currently based in Mumbai and willing to work full-time from our Prabhadevi office?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[36] Q: Are you currently based in, or willing to relocate to, Bangalore, Kolkata or Chennai?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'pattern_match']
+
+[37] Q: Are you currently bound by non-compete agreements with your current or previous employers that would
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[38] Q: Are you currently eligible to work in the country where this role is posted without visa sponsorship
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[39] Q: Are you currently employed by Nielsen or have you previously worked for the company as an employee,
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[40] Q: Are you currently in Bangalore and available for an F2F interview?
+    Platforms: ['hirist']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[41] Q: Are you currently living in Noida or nearby location?
+    Platforms: ['hirist']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[42] Q: Are you currently living in Pune?
+    Platforms: ['hirist']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[43] Q: Are you currently living in or ready to relocate to Bengaluru ?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[44] Q: Are you currently living in or ready to relocate to Pune ?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[45] Q: Are you currently located or ready to relocate to Delhi/NCR?
+    Platforms: ['naukri']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[46] Q: Are you currently residing in / willing to relocate to Bengaluru ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[47] Q: Are you currently residing in Bengaluru or willing to relocate to Bengaluru?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No', 'Yes, No, Skip this question']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[48] Q: Are you currently residing in Bengaluru, Karnataka or willing to relocate to Bengaluru, Karnataka?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[49] Q: Are you currently residing in Delhi / NCR or willing to relocate to Delhi / NCR?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No, Skip this question']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[50] Q: Are you currently residing in Gurugram or willing to relocate to Gurugram?
+    Platforms: ['hirist']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[51] Q: Are you currently residing in Gurugram, Haryana or willing to relocate to Gurugram, Haryana?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No, Skip this question']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[52] Q: Are you currently residing in Hyderabad or willing to relocate to Hyderabad?
+    Platforms: ['naukri', 'hirist']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[53] Q: Are you currently residing in Mumbai?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[54] Q: Are you currently residing in New Delhi or willing to relocate to New Delhi?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No, Skip this question']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[55] Q: Are you currently residing in Noida or willing to relocate to Noida?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No, Skip this question']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[56] Q: Are you currently residing in Pune or willing to relocate to Pune?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No', 'Yes, No, Skip this question']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[57] Q: Are you currently working in an AI Engineer, Agentic AI Engineer, AI/ML Engineer or AI-First role where 70% of your time is spent on coding?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[58] Q: Are you fine with any of these location Hyderabad / Bangalore / Pune / Chennai -work location as it is Hybrid 3 days work from office.
+    Platforms: ['hirist']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['checkbox']
+    Sources: ['pattern_match']
+
+[59] Q: Are you legally authorized to work in the U.S ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[60] Q: Are you legally authorized to work in the country for which you are applying?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[61] Q: Are you legally authorized to work in the country in which the job you are applying for is located f
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[62] Q: Are you legally authorized to work in the country you reside?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[63] Q: Are you legally authorized to work in the listed work location?
+    Platforms: ['linkedin']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['select-location']
+    Sources: ['js_form_fill']
+
+[64] Q: Are you legally authorized to work in the listed work location?*
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['select']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[65] Q: Are you legally permitted to work in the country where this job is located?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['select-universal-fallback']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[66] Q: Are you located in Bangalore or Willing to relocate to Bangalore?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[67] Q: Are you okay with 5 days on site work mode ?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[68] Q: Are you open to relocate? If yes, please mention your preferred location.
+    Platforms: ['linkedin']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[69] Q: Are you open to working hybrid from Bangalore or Pune?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[70] Q: Are you open to working in a hybrid or fully onsite role?
+    Platforms: ['linkedin']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[71] Q: Are you open to:
+    Platforms: ['naukri']
+    Answers: ['Full-time']
+    Selected: ['Full-time']
+    Options: ['Full-time, Project-based (contract), Both']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[72] Q: Are you open to: Full-time / Project-based (contract) / Both
+    Platforms: ['naukri']
+    Answers: ['Full-time']
+    Selected: ['Full-time']
+    Options: ['Full-time, Project-based, Both']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[73] Q: Are you ready to join Immediate ?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[74] Q: Are you willing to relocate if you are in a different location than where the role is located?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[75] Q: Are you willing to work from Hyderabad and available for Face-to-Face interview?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[76] Q: Are you willing to work in a hybrid model that requires 3 days per week onsite in the office?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[77] Q: Are you working in a product based company?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[78] Q: As a global company, English is essential for daily communication. How would you rate your English language proficiency?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Advanced (C1/C2) – I can speak, write, and understand English fluently.']
+    Selected: ['Advanced (C1/C2) – I can speak, write, and understand English fluently.']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[79] Q: Available Saturday (14th Nov'26) for first round of virtual interview?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[80] Q: Available for F2F discussion ?
+    Platforms: ['naukri']
+    Answers: ['Any weekday - flexible timing']
+    Selected: ['Any weekday - flexible timing']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[81] Q: Available for Face to Face Interview in Bangalore?
+    Platforms: ['naukri']
+    Answers: ['27th Oct,Tuesday; 28th Oct,Wednesday; Not Available']
+    Selected: ['27th Oct,Tuesday; 28th Oct,Wednesday; Not Available']
+    Options: ['27th Oct,Tuesday, 28th Oct,Wednesday, Not Available, Skip this question']
+    Input Types: ['checkbox']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[82] Q: Available for Face to Face Interview on this Saturday 21st Sep? (One round Interview)
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[83] Q: Available for In Person Interview on Saturday - 21 Nov 26
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[84] Q: Available time for In Person Interview on Saturday ( 21 Nov 26) ( Mention the Timings )
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[85] Q: Briefly describe a production-grade application you built or significantly contributed to. What was the scale and your specific role?
+    Platforms: ['linkedin']
+    Answers: ['At Everbridge, I architected and built an event-driven notification dispatch pipeline using Java 21, Spring Boot, and Apache Kafka handling over 10M alerts daily. My role was backend lead: designed the multi-AZ deployment on AWS ECS/EKS, PostgreSQL with read replicas, Redis caching for recipient state (<5ms latency), and implemented Transactional Outbox pattern with idempotent consumers to guarantee zero message loss.']
+    Selected: ['At Everbridge, I architected and built an event-driven notification dispatch pipeline using Java 21, Spring Boot, and Apache Kafka handling over 10M alerts daily. My role was backend lead: designed the multi-AZ deployment on AWS ECS/EKS, PostgreSQL with read replicas, Redis caching for recipient state (<5ms latency), and implemented Transactional Outbox pattern with idempotent consumers to guarantee zero message loss.']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill']
+
+[86] Q: Can you come for In-Person Interview ?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[87] Q: Can you join within 45 days?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[88] Q: Can you work on call, after hours and weekends, when needed?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[89] Q: City
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bangalore Urban, Karnataka, India', 'Bengaluru']
+    Selected: ['Bangalore Urban, Karnataka, India', 'Bengaluru']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'js_form_fill', 'keyword_match']
+
+[90] Q: Company
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['DSC VIT Bhopal']
+    Selected: ['DSC VIT Bhopal']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[91] Q: Confirmed
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Checked']
+    Selected: ['Checked']
+    Options: ['Confirmed']
+    Input Types: ['checkbox']
+    Sources: ['rule']
+
+[92] Q: Consent to use of Automated Employment Decision Tools
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Enter language for opt-in consent/acknowledgement']
+    Selected: ['Enter language for opt-in consent/acknowledgement']
+    Input Types: ['select-acknowledgment']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[93] Q: Country
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['India']
+    Selected: ['India']
+    Input Types: ['text', 'select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[94] Q: County
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bangalore Urban']
+    Selected: ['Bangalore Urban']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[95] Q: Cover letter
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['With 4+ years of hands-on experience in Java, Spring Boot, React.js, and microservices, I am excited to apply for this role. I have successfully delivered scalable backend systems and AI-powered features at Fiserv. I am currently serving a notice period and can join within 15 days.']
+    Selected: ['With 4+ years of hands-on experience in Java, Spring Boot, React.js, and microservices, I am excited to apply for this role. I have successfully delivered scalable backend systems and AI-powered features at Fiserv. I am currently serving a notice period and can join within 15 days.']
+    Input Types: ['textarea']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[96] Q: Currency
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['British Pound (GBP)']
+    Selected: ['British Pound (GBP)']
+    Input Types: ['select-universal-fallback']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[97] Q: Current CTC -
+    Platforms: ['linkedin']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[98] Q: Current Company
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Everbridge']
+    Selected: ['Everbridge']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[99] Q: Current Compensation
+    Platforms: ['linkedin']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[100] Q: Current Employer
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Everbridge']
+    Selected: ['Everbridge']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[101] Q: Current Fixed Compensation
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[102] Q: Current Job Mode
+    Platforms: ['linkedin']
+    Answers: ['current job mode']
+    Selected: ['current job mode']
+    Options: ['current job mode, current job mode, current job mode, current job mode']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled']
+
+[103] Q: Current Location
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[104] Q: Current Location , Hyderabad?
+    Platforms: ['naukri']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[105] Q: Current Notice Period
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Less than 15 Days']
+    Selected: ['Less than 15 Days']
+    Input Types: ['select-notice-period']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[106] Q: Current Payroll company? As per Aadhar,First Name:Middle name: Last Name:
+    Platforms: ['naukri']
+    Answers: ['Everbridge']
+    Selected: ['Everbridge']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[107] Q: Current Salary
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[108] Q: Current Salary (gross annual)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[109] Q: Current Salary: Please do not leave this section blank, enter a zero, or a single digit.
+    Platforms: ['linkedin']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[110] Q: Current Unvested Options/RSU value
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['0']
+    Selected: ['0']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[111] Q: Current Variable Compensation
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['0']
+    Selected: ['0']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[112] Q: Current location
+    Platforms: ['naukri']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[113] Q: Data Structures & Algorithms (DSA)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['9']
+    Selected: ['9']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[114] Q: Date of Birth
+    Platforms: ['naukri', 'linkedin', 'LinkedIn_Form']
+    Answers: ['17/12/2000', '12/17/2000']
+    Selected: ['17/12/2000', '12/17/2000']
+    Input Types: ['text', 'date']
+    Sources: ['pattern_match', 'js_form_fill', 'keyword_match']
+
+[115] Q: Describe one architecture decision you owned. What options did you weigh, what did you choose, and what trade-off would you make differently today?
+    Platforms: ['linkedin']
+    Answers: ['Experienced Software Engineer with 4+ years in backend and full-stack development, microservices, cloud systems, and scalable architectures.']
+    Selected: ['Experienced Software Engineer with 4+ years in backend and full-stack development, microservices, cloud systems, and scalable architectures.']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill']
+
+[116] Q: Description
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Full-stack development using Java Spring Boot microservices with React frontend on AWS cloud infrastructure']
+    Selected: ['Full-stack development using Java Spring Boot microservices with React frontend on AWS cloud infrastructure']
+    Input Types: ['textarea']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[117] Q: Do you consent to receiving AI-assisted recruitment communications regarding this job opportunity?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[118] Q: Do you currently have the legal right to work in the country where the job is based?
+Please select the option that best describes your situation
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Authorized to work now and in the future, no employer sponsorship required.']
+    Selected: ['Authorized to work now and in the future, no employer sponsorship required.']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[119] Q: Do you currently reside in the country where this role is based?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[120] Q: Do you have 2+ years of experience building complex integrations in workforce management, payroll or other HR platforms?
+    Platforms: ['linkedin']
+    Answers: ['1-5 years']
+    Selected: ['1-5 years']
+    Input Types: ['select-universal-fallback']
+    Sources: ['js_form_fill']
+
+[121] Q: Do you have 2+ years of experience with Integration technologies and protocols such as HTTPS, FTP, SFTP, SOAP, REST, and JDBC?
+    Platforms: ['linkedin']
+    Answers: ['1-5 years']
+    Selected: ['1-5 years']
+    Input Types: ['select-universal-fallback']
+    Sources: ['js_form_fill']
+
+[122] Q: Do you have 2+ years of in-depth, hands-on experience with technical platforms such as Workato, Boomi, Jitterbit, or SnapLogic (any one)?
+    Platforms: ['linkedin']
+    Answers: ['1-5 years']
+    Selected: ['1-5 years']
+    Input Types: ['select-universal-fallback']
+    Sources: ['js_form_fill']
+
+[123] Q: Do you have 5 or more years of hands-on experience utilizing Java 8+, Spring Boot, Angular 7+, and A
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[124] Q: Do you have Experience in Linux?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[125] Q: Do you have Experience in MQTT (Message queue Telementry Transport)?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[126] Q: Do you have Strong understanding of REST APIs, HTTP, internet protocols and API-first design?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[127] Q: Do you have UAN and PF Account with all the companies?If no PF, do you have bank statements?
+    Platforms: ['naukri']
+    Answers: ['Yes, I can give bank statement for last 5 years']
+    Selected: ['Yes, I can give bank statement for last 5 years']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[128] Q: Do you have an experience in Microservices?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[129] Q: Do you have an experience in Multithreading?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[130] Q: Do you have any offers in hand? If yes, please share the offered CTC and expected joining date.
+    Platforms: ['hirist']
+    Answers: ['05 Dec 2026']
+    Selected: ['05 Dec 2026']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[131] Q: Do you have any outside business activity(ies) (advisory, consulting, or board roles, or side busine
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[132] Q: Do you have any personal or family relationships with employees, contractors, suppliers, or clients
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[133] Q: Do you have exp using APM and diagnostic tools Grafana, dynatrace, Fiddler, browser developer tools, platform monitoring solutions.?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[134] Q: Do you have experience in AI Assisted Development?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[135] Q: Do you have experience in Angular?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[136] Q: Do you have experience in Java and Springboot ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[137] Q: Do you have experience in Python?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[138] Q: Do you have experience in developing a product from Scratch
+    Platforms: ['naukri']
+    Answers: ['yes']
+    Selected: ['yes']
+    Options: ['yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[139] Q: Do you have experience with SQL queries, joins, indexing, and query optimization?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[140] Q: Do you have experience with microservices, API design, event-driven architecture, and distributed sy
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[141] Q: Do you have experience writing unit tests with JUnit (TDD or BDD)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[142] Q: Do you have formal Java Fullstack Development experience specifically within the range of 6 to 9 yea
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[143] Q: Do you have hands-on experience building RESTful APIs and microservices with Spring Boot or Spring Cloud?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[144] Q: Do you have hands-on experience developing RESTful APIs?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[145] Q: Do you have hands-on experience using AI coding assistants (Codex, Cursor, Claude) and Agentic workflows?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[146] Q: Do you have hands-on experience with AWS services, particularly Amazon Cognito for authentication an
+    Platforms: ['linkedin']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[147] Q: Do you have hands-on experience with AWS, Azure or GCP
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[148] Q: Do you have hands-on experience with Apache Kafka and Caching / Redis? (Please specify years of experience for each)
+    Platforms: ['hirist']
+    Answers: ['Apache Kafka: 4.5 Years, Redis: 4.5 Years']
+    Selected: ['Apache Kafka: 4.5 Years, Redis: 4.5 Years']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[149] Q: Do you have hands-on experience with Java, Spring Boot, and GenAI/LLM?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[150] Q: Do you have mandatory hands-on experience in EMS ,NMS?(element management system ,network management
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[151] Q: Do you have recent hands-on experience writing production-level code, in addition to designing softw
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[152] Q: Do you have strong hands-on experience with Java and Spring Boot?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[153] Q: Do you have strong hands-on experience with React JS?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[154] Q: Do you have working experience with Java and Spring Boot or another backend stack?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[155] Q: Do you hold a degree in any of the following: BTech / BE / MCA / MTech / MS / MEng ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[156] Q: Do you know anyone currently working at Postman?
+    Platforms: ['linkedin']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['select']
+    Sources: ['js_form_fill']
+
+[157] Q: Do you know anyone currently working at Postman?*
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['select']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[158] Q: Do you now or in the future require visa sponsorship to continue working in the country where this r
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[159] Q: Do you or a close family member have any financial interest in an Endava competitor, supplier, or cl
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[160] Q: Earliest start date
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['12/05/2026']
+    Selected: ['12/05/2026']
+    Input Types: ['date']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[161] Q: Education Degree
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bachelor of Technology', 'Bachelor']
+    Selected: ['Bachelor of Technology', 'Bachelor']
+    Input Types: ['select-education']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[162] Q: Education Field of Study
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Computer Engineering', 'Computer Science']
+    Selected: ['Computer Engineering', 'Computer Science']
+    Input Types: ['select-discipline']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[163] Q: Email address*
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['siddhant3646@gmail.com']
+    Selected: ['siddhant3646@gmail.com']
+    Options: ['siddhant3646@gmail.com']
+    Input Types: ['select']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[164] Q: Email*
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['siddhant3646@gmail.com']
+    Selected: ['siddhant3646@gmail.com']
+    Input Types: ['select']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[165] Q: Embedded calendar
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Me']
+    Selected: ['Me']
+    Input Types: ['custom-dropdown']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[166] Q: Expected CTC
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[167] Q: Expected CTC -
+    Platforms: ['linkedin']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[168] Q: Expected CTC?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[169] Q: Expected Compensation
+    Platforms: ['linkedin']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'js_form_fill']
+
+[170] Q: Expected Salary
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[171] Q: Experience in API design, microservices or modular services, dependency injection, asynchronous programming, design patterns and SOLID principles.
+    Platforms: ['linkedin']
+    Answers: ['Yes, designed scalable systems with microservices and event-driven architecture']
+    Selected: ['Yes, designed scalable systems with microservices and event-driven architecture']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'js_form_fill']
+
+[172] Q: Experience in Years
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[173] Q: Experience on Terraform / Terragrunt?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[174] Q: First name
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Siddhant']
+    Selected: ['Siddhant']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[175] Q: Follow Prozo to stay up to date with their page
+    Platforms: ['linkedin']
+    Answers: ['Follow Prozo to stay up to date with their page']
+    Selected: ['Follow Prozo to stay up to date with their page']
+    Input Types: ['checkbox']
+    Sources: ['profile_prefilled']
+
+[176] Q: From
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['June']
+    Selected: ['June']
+    Input Types: ['select-experience-date']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[177] Q: From Year
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2020']
+    Selected: ['2020']
+    Input Types: ['select-experience-date']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[178] Q: Gender
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Male']
+    Selected: ['Male']
+    Input Types: ['select-self-id']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[179] Q: Have u registered with TCS already?Please mention the mail id u used with TCS??
+    Platforms: ['naukri']
+    Answers: ['No']
+    Selected: ['No']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[180] Q: Have you been employed by Okta, Inc. or any of its subsidiaries in the past?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[181] Q: Have you been referred by another G-P employee within the last 12 months?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[182] Q: Have you built complete RESTful APIs/Microservices from scratch, and how many years of experience do you have with Spring Security / JWT?
+    Platforms: ['hirist']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[183] Q: Have you built or integrated LLM / RAG / Generative AI workflows in a production or hands-on project?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[184] Q: Have you built rules or rating logic in OpenL Tablets?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[185] Q: Have you completed the following level of education: Bachelor's Degree?
+    Platforms: ['linkedin']
+    Answers: ['on']
+    Selected: ['on']
+    Options: ['on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled']
+
+[186] Q: Have you ever improved a product metric (conversion, latency, drop-offs)? What did you change technically?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[187] Q: Have you got experience with Data Engineering tools, frameworks, and technologies?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[188] Q: Have you independently developed and deployed a Python backend application?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[189] Q: Have you independently owned a feature from development to production
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[190] Q: Have you received TCS Offer letter(TCS Offer released)before?
+    Platforms: ['naukri']
+    Answers: ['No']
+    Selected: ['No']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[191] Q: Have you used Celery, Redis, Kafka, or RabbitMQ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[192] Q: Have you worked at G-P in the past?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[193] Q: Have you worked hands-on with CNN, YOLOv5/v8, OCR, ReID, or RNN models?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[194] Q: Have you worked in Endrolment?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[195] Q: Have you worked on AI/ML, Generative AI, or LLM-based applications?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[196] Q: Have you worked on Distributed Systems? Briefly explain your project
+    Platforms: ['naukri']
+    Answers: ['4 Years']
+    Selected: ['4 Years']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[197] Q: Have you worked on EIS V20?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[198] Q: Have you worked on Property and Casualty or Life and Annuity insurance projects?
+    Platforms: ['linkedin']
+    Answers: ['Yes', 'on']
+    Selected: ['Yes', 'on']
+    Options: ['Yes, No', 'on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled', 'default_rule']
+
+[199] Q: Have you worked on a scale production system that you deployed for above 1 lac users . Please describe
+    Platforms: ['linkedin']
+    Answers: ['For scaling a Notification System: scale stateless API instances horizontally behind load balancers, partition data via consistent hashing, and apply Asynchronous event queues (Kafka/SQS), priority queues for critical alerts, user notification preference service, and third-party delivery providers (FCM/APNS/SendGrid) with exponential retries.']
+    Selected: ['For scaling a Notification System: scale stateless API instances horizontally behind load balancers, partition data via consistent hashing, and apply Asynchronous event queues (Kafka/SQS), priority queues for critical alerts, user notification preference service, and third-party delivery providers (FCM/APNS/SendGrid) with exponential retries.']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill']
+
+[200] Q: Have you worked on production-grade applications or SaaS products?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[201] Q: Have you worked with AWS, Azure, or any cloud platform?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[202] Q: Have you worked with Embedded Linux, Yocto, CMake, and cross-compilation toolchains?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[203] Q: Have you worked with Nielsen in the past ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[204] Q: Have you worked with asynchronous programming in Python?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[205] Q: Headline
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Software Engineer 2 (SDE-2) | Java, Spring Boot, React, Node.js, AWS']
+    Selected: ['Software Engineer 2 (SDE-2) | Java, Spring Boot, React, Node.js, AWS']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[206] Q: Highest Qualification Held
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['B.E.']
+    Selected: ['B.E.']
+    Input Types: ['select-education']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[207] Q: How did you hear about this job?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['LinkedIn']
+    Selected: ['LinkedIn']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[208] Q: How did you hear about this vacancy?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Job Boards']
+    Selected: ['Job Boards']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[209] Q: How do you decide between speed vs scalability in a startup?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[210] Q: How do you use AI coding tools like Claude Code in your work? Describe your setup and how you make sure the code they produce is well-built and well-tested.
+    Platforms: ['linkedin']
+    Answers: ['Yes, worked with GPT APIs and LangChain']
+    Selected: ['Yes, worked with GPT APIs and LangChain']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill']
+
+[211] Q: How long that codebase has been running
+    Platforms: ['naukri']
+    Answers: ['Under 1 year']
+    Selected: ['Under 1 year']
+    Options: ['Under 1 year, 1 to 3 years, 3+ years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[212] Q: How long that codebase has been running:
+    Platforms: ['naukri']
+    Answers: ['Under 1 year']
+    Selected: ['Under 1 year']
+    Options: ['Under 1 year, 1 to 3 years, 3+ years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[213] Q: How many years Experience in object-oriented programming experience in at least one major language (Java, Python, C# or equivalent)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[214] Q: How many years of 3 experience do you currently have (in Years)?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['number']
+    Sources: ['pattern_match']
+
+[215] Q: How many years of Engineering experience do you currently have?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[216] Q: How many years of Experience in MQTT?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[217] Q: How many years of Experience in Multithreading and Design patterns?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[218] Q: How many years of IT Services and IT Consulting experience do you currently have?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[219] Q: How many years of Information Technology experience do you currently have?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[220] Q: How many years of Java development experience do you have?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[221] Q: How many years of Overall experience do you have?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[222] Q: How many years of exp you have as a Full stack developer ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[223] Q: How many years of exp you have in Python ?
+    Platforms: ['hirist']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[224] Q: How many years of experience do you currently have working on MSSQL/MySQL/PostgreSQL?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[225] Q: How many years of experience do you currently have working on React?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[226] Q: How many years of experience do you have as Java Developer ?
+    Platforms: ['naukri']
+    Answers: ['3-6 years']
+    Selected: ['3-6 years']
+    Options: ['No experience, <3 years, 3-6 years, 6-7 years, 7-8 years, 8-9 years, 9-10 years, >10 years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[227] Q: How many years of experience do you have in .NET Core (in Years)?
+    Platforms: ['hirist']
+    Answers: ['4.2']
+    Selected: ['4.2']
+    Input Types: ['number']
+    Sources: ['fingerprint']
+
+[228] Q: How many years of experience do you have in AI Integration?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[229] Q: How many years of experience do you have in AI tool Claude/Cursor ?
+    Platforms: ['naukri']
+    Answers: ['3-6 years']
+    Selected: ['3-6 years']
+    Options: ['No experience, <3 years, 3-6 years, 6-8 years, 8-10 years, 10-12 years, >12 years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[230] Q: How many years of experience do you have in AWS Cloud ?
+    Platforms: ['naukri']
+    Answers: ['3-6 years']
+    Selected: ['3-6 years']
+    Options: ['No experience, <3 years, 3-6 years, 6-8 years, 8-10 years, 10-12 years, >12 years', 'No experience, <3 years, 3-6 years, 6-8 years, 8-10 years, 10-12 years, 12-13 years, >13 years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[231] Q: How many years of experience do you have in AWS/Azure/GCP Cloud?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[232] Q: How many years of experience do you have in Actimize?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[233] Q: How many years of experience do you have in Agentic AI / GenAI tools (in Years)?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['number']
+    Sources: ['pattern_match']
+
+[234] Q: How many years of experience do you have in Android Development?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[235] Q: How many years of experience do you have in Android SDK?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[236] Q: How many years of experience do you have in Angular 15+?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[237] Q: How many years of experience do you have in Appian?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[238] Q: How many years of experience do you have in Asp.net?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[239] Q: How many years of experience do you have in Aws Devops?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[240] Q: How many years of experience do you have in Azure (in Years)?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['number']
+    Sources: ['pattern_match']
+
+[241] Q: How many years of experience do you have in Azure Synapse?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[242] Q: How many years of experience do you have in Azure?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[243] Q: How many years of experience do you have in Backend Development?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years', '4.5 Years']
+    Selected: ['4.2 Years', '4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[244] Q: How many years of experience do you have in Banking Sector ?
+    Platforms: ['naukri']
+    Answers: ['3-6 years']
+    Selected: ['3-6 years']
+    Options: ['No experience, <3 years, 3-6 years, 6-7 years, 7-8 years, 8-9 years, 9-10 years, >10 years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[245] Q: How many years of experience do you have in Banking Sector?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[246] Q: How many years of experience do you have in C#?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years', '4.5 Years']
+    Selected: ['4.2 Years', '4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[247] Q: How many years of experience do you have in C?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[248] Q: How many years of experience do you have in Cloud Computing?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[249] Q: How many years of experience do you have in Core Java Development?
+    Platforms: ['naukri']
+    Answers: ['1 - 2 years']
+    Selected: ['1 - 2 years']
+    Options: ['1 - 2 years, 3 - 4 years, 5+ years']
+    Input Types: ['checkbox']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[250] Q: How many years of experience do you have in Cssa Certified?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[251] Q: How many years of experience do you have in Cuda?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[252] Q: How many years of experience do you have in Dagger or Hilt?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[253] Q: How many years of experience do you have in Databricks Engineer?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[254] Q: How many years of experience do you have in Design Patterns?
+    Platforms: ['naukri']
+    Answers: ['4 - 5+ years']
+    Selected: ['4 - 5+ years']
+    Options: ['1 - 2 years, 3 - 4 years, 4 - 5+ years']
+    Input Types: ['checkbox']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[255] Q: How many years of experience do you have in Embedded Software Development?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[256] Q: How many years of experience do you have in Firebase Crashlytics?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[257] Q: How many years of experience do you have in Gen AI?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[258] Q: How many years of experience do you have in Git Hub copilot
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[259] Q: How many years of experience do you have in Golang Development ?
+    Platforms: ['naukri']
+    Answers: ['3-6 years']
+    Selected: ['3-6 years']
+    Options: ['No experience, <3 years, 3-6 years, 6-8 years, 8-10 years, 10-12 years, >12 years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[260] Q: How many years of experience do you have in IBM WebSphere Application Server Administration?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[261] Q: How many years of experience do you have in Ibm Websphere Application Server V0?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[262] Q: How many years of experience do you have in Image Processing?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[263] Q: How many years of experience do you have in JUnit?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[264] Q: How many years of experience do you have in Java 17?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[265] Q: How many years of experience do you have in Java Backend Development?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[266] Q: How many years of experience do you have in Java Development?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[267] Q: How many years of experience do you have in Java/J2EE?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[268] Q: How many years of experience do you have in Java?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[269] Q: How many years of experience do you have in Javascript?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[270] Q: How many years of experience do you have in Jetpack Compose?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[271] Q: How many years of experience do you have in Kafka?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[272] Q: How many years of experience do you have in Laravel?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[273] Q: How many years of experience do you have in Linux?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years', '4.5 Years']
+    Selected: ['4.2 Years', '4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[274] Q: How many years of experience do you have in Microservices Architecture?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[275] Q: How many years of experience do you have in Networking?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[276] Q: How many years of experience do you have in Node.Js?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[277] Q: How many years of experience do you have in O9?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[278] Q: How many years of experience do you have in OOPS?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[279] Q: How many years of experience do you have in PHP?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[280] Q: How many years of experience do you have in PRPC?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[281] Q: How many years of experience do you have in Payment Domain?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[282] Q: How many years of experience do you have in Payment?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[283] Q: How many years of experience do you have in Payments?
+    Platforms: ['naukri']
+    Answers: ['2 Years']
+    Selected: ['2 Years']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[284] Q: How many years of experience do you have in Pega Development?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[285] Q: How many years of experience do you have in Point of sale?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[286] Q: How many years of experience do you have in Product Owner?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[287] Q: How many years of experience do you have in Product Ownership?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[288] Q: How many years of experience do you have in Python?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[289] Q: How many years of experience do you have in Quadient Inspire?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[290] Q: How many years of experience do you have in REST APIs?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[291] Q: How many years of experience do you have in React ?
+    Platforms: ['naukri']
+    Answers: ['4-6 years']
+    Selected: ['4-6 years']
+    Options: ['No experience, <2 years, 2-4 years, 4-6 years, 6-8 years, 8-9 years, >9 years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[292] Q: How many years of experience do you have in React.Js?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[293] Q: How many years of experience do you have in React?
+    Platforms: ['naukri', 'hirist']
+    Answers: ['4', '4.5 Years']
+    Selected: ['4', '4.5 Years']
+    Input Types: ['text', 'textarea']
+    Sources: ['pattern_match']
+
+[294] Q: How many years of experience do you have in Rest Api Design?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[295] Q: How many years of experience do you have in Rust?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[296] Q: How many years of experience do you have in SDET?
+    Platforms: ['naukri']
+    Answers: ['0 Years']
+    Selected: ['0 Years']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[297] Q: How many years of experience do you have in SDLC?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[298] Q: How many years of experience do you have in Shell Scripting?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[299] Q: How many years of experience do you have in Software Development?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[300] Q: How many years of experience do you have in Spring Boot,Microservices?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[301] Q: How many years of experience do you have in Supply Chain?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[302] Q: How many years of experience do you have in Typescript and Javascript ?
+    Platforms: ['naukri']
+    Answers: ['4-6 years']
+    Selected: ['4-6 years']
+    Options: ['No experience, <2 years, 2-4 years, 4-6 years, 6-8 years, 8-9 years, >9 years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[303] Q: How many years of experience do you have in Typescript?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[304] Q: How many years of experience do you have in a Solution Architect, Technical Lead, or equivalent senior engineering role, with ownership of system architecture?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[305] Q: How many years of experience do you have in architecting and deploying cloud API-based microservices?
+    Platforms: ['naukri']
+    Answers: ['3+ years']
+    Selected: ['3+ years']
+    Options: ['8+ years, 5+ years, 3+ years, Less than 3 years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[306] Q: How many years of experience do you have in c++?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[307] Q: How many years of experience do you have in gpu?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[308] Q: How many years of experience do you have in medical image?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[309] Q: How many years of experience do you have in model quantization, pruning, and conversion (ONNX, TFLite, TensorRT)?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[310] Q: How many years of experience do you have in observability?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[311] Q: How many years of experience do you have in performance Engineering?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[312] Q: How many years of experience do you have in personally building and deploying Agents or Multi-Agent Systems in production?
+    Platforms: ['naukri']
+    Answers: ['3 +']
+    Selected: ['3 +']
+    Options: ['0-1, 3 +, 2-3']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[313] Q: How many years of experience do you have in python development?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[314] Q: How many years of experience do you have in retail / Ecommerce domain?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[315] Q: How many years of experience do you have in team management?
+    Platforms: ['naukri']
+    Answers: ['No experience', '3-6 years']
+    Selected: ['No experience', '3-6 years']
+    Options: ['No experience, <3 years, 3-6 years, 6-7 years, 7-8 years, 8-9 years, 9-10 years, >10 years, Skip this question', 'No experience, <3 years, 3-6 years, 6-8 years, 8-10 years, 10-12 years, >12 years']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[316] Q: How many years of experience do you have with GStreamer, OpenCV, or other video/image processing frameworks?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[317] Q: How many years of experience do you have with LangGraph/CrewAI/AutoGen/MCP?
+    Platforms: ['naukri']
+    Answers: ['3 +']
+    Selected: ['3 +']
+    Options: ['0-1, 3 +, 2-3']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[318] Q: How many years of experience do you have with React?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[319] Q: How many years of experience do you have with performance testing and APM Tools such as LoadRunner, NeoLoad, JMeter, k6, Grafana, Dynatrace.?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[320] Q: How many years of experience do you hold?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[321] Q: How many years of experience in AWS
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[322] Q: How many years of experience in Gen AI ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[323] Q: How many years of experience in Python
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[324] Q: How many years of experience in frontend technologies? What are they?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[325] Q: How many years of experience you have in AI Engineer ?
+    Platforms: ['hirist']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[326] Q: How many years of experience you have in Gen AI ?
+    Platforms: ['hirist']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[327] Q: How many years of experience you have in RAG ?
+    Platforms: ['hirist']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[328] Q: How many years of experience you have in kafka?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[329] Q: How many years of experience you have in personally building AI Agent or Multi-Agent solution?
+    Platforms: ['naukri']
+    Answers: ['3 + Yrs']
+    Selected: ['3 + Yrs']
+    Options: ['0-1, 3 + Yrs, 2-3']
+    Input Types: ['checkbox']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[330] Q: How many years of experience?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[331] Q: How many years of experince in Finastra Trade Innovation?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[332] Q: How many years of full stack development experience do you have?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[333] Q: How many years of hands on experience in FHIR API Developer?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[334] Q: How many years of hands-on EIS (Exigen Insurance Suite) development experience do you have?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[335] Q: How many years of hands-on experience do you have in C/C++ and Python programming for embedded development and AI integration?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[336] Q: How many years of hands-on experience do you have with Angular (7+), and which versions have you used?
+    Platforms: ['hirist']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[337] Q: How many years of hands-on experience do you have with Core Java (which version?), Spring Boot, and Microservices? (Please specify separately for each).
+    Platforms: ['hirist']
+    Answers: ['Java: 4.5 Years, Spring Boot: 4.5 Years']
+    Selected: ['Java: 4.5 Years, Spring Boot: 4.5 Years']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[338] Q: How many years of hands-on experience in Java, Spring Boot, and developing REST APIs/microservices?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[339] Q: How many years of hands-on full stack engineering experience with a backend focus do you have?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[340] Q: How many years of non-internship work experience do you have? (Only Whole Numbers Allowed)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[341] Q: How many years of notice period do you have?
+    Platforms: ['indeed']
+    Answers: ['15 Days']
+    Selected: ['15 Days']
+    Options: ['Immediate, 15 Days']
+    Input Types: ['select']
+    Sources: ['pattern_match']
+
+[342] Q: How many years of software development experience do you have in Python/Java/Node.js/C#/Go/TypeScript?
+    Platforms: ['naukri']
+    Answers: ['3 - 5']
+    Selected: ['3 - 5']
+    Options: ['1 - 3, 3 - 5, 6 - 10']
+    Input Types: ['checkbox']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[343] Q: How many years of software engineering experience do you have?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[344] Q: How many years of total IT experience do you have?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[345] Q: How many years of work experience do you have with .NET Core?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[346] Q: How many years of work experience do you have with AWS Lambda?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[347] Q: How many years of work experience do you have with Amazon Elasticsearch Service?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[348] Q: How many years of work experience do you have with Amazon Web Services (AWS)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[349] Q: How many years of work experience do you have with Angular?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[350] Q: How many years of work experience do you have with Apache Kafka?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[351] Q: How many years of work experience do you have with Application Architecture?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[352] Q: How many years of work experience do you have with C (Programming Language)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[353] Q: How many years of work experience do you have with Core Java?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[354] Q: How many years of work experience do you have with Databases?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[355] Q: How many years of work experience do you have with Design Patterns?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[356] Q: How many years of work experience do you have with DevOps?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[357] Q: How many years of work experience do you have with Docker?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[358] Q: How many years of work experience do you have with Full-Stack Development?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[359] Q: How many years of work experience do you have with Healthcare?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['0']
+    Selected: ['0']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[360] Q: How many years of work experience do you have with Hibernate?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[361] Q: How many years of work experience do you have with IBM BPM?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'js_form_fill']
+
+[362] Q: How many years of work experience do you have with Java?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[363] Q: How many years of work experience do you have with JavaScript?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[364] Q: How many years of work experience do you have with Kubernetes?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[365] Q: How many years of work experience do you have with Microservices?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[366] Q: How many years of work experience do you have with Microsoft Azure?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled']
+
+[367] Q: How many years of work experience do you have with MongoDB?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[368] Q: How many years of work experience do you have with Node.js?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled']
+
+[369] Q: How many years of work experience do you have with Order Management?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[370] Q: How many years of work experience do you have with PostgreSQL?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[371] Q: How many years of work experience do you have with Python (Programming Language)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[372] Q: How many years of work experience do you have with REST APIs?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[373] Q: How many years of work experience do you have with React.js?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[374] Q: How many years of work experience do you have with Redis?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[375] Q: How many years of work experience do you have with Relational Databases?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[376] Q: How many years of work experience do you have with SQL?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[377] Q: How many years of work experience do you have with Spring Boot?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[378] Q: How many years of work experience do you have with Spring Framework?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[379] Q: How many years of work experience do you have with Spring Security?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[380] Q: How many years of work experience do you have with Spring Webflux?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[381] Q: How many years of work experience do you have with Trizetto?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[382] Q: How many years of work experience do you have with kafka-tools?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[383] Q: How many years of work experience do you have? (Only Whole Numbers Allowed)
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[384] Q: How many years of working experience do you have in software Product or AI Products?
+    Platforms: ['naukri']
+    Answers: ['4+']
+    Selected: ['4+']
+    Options: ['1 - 2, 3 - 4, 4+']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[385] Q: How much annual salary are you expecting? (in LPA, e.g., 45)
+    Platforms: ['hirist']
+    Answers: ['30']
+    Selected: ['30']
+    Input Types: ['text']
+    Sources: ['profile_prefilled']
+
+[386] Q: How much did you score (% or CGPA) in Class 10th, 12th and Graduation?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[387] Q: How soon can you join? Respond '1' if you are an immediate joiner.
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[388] Q: How would you design a loan disbursal system handling 1M+ users per month?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes, fully confident explaining the trade-offs, edge cases, and practical implementation details of Handling Database Connection Exhaustion: tuning HikariCP connection pool parameters, implementing connection timeouts, and converting synchronous blocking calls to async.']
+    Selected: ['Yes, fully confident explaining the trade-offs, edge cases, and practical implementation details of Handling Database Connection Exhaustion: tuning HikariCP connection pool parameters, implementing connection timeouts, and converting synchronous blocking calls to async.']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[389] Q: I acknowledge
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Checked']
+    Selected: ['Checked']
+    Options: ['I acknowledge']
+    Input Types: ['checkbox']
+    Sources: ['rule']
+
+[390] Q: I consent
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Checked']
+    Selected: ['Checked']
+    Options: ['I consent']
+    Input Types: ['checkbox']
+    Sources: ['rule']
+
+[391] Q: If Available for Face to face Interview Please mention your available time for Saturday 21st Nov (9 AM-5 PM)
+    Platforms: ['naukri']
+    Answers: ['Anytime between 10 AM - 6 PM']
+    Selected: ['Anytime between 10 AM - 6 PM']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[392] Q: If Servicing Which is your LWD?
+    Platforms: ['naukri']
+    Answers: ['07 Dec 2026']
+    Selected: ['07 Dec 2026']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[393] Q: If Serving notice when is your last working date? ( Mention exact date )
+    Platforms: ['naukri']
+    Answers: ['07 Dec 2026', '06 Dec 2026']
+    Selected: ['07 Dec 2026', '06 Dec 2026']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[394] Q: If currently Serving Notice Period, include last working day (LWD):
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['05 Dec 2026']
+    Selected: ['05 Dec 2026']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[395] Q: If selected, when can you able to join(specify in days)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[396] Q: If yes, please describe:
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['N/A']
+    Selected: ['N/A']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[397] Q: If you are from Bangalore , Will you be able to come down to office ( JP Nagar ) for F2F interview process
+    Platforms: ['hirist']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[398] Q: If you selected 'Other' in the previous question, please specify the source or name below.
+    Platforms: ['linkedin']
+    Answers: ['LinkedIn Ad (India)']
+    Selected: ['LinkedIn Ad (India)']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[399] Q: Job location, Bangalore (Onsite). Kindly apply if that works?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[400] Q: Joining Time frame. If serving / served, what is/was your last working day?
+    Platforms: ['naukri']
+    Answers: ['06 Dec 2026']
+    Selected: ['06 Dec 2026']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[401] Q: Kindly confirm if you are immediate joiner
+    Platforms: ['naukri']
+    Answers: ['yes']
+    Selected: ['yes']
+    Options: ['yes, no']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[402] Q: Kindly fill the form for further process : https://forms.gle/7X8GY14VYd9z6bRS9
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[403] Q: Last name
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Singh']
+    Selected: ['Singh']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[404] Q: Legal First Name
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Siddhant']
+    Selected: ['Siddhant']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[405] Q: Legal Last Name
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Singh']
+    Selected: ['Singh']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[406] Q: LinkedIn
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['https://www.linkedin.com/in/siddhant-singh/']
+    Selected: ['https://www.linkedin.com/in/siddhant-singh/']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[407] Q: LinkedIn Profile
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['https://www.linkedin.com/in/siddhant-singh/']
+    Selected: ['https://www.linkedin.com/in/siddhant-singh/']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[408] Q: Location (city)
+    Platforms: ['linkedin']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[409] Q: Mention your CCTC
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[410] Q: Mention your Expected CTC
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[411] Q: Mention your Primary Teck Stack ?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[412] Q: Mention your expected CTC
+    Platforms: ['hirist']
+    Answers: ['30 LPA']
+    Selected: ['30 LPA']
+    Input Types: ['textarea']
+    Sources: ['fingerprint']
+
+[413] Q: Mention your last working day if applicable
+    Platforms: ['naukri']
+    Answers: ['07 Dec 2026']
+    Selected: ['07 Dec 2026']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[414] Q: Mention your notice period-
+    Platforms: ['hirist']
+    Answers: ['I can join in 15 days officially']
+    Selected: ['I can join in 15 days officially']
+    Options: ['Immediate Joiner - I can join in 1 day officially, I can join in 10days officially, I can join in 15 days officially, 30 days official, 45 days official, 60 days official']
+    Input Types: ['checkbox']
+    Sources: ['fingerprint']
+
+[415] Q: Middle name
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Not applicable']
+    Selected: ['Not applicable']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[416] Q: Mobile phone number
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['7905828880']
+    Selected: ['7905828880']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[417] Q: Name three Golang performance optimization techniques you've actually used
+    Platforms: ['linkedin']
+    Answers: ['Yes, optimized APIs from 2s to 200ms latency through caching and indexing']
+    Selected: ['Yes, optimized APIs from 2s to 200ms latency through caching and indexing']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill']
+
+[418] Q: No results
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bengaluru, Karnataka, India']
+    Selected: ['Bengaluru, Karnataka, India']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[419] Q: Notice Period
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Immediately available', '15']
+    Selected: ['Immediately available', '15']
+    Input Types: ['select-notice-period', 'text']
+    Sources: ['profile_prefilled', 'js_form_fill', 'keyword_match']
+
+[420] Q: Notice Period in Days
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[421] Q: Notice Period?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[422] Q: Notice Period? Last working date if serving notice?
+    Platforms: ['naukri']
+    Answers: ['05 Dec 2026']
+    Selected: ['05 Dec 2026']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[423] Q: Notice period
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[424] Q: Notice period (day)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[425] Q: Notice period - 0,15,30,45,60,90
+    Platforms: ['linkedin']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[426] Q: Notice period in Days?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[427] Q: Okay for 5 days work from office in a week?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[428] Q: Others (Please Specify)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['NA']
+    Selected: ['NA']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[429] Q: Overall Experience ?
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[430] Q: PAN Number (Mandatory for uploading your profile in TCS)
+    Platforms: ['naukri']
+    Answers: ['MTKPS1941P']
+    Selected: ['MTKPS1941P']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[431] Q: PTC may want to consider your application for other roles, you may opt-in to have your candidate information retained for future or alternative opportunities, PTC may keep the information you provide as part of your application and may use HiredScore to compare that information against other open PTC roles and help identify opportunities that may be relevant to your profile. This may benefit you by allowing PTC to consider you for alternative roles that could match your skills and experience, even if you are not selected for the role to which you originally applied. Your choice is voluntary, and you may opt out or withdraw your consent at any time. If you do not opt in, this will not negatively affect your current application, and PTC will not use HiredScore to consider you for alternative roles unless you apply for those roles separately.
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['I understand and I’m ready for my application to be retained for consideration for other opportunities at PTC, and for my information to be processed with AI.']
+    Selected: ['I understand and I’m ready for my application to be retained for consideration for other opportunities at PTC, and for my information to be processed with AI.']
+    Input Types: ['select-acknowledgment']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[432] Q: PTC uses HiredScore, a Workday AI-assisted recruiting tool, to help its Talent Acquisition team assess applications more consistently and efficiently. If you opt-in, HiredScore will help identify the relevant skills, experience and qualifications in your application and compare them against the job description and role requirements. This may help PTC review your application more quickly and consistently. Your choice is voluntary. If you do not opt in, this will not negatively affect your application, which will continue to be reviewed through PTC’s standard recruitment process. You may opt out or withdraw your consent at any time. For more information about how PTC uses AI in recruitment, please see our FAQ.
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['I understand and I’m ready for to continue with my application involving AI.']
+    Selected: ['I understand and I’m ready for to continue with my application involving AI.']
+    Input Types: ['select-acknowledgment']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[433] Q: Phone Type
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Home']
+    Selected: ['Home']
+    Input Types: ['select-universal-fallback']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[434] Q: Phone country code
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['India (+91)']
+    Selected: ['India (+91)']
+    Input Types: ['select-universal-fallback', 'select']
+    Sources: ['profile_prefilled', 'js_form_fill', 'keyword_match']
+
+[435] Q: Phone country code*
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['India (+91)']
+    Selected: ['India (+91)']
+    Options: ['Andorra (+376), United Arab Emirates (+971), Afghanistan (+93), Antigua & Barbuda (+1), Anguilla (+1), Albania (+355), Armenia (+374), Angola (+244), Antarctica (+0), Argentina (+54), American Samoa (+1), Austria (+43), Australia (+61), Aruba (+297), Åland Islands (+358), Azerbaijan (+994), Bosnia & Herzegovina (+387), Barbados (+1), Bangladesh (+880), Belgium (+32), Burkina Faso (+226), Bulgaria (+359), Bahrain (+973), Burundi (+257), Benin (+229), St. Barthélemy (+590), Bermuda (+1), Brunei (+673), Bolivia (+591), Caribbean Netherlands (+599), Brazil (+55), Bahamas (+1), Bhutan (+975), Bouvet Island (+0), Botswana (+267), Belarus (+375), Belize (+501), Canada (+1), Cocos (Keeling) Islands (+61), Congo - Kinshasa (+243)']
+    Input Types: ['select']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[436] Q: Photo
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Photo attachment not available']
+    Selected: ['Photo attachment not available']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[437] Q: Please enter your Annual Current CTC in INR:
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['20,00,000 to 25,00,000 INR']
+    Selected: ['20,00,000 to 25,00,000 INR']
+    Input Types: ['select-ctc']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[438] Q: Please enter your Annual Expected CTC in INR:
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['25,00,000 to 30,00,000 INR']
+    Selected: ['25,00,000 to 30,00,000 INR']
+    Input Types: ['select-ctc']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[439] Q: Please enter your LinkedIn profile URL
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['https://www.linkedin.com/in/siddhant-singh/']
+    Selected: ['https://www.linkedin.com/in/siddhant-singh/']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[440] Q: Please enter your current ctc in INR
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[441] Q: Please enter your expected ctc in INR
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[442] Q: Please enter your notice period in days
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[443] Q: Please enter your online portfolio URL
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['https://siddhant3646.github.io/Portfolio/']
+    Selected: ['https://siddhant3646.github.io/Portfolio/']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[444] Q: Please mention the city you are currently residing or willing to relocate to
+    Platforms: ['naukri']
+    Answers: ['Yes, willing to relocate to Bangalore, Hyderabad, or Pune']
+    Selected: ['Yes, willing to relocate to Bangalore, Hyderabad, or Pune']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[445] Q: Please provide additional details (name, email, etc.).
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Experienced software engineer with strong problem-solving skills.']
+    Selected: ['Experienced software engineer with strong problem-solving skills.']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[446] Q: Please select the city you are currently residing or willing to relocate to
+    Platforms: ['naukri']
+    Answers: ['Hyderabad; Bengaluru; Pune, Maharashtra']
+    Selected: ['Hyderabad; Bengaluru; Pune, Maharashtra']
+    Options: ['Hyderabad, Bengaluru, Pune, Maharashtra, Skip this question']
+    Input Types: ['checkbox']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[447] Q: Please select your citizenship status:
+
+*Individuals holding Overseas Citizen of India, Person of Indian Origin status or any non-Indian Passport are required to select Non-Citizen (India).
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Citizen (India)']
+    Selected: ['Citizen (India)']
+    Input Types: ['select-citizenship']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[448] Q: Please select your notice period with your current Employer:
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['0 to 30 days']
+    Selected: ['0 to 30 days']
+    Input Types: ['select-notice-period']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[449] Q: Please select your total additional months of experience:
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['0 month']
+    Selected: ['0 month']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[450] Q: Please select your total years of professional experience:
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4 years', '5 years']
+    Selected: ['4 years', '5 years']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[451] Q: Pls Mention TCS Registration-EP No if already registered?Pls search ep.recruitment@tcs.com in ur mail inbox(mention date received)
+    Platforms: ['naukri']
+    Answers: ['No']
+    Selected: ['No']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[452] Q: Postal code
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['560001']
+    Selected: ['560001']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[453] Q: Preferred First Name
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Siddhant']
+    Selected: ['Siddhant']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[454] Q: Preferred Last Name
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Singh']
+    Selected: ['Singh']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[455] Q: Pronouns
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['he']
+    Selected: ['he']
+    Input Types: ['select-universal-fallback']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[456] Q: Rate your knowledge in RTOS/Bare Metal
+    Platforms: ['naukri']
+    Answers: ['Beginner']
+    Selected: ['Beginner']
+    Options: ['No Experience, Beginner, Intermediate, Advanced, Expert']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[457] Q: Rate your skills in Low Level Design & device driver development?
+    Platforms: ['naukri']
+    Answers: ['Beginner']
+    Selected: ['Beginner']
+    Options: ['No Experience, Beginner, Intermediate, Advanced, Expert']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[458] Q: Reason for Leaving
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Looking for a high-impact engineering role in distributed systems, backend architectures, and high-scale applications with greater technical challenges and growth opportunities.']
+    Selected: ['Looking for a high-impact engineering role in distributed systems, backend architectures, and high-scale applications with greater technical challenges and growth opportunities.']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[459] Q: Reason for job change
+    Platforms: ['hirist']
+    Answers: ['Looking for better career growth opportunities and challenging projects']
+    Selected: ['Looking for better career growth opportunities and challenging projects']
+    Input Types: ['textarea']
+    Sources: ['fingerprint']
+
+[460] Q: Relevant Experience in Years
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[461] Q: Salary Expectation (Gross Annual Indian Rupees):  Please do not leave this section blank, enter a zero, or a single digit.
+    Platforms: ['linkedin']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[462] Q: Salary expectations (gross annual)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[463] Q: School
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Vellore Institute of Technology']
+    Selected: ['Vellore Institute of Technology']
+    Input Types: ['text']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[464] Q: Select an email to share with the employer*
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['siddhant3646@gmail.com']
+    Selected: ['siddhant3646@gmail.com']
+    Input Types: ['select']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[465] Q: SiddhantSinghResume2026.pdf
+    Platforms: ['linkedin']
+    Answers: ['siddhantsinghresume2026.pdf']
+    Selected: ['siddhantsinghresume2026.pdf']
+    Options: ['siddhantsinghresume2026.pdf']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled']
+
+[466] Q: Skill Set
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Java, Spring Boot, React, Node.js, Python, AWS, Microservices']
+    Selected: ['Java, Spring Boot, React, Node.js, Python, AWS, Microservices']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[467] Q: State
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Karnataka']
+    Selected: ['Karnataka']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[468] Q: State/Province
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Karnataka']
+    Selected: ['Karnataka']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[469] Q: Street
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bengaluru, Karnataka']
+    Selected: ['Bengaluru, Karnataka']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[470] Q: Street 2
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Koramangala']
+    Selected: ['Koramangala']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[471] Q: Summary
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Software Engineer 2 (SDE-2) at Everbridge with 4.5 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS.']
+    Selected: ['Software Engineer 2 (SDE-2) at Everbridge with 4.5 years of experience specializing in high-throughput distributed backend systems, Spring Boot, Java, React, Kafka, Redis, and AWS.']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[472] Q: Team size on the largest codebase you have worked on
+    Platforms: ['naukri']
+    Answers: ['4 to 10']
+    Selected: ['4 to 10']
+    Options: ['1 to 3, 4 to 10, 11 to 50, 50+']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[473] Q: Team size on the largest codebase you have worked on:
+    Platforms: ['naukri']
+    Answers: ['4 to 10']
+    Selected: ['4 to 10']
+    Options: ['1 to 3, 4 to 10, 11 to 50, 50+']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[474] Q: Text Consent
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[475] Q: This is a hybrid role based in Bangalore (3 days WFO). Are you currently based in Bangalore or willi
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[476] Q: This role is based in Bangalore, JP Nagar. Does that work for you?
+    Platforms: ['hirist']
+    Answers: ['Yes, I am currently based in Bangalore.']
+    Selected: ['Yes, I am currently based in Bangalore.']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[477] Q: Title
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Mr']
+    Selected: ['Mr']
+    Input Types: ['select-universal-fallback']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[478] Q: To Month
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['May']
+    Selected: ['May']
+    Input Types: ['select-experience-date']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[479] Q: To Year
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2021']
+    Selected: ['2021']
+    Input Types: ['select-experience-date']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[480] Q: To help us ensure inclusion within our recruitment process, please let us know your gender. Your response will be anonymous and will not affect your application.
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Male']
+    Selected: ['Male']
+    Input Types: ['select-self-id']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[481] Q: To the best of your knowledge, do you have any family members / relatives or personal relationships
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[482] Q: Total years of software development experience
+    Platforms: ['naukri']
+    Answers: ['4.2 Years']
+    Selected: ['4.2 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[483] Q: Visa Status
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Citizen/No visa required']
+    Selected: ['Citizen/No visa required']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[484] Q: We follow a 4-days Work from Office and 1-day Work from Home policy each week. Are you comfortable w
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['default_rule']
+
+[485] Q: We have a work-from-office policy, 5 days a week, in a fast-paced high growth environment. No flexi/hybrid/remote. Does that work for you?
+    Platforms: ['hirist']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[486] Q: We must fill this position urgently. Can you start immediately?
+    Platforms: ['linkedin']
+    Answers: ['on']
+    Selected: ['on']
+    Options: ['on, on']
+    Input Types: ['radio']
+    Sources: ['profile_prefilled']
+
+[487] Q: Website
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['https://siddhant3646.github.io/Portfolio/']
+    Selected: ['https://siddhant3646.github.io/Portfolio/']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[488] Q: Were you previously employed at PhonePe? (as a Full-Time / contract / Intern)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[489] Q: What about your Official Notice period  0 to 30 days ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[490] Q: What are your annual salary expectations?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[491] Q: What are your financial expectations (monthly gross)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['250000']
+    Selected: ['250000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[492] Q: What are your salary expectations in local currency?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[493] Q: What is Experience in C++ 14 Version?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[494] Q: What is Relavent Experience in C++ Development?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[495] Q: What is Your Current CTC ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[496] Q: What is Your Expected CTC ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[497] Q: What is Your Notice Period 0 to 30 days ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[498] Q: What is your Current CTC ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[499] Q: What is your Current Fixed CTC?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[500] Q: What is your Current Location?
+    Platforms: ['naukri']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[501] Q: What is your Current Organization. If contracting, contracting organization name?
+    Platforms: ['naukri']
+    Answers: ['Everbridge']
+    Selected: ['Everbridge']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[502] Q: What is your Current location?
+    Platforms: ['naukri']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[503] Q: What is your Expected CTC ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[504] Q: What is your Expected CTC?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[505] Q: What is your Notice Period?
+    Platforms: ['naukri', 'linkedin', 'LinkedIn_Form']
+    Answers: ['1.5 month', '15']
+    Selected: ['1.5 month', '15']
+    Options: ['Available now, 1 week, 2 weeks, 3 weeks, 1 month, 1.5 month, 2 months, 3 months']
+    Input Types: ['text', 'radio']
+    Sources: ['js_form_fill', 'naukri_chatbot_fuzzy', 'keyword_match']
+
+[506] Q: What is your Official Notice Period?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Immediate']
+    Selected: ['Immediate']
+    Input Types: ['select-notice-period']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[507] Q: What is your Total Experience ?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[508] Q: What is your annual CTC?  (Ex : 4,50,000)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[509] Q: What is your current CTC  ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[510] Q: What is your current CTC (in Lacs)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['23']
+    Selected: ['23']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[511] Q: What is your current CTC in Lacs per annum?
+    Platforms: ['hirist']
+    Answers: ['23']
+    Selected: ['23']
+    Input Types: ['textarea']
+    Sources: ['fingerprint']
+
+[512] Q: What is your current CTC in Lakhs per annum?
+    Platforms: ['hirist']
+    Answers: ['23']
+    Selected: ['23']
+    Input Types: ['textarea']
+    Sources: ['fingerprint']
+
+[513] Q: What is your current CTC, expected CTC and notice period?
+    Platforms: ['hirist']
+    Answers: ['Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)']
+    Selected: ['Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[514] Q: What is your current CTC?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[515] Q: What is your current CTC? (Split it in Fixed + variable + stocks)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)']
+    Selected: ['Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[516] Q: What is your current and expected CTC: fixed /variable/ESOPs
+    Platforms: ['hirist']
+    Answers: ['Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)']
+    Selected: ['Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[517] Q: What is your current annual salary? (in LPA, e.g., 45)
+    Platforms: ['hirist']
+    Answers: ['23']
+    Selected: ['23']
+    Input Types: ['text']
+    Sources: ['profile_prefilled']
+
+[518] Q: What is your current location
+    Platforms: ['hirist']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['textarea']
+    Sources: ['fingerprint']
+
+[519] Q: What is your current location ?
+    Platforms: ['hirist']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['textarea']
+    Sources: ['fingerprint']
+
+[520] Q: What is your current location?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[521] Q: What is your current notice period / If serving notice period, mention your last working day.
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[522] Q: What is your current notice period or date you are available to start a new position?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[523] Q: What is your current notice period?
+    Platforms: ['linkedin', 'LinkedIn_Form', 'hirist']
+    Answers: ['Currently Serving', '1 month', '15']
+    Selected: ['Currently Serving', '1 month', '15']
+    Options: ['Immediately Available, 1 month, 2 months', 'Immediately Available, 1 month, 2 months, 3 months, 4 months, 5 months, 6 months, Currently Serving']
+    Input Types: ['text', 'pill']
+    Sources: ['fingerprint', 'js_form_fill', 'keyword_match']
+
+[524] Q: What is your current salary?
+    Platforms: ['linkedin']
+    Answers: ['2300000']
+    Selected: ['2300000']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[525] Q: What is your expected CTC (in Lacs)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['30']
+    Selected: ['30']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[526] Q: What is your expected CTC in Lacs per annum?
+    Platforms: ['hirist']
+    Answers: ['30']
+    Selected: ['30']
+    Input Types: ['textarea']
+    Sources: ['fingerprint']
+
+[527] Q: What is your expected CTC in Lakhs per annum?
+    Platforms: ['hirist']
+    Answers: ['30']
+    Selected: ['30']
+    Input Types: ['textarea']
+    Sources: ['fingerprint']
+
+[528] Q: What is your expected CTC?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[529] Q: What is your expected yearly gross total compensation for this position in your local currency (base plus any variable pay)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['0']
+    Selected: ['0']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[530] Q: What is your experience as a Technical Lead ?
+    Platforms: ['hirist']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['number']
+    Sources: ['fingerprint']
+
+[531] Q: What is your full name?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[532] Q: What is your las working day?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[533] Q: What is your minimum Qualification
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[534] Q: What is your notice period (in days)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[535] Q: What is your notice period / availability to join?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['0-15 days']
+    Selected: ['0-15 days']
+    Input Types: ['select-notice-period']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[536] Q: What is your notice period in days?
+    Platforms: ['hirist']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['textarea']
+    Sources: ['fingerprint']
+
+[537] Q: What is your notice period?
+    Platforms: ['hirist']
+    Answers: ['Serving Notice Period']
+    Selected: ['Serving Notice Period']
+    Options: ['15 Days or less, 1 Month, 2 Months, 3 Months, More than 3 Months, Serving Notice Period']
+    Input Types: ['radio']
+    Sources: ['fingerprint']
+
+[538] Q: What is your notice period? And how soon can you be expected to join?
+    Platforms: ['hirist']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[539] Q: What is your notice period? If serving ,please mention Last working Day
+    Platforms: ['naukri']
+    Answers: ['05 Dec 2026']
+    Selected: ['05 Dec 2026']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[540] Q: What is your official notice period? If serving kindly mention the last working day?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[541] Q: What is your overall years of IT work experience ?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[542] Q: What is your preferred location for work? (Country, City)
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bangalore, Delhi NCR, Hyderabad, Mumbai, Pune, Gurgaon, Chennai, Kolkata, Ahmedabad, Noida']
+    Selected: ['Bangalore, Delhi NCR, Hyderabad, Mumbai, Pune, Gurgaon, Chennai, Kolkata, Ahmedabad, Noida']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[543] Q: What is your salary expectation (please provide the amount in your local currency)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['3000000']
+    Selected: ['3000000']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[544] Q: What is your total Work Experience (in years)?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[545] Q: What is your total experience?
+    Platforms: ['naukri', 'indeed']
+    Answers: ['4.2 Years', '4.5 Years']
+    Selected: ['4.2 Years', '4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[546] Q: What is your total overall IT experience?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[547] Q: What is your total years are experience ?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[548] Q: What is your total years of experience ?
+    Platforms: ['naukri']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[549] Q: What is your total years of experience?
+    Platforms: ['naukri', 'linkedin', 'LinkedIn_Form']
+    Answers: ['4', '4.5 Years']
+    Selected: ['4', '4.5 Years']
+    Input Types: ['text']
+    Sources: ['pattern_match', 'js_form_fill', 'keyword_match']
+
+[550] Q: What type of Degree did you graduate from?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['UG']
+    Selected: ['UG']
+    Input Types: ['select-education']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[551] Q: What's your current location?
+    Platforms: ['hirist']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[552] Q: Where did you hear about Evidence Action?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Linkedin']
+    Selected: ['Linkedin']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[553] Q: Where did you learn about Miratech?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Direct search (e.g., Google, company website)']
+    Selected: ['Direct search (e.g., Google, company website)']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[554] Q: Where in Bangalore are you currently residing?
+    Platforms: ['hirist']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['textarea']
+    Sources: ['fingerprint']
+
+[555] Q: Which AI coding assistants or development agents do you regularly use
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[556] Q: Which Edge AI hardware have you worked on (Hailo, NVIDIA Jetson, Intel Movidius, ARM Ethos-U, Google Coral)?
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[557] Q: Which ORM frameworks (Hibernate / JPA) and SQL databases (MySQL / PostgreSQL / Oracle) have you worked with, and for how many years?
+    Platforms: ['hirist']
+    Answers: ['4.5 Years']
+    Selected: ['4.5 Years']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[558] Q: Which back-end technologies do you have extensive hands-on experience with? (Select all that apply)
+    Platforms: ['naukri']
+    Answers: ['Go', '4.5 Years']
+    Selected: ['Go', '4.5 Years']
+    Options: ['Go, Java, Node.js, Rust, No backend experience']
+    Input Types: ['text', 'radio']
+    Sources: ['naukri_chatbot_fuzzy', 'pattern_match', 'js_form_fill']
+
+[559] Q: Which backend programming language do you primarily work with
+    Platforms: ['naukri']
+    Answers: ['Java']
+    Selected: ['Java']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[560] Q: Which front-end technologies do you have extensive hands-on experience with? (Select all that apply)
+    Platforms: ['naukri']
+    Answers: ['Javascript', '4.5']
+    Selected: ['Javascript', '4.5']
+    Input Types: ['text', 'checkbox']
+    Sources: ['js_form_fill', 'pattern_match', 'naukri_chatbot_fuzzy']
+
+[561] Q: Which is your current Payroll Company?
+    Platforms: ['naukri']
+    Answers: ['Everbridge']
+    Selected: ['Everbridge']
+    Input Types: ['text']
+    Sources: ['pattern_match']
+
+[562] Q: Which of these have you worked with in production, and for how many years? (Please specify AWS services used alongside Docker and Kubernetes)
+    Platforms: ['hirist']
+    Answers: ['4.5 years of experience with AWS (S3, EC2, Lambda, SQS, SNS, ECS, CloudWatch, DynamoDB)']
+    Selected: ['4.5 years of experience with AWS (S3, EC2, Lambda, SQS, SNS, ECS, CloudWatch, DynamoDB)']
+    Input Types: ['textarea']
+    Sources: ['pattern_match']
+
+[563] Q: Which of these locations are you willing to relocate to?
+    Platforms: ['naukri']
+    Answers: ['Pune']
+    Selected: ['Pune']
+    Options: ['Pune, Chennai', 'Mumbai, Pune, Gurugram']
+    Input Types: ['checkbox']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[564] Q: Will you now or at any point in the future require employment visa sponsorship to work or continue w
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[565] Q: Will you now or in future require a sponsorship?
+    Platforms: ['linkedin']
+    Answers: ['No']
+    Selected: ['No']
+    Input Types: ['select']
+    Sources: ['js_form_fill']
+
+[566] Q: Will you now or in future require a sponsorship?*
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Input Types: ['select']
+    Sources: ['profile_prefilled', 'keyword_match']
+
+[567] Q: Will you now or in the future require Visa Sponsorship?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[568] Q: Will you now or in the future require sponsorship for employment visa status?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[569] Q: Will you now or in the future require sponsorship for employment?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[570] Q: Will you now or in the future require visa sponsorship for employment at Anaplan?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['No']
+    Selected: ['No']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['compliance_no']
+
+[571] Q: Willing to relocate to Bangalore
+    Platforms: ['naukri']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Options: ['Yes, No']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[572] Q: Willingness to relocate?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Yes']
+    Selected: ['Yes']
+    Input Types: ['select']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[573] Q: Would you be available for face to face interview on saturday 21st Nov @hyd location
+    Platforms: ['naukri']
+    Answers: ['yes']
+    Selected: ['yes']
+    Options: ['yes, no']
+    Input Types: ['radio']
+    Sources: ['pattern_match']
+
+[574] Q: Years of experience with AWS:
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[575] Q: Years of experience with JAVA/J2EE?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[576] Q: Years of experience with Springboot:
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[577] Q: Years of experience with microservices?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[578] Q: Years of experience working with retail clients:
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[579] Q: Yes
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Checked']
+    Selected: ['Checked']
+    Options: ['Yes']
+    Input Types: ['checkbox']
+    Sources: ['rule']
+
+[580] Q: You know Java. How comfortable are you picking up Ruby on Rails in 2–4 weeks?
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[581] Q: Your Current Job Location:
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bengaluru']
+    Selected: ['Bengaluru']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[582] Q: Your Official Notice Period (in days):
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['15']
+    Selected: ['15']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[583] Q: Your Preferred Job Location:
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['Bangalore']
+    Selected: ['Bangalore']
+    Input Types: ['textarea']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[584] Q: Your primary stack:
+    Platforms: ['naukri']
+    Answers: ['C', 'Fortran']
+    Selected: ['C', 'Fortran']
+    Options: ['C, C++, C# (.NET)', 'Fortran, C++, Both']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[585] Q: Your timeslots for video interview on 26Nov (Thur) & 1 Dec(Tue)?Prefer Bangalore/Hyderabad/Chennai/Pune/Mumbai?
+    Platforms: ['naukri']
+    Answers: ['Anytime between 10 AM - 4 PM']
+    Selected: ['Anytime between 10 AM - 4 PM']
+    Input Types: ['text']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[586] Q: Your total years of experience?
+    Platforms: ['linkedin']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill']
+
+[587] Q: Zip
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['560001']
+    Selected: ['560001']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[588] Q: Zip/Postal Code
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['560001']
+    Selected: ['560001']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[589] Q: how many Years of Experience in Quant, Trading, Market risk Domain ?
+    Platforms: ['naukri']
+    Answers: ['yes']
+    Selected: ['yes']
+    Options: ['yes, No, Skip this question']
+    Input Types: ['radio']
+    Sources: ['naukri_chatbot_fuzzy']
+
+[590] Q: microservices architecture
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+
+[591] Q: reactive programming
+    Platforms: ['linkedin', 'LinkedIn_Form']
+    Answers: ['4']
+    Selected: ['4']
+    Input Types: ['text']
+    Sources: ['js_form_fill', 'keyword_match']
+

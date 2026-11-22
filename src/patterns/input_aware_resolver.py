@@ -357,6 +357,15 @@ class InputAwareResolver:
                     )
             for opt in options:
                 lbl = opt.label.lower().strip()
+                if any(k in lbl for k in ['immediate joiner', 'immediately available', 'immediate', 'available now', 'within 15 days', 'within two weeks']):
+                    return MatchResult(
+                        matched_option=opt,
+                        confidence=0.96,
+                        match_type='notice_immediate',
+                        original_answer=answer
+                    )
+            for opt in options:
+                lbl = opt.label.lower().strip()
                 if any(k in lbl for k in ['1 month', '30 days', 'upto 30 days', 'up to 30 days']):
                     if '1.5' not in lbl and '2 month' not in lbl:
                         return MatchResult(
@@ -385,6 +394,31 @@ class InputAwareResolver:
                     match_type='exact',
                     original_answer=answer
                 )
+
+        if ',' in answer or ';' in answer:
+            ans_items = [re.sub(r'[^a-z0-9+#.]+', ' ', it.lower()).strip() for it in re.split(r'[,;]\s*', answer)]
+            for opt in options:
+                clean_opt = re.sub(r'[^a-z0-9+#.]+', ' ', opt.label.lower()).strip()
+                if clean_opt and clean_opt in ans_items:
+                    return MatchResult(
+                        matched_option=opt,
+                        confidence=0.98,
+                        match_type='list_item_match',
+                        original_answer=answer
+                    )
+
+        # Zero experience / none matching (e.g. answer is "0" or "0 Years" for team management)
+        if answer_lower in ('0', '0 years', '0 yrs', '0.0', 'none', 'no experience') or (answer.strip() == '0'):
+            for opt in options:
+                lbl = opt.label.lower().strip()
+                val = opt.value.lower().strip()
+                if re.search(r'\b(no experience|none|0 years|0 yrs|zero years|fresher|not experienced|never)\b', lbl) or val in ('none', 'no', '0', 'no experience'):
+                    return MatchResult(
+                        matched_option=opt,
+                        confidence=0.98,
+                        match_type='zero_option',
+                        original_answer=answer
+                    )
 
         answer_num = self._extract_number(answer)
         if answer_num:

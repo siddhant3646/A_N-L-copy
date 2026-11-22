@@ -200,7 +200,7 @@ class PatternMatcher:
 
         # 0.1c US work authorization gate (candidate does not have US work visa/auth)
         is_us_auth_gate = bool(
-            re.search(r'\b(?:united\s+states|u\.s\.|in\s+the\s+us|in\s+the\s+u\.s\.|in\s+the\s+united\s+states)\b', ql)
+            re.search(r'\b(?:united\s+states|u\.?s\.?|in\s+the\s+u\.?s\.?|in\s+the\s+united\s+states)(?!\w)', ql)
             and re.search(r'\b(?:authorized\s+to\s+work|able\s+to\s+work|eligible\s+to\s+work|work\s+authorization|work\s+permit)\b', ql)
             and not re.search(r'\b(?:overlap|hours|timezone|time\s*zone|shift)\b', ql)
         )
@@ -447,7 +447,9 @@ class PatternMatcher:
         # Guard against returning numeric "4.5 Years" / "4" for "Do you have ... experience" questions that expect a descriptive or Yes/No answer
         if al in ('4', '4.5', '4.5 Years', '4 Years') and not asks_quantity:
             if re.match(r'^(?:do\s+you|have\s+you|are\s+you|can\s+you|will\s+you|would\s+you)\b', ql.strip()):
-                return ('Yes' if input_type in ('radio', 'checkbox', 'select') else 'Yes, extensive hands-on experience in production environments.'), max(score, 0.95)
+                if input_type in ('text', 'textarea'):
+                    return 'Yes, extensive hands-on experience in production environments.', max(score, 0.95)
+                return 'Yes', max(score, 0.95)
 
         # 0j. Address
         is_address_q = bool(ql in ('address', 'current address', 'permanent address', 'residential address', 'street address', 'address line 1', 'address line 2') or
@@ -775,7 +777,7 @@ class PatternMatcher:
             return 'No', max(score, 0.98)
 
         # 1b. Variable compensation, bonus, RSU, stock options: Candidate has 0 variable (100% fixed)
-        if any(w in ql for w in ('variable compensation', 'variable pay', 'unvested options', 'rsu value', 'stock rsu', 'bonus component', 'annual variable bonus', 'unvested stock', 'stock options value')):
+        if any(w in ql for w in ('variable compensation', 'variable pay', 'unvested options', 'rsu value', 'stock rsu', 'bonus component', 'annual variable bonus', 'unvested stock', 'stock options value')) and not any(k in ql for k in ('expected', 'desired', 'gross total', 'total compensation', 'total yearly', 'base plus')):
             if any(w in ql for w in ('please mention if', 'frequency of recieving', 'frequency of receiving')):
                 return 'No variable pay, 100% fixed salary (23 LPA Fixed)', max(score, 0.98)
             if input_type in ('radio', 'checkbox'):

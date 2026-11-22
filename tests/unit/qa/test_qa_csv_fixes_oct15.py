@@ -31,13 +31,13 @@ class TestQACSVFixesOct15(unittest.TestCase):
         self.agent._current_platform = "naukri"
         for q in questions:
             ans, conf = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans, "3 Years", f"Question '{q}' returned '{ans}' instead of '3 Years'")
+            self.assertEqual(ans, "0 Years", f"Question '{q}' returned '{ans}' instead of '0 Years'")
             self.assertGreaterEqual(conf, 0.90)
 
         # Check LinkedIn whole number format
         self.agent._current_platform = "linkedin"
         ans_li, conf_li = self.agent._fuzzy_match_question("How many years of experience do you have in team management?")
-        self.assertEqual(ans_li, "3", f"LinkedIn team management returned '{ans_li}' instead of '3'")
+        self.assertEqual(ans_li, "0", f"LinkedIn team management returned '{ans_li}' instead of '0'")
         self.assertGreaterEqual(conf_li, 0.90)
 
     def test_rating_scale_out_of_10_and_5(self):

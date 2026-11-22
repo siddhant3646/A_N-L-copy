@@ -297,6 +297,26 @@ def mock_env_vars(monkeypatch):
     monkeypatch.setenv("CHROME_EXECUTABLE_PATH", "/usr/bin/test_chrome")
 
 
+@pytest.fixture(autouse=True)
+def isolate_qa_results_csv(tmp_path, monkeypatch):
+    """Keep every test's QA rows off the production audit CSV.
+
+    Tests that exercise ``_log_qa_result`` / ``_log_qa_entries`` without
+    redirecting ``QA_RESULTS_CSV`` were appending rows with mock-object URLs
+    (e.g. ``<AsyncMock name='mock.url'>``) straight into
+    ``~/Desktop/sentinel_errors/qa_results.csv``. Patch the class attribute so
+    every agent resolves the CSV to a per-test temp file. Tests that set their
+    own instance attribute or use ``patch.object(self.agent, ...)`` still take
+    precedence, since instance attributes shadow class attributes.
+    """
+    from src.sentinel.agent import SentinelAgent
+
+    monkeypatch.setattr(
+        SentinelAgent, "QA_RESULTS_CSV", str(tmp_path / "qa_results.csv")
+    )
+    yield
+
+
 # =============================================================================
 # Utility Fixtures
 # =============================================================================

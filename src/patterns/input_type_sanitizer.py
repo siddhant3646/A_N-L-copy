@@ -1261,6 +1261,13 @@ def number_value_is_honest(text: str, default: str, intent: Optional["QuestionIn
         return False
     if number in (0.0, 1.0):
         return True
+    if intent is not None and intent.is_salary and _is_compound_salary_question(
+        intent.question, intent.default
+    ):
+        # A single number control on a compound "current & expected CTC"
+        # question holds the current CTC.  A concatenation such as "2330"
+        # (23 and 30) or "233015" (plus notice days) is not a real figure.
+        return text == _derive_number(intent)
     if intent is not None and _is_quantity_intent(intent):
         return True
     if intent is not None and (
@@ -1858,6 +1865,13 @@ def build_input_type_defaults(data: Dict[str, Any], existing: Optional[Dict[str,
                 result[input_type] = "N/A"
                 continue
             if intent.is_date:
+                result[input_type] = derived
+                continue
+            if intent.is_salary and _is_compound_salary_question(question, default) and derived:
+                # A compound "current & expected CTC" question has two money
+                # values; a numeric control can only hold the current one.
+                # Force the derivation so legacy concatenations ("2330") are
+                # replaced rather than kept or blanked.
                 result[input_type] = derived
                 continue
             if detect_pii_kind(question, default) in ("email", "pan", "passport", "name", "address"):

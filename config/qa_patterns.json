@@ -459,7 +459,7 @@
         "radio": "Current: 23 LPA, Expected: 30 ",
         "select": "Current: 23 LPA, Expected: 30 LPA",
         "checkbox": "23 LPA / 30 LPA",
-        "number": "2330",
+        "number": "23",
         "text_inr": "2300000 / 3000000",
         "text_lpa": "23 / 30"
       }
@@ -4068,7 +4068,7 @@
         "text": "Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)",
         "textarea": "Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days (Negotiable)",
         "checkbox": "23 LPA / 30 LPA",
-        "number": "233015",
+        "number": "23",
         "text_inr": "2300000 / 3000000",
         "text_lpa": "23 / 30"
       },

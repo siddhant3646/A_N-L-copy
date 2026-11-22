@@ -113,6 +113,18 @@ class TestHonestyRule:
         prose = detect_intent("Explain your architecture approach", "skills", "Microservices with event-driven")
         assert is_valid_value("", "number", prose) is True
 
+    def test_concatenated_compound_salary_is_dishonest(self):
+        # A compound "current & expected CTC" number control can only hold the
+        # current CTC; "2330" is 23 and 30 concatenated and reads as a real
+        # salary. "233015" additionally appends the notice-period days.
+        default = "Current: 23 LPA, Expected: 30 LPA"
+        intent = detect_intent("current & expected ctc", "salary", default)
+        assert number_value_is_honest("23", default, intent) is True
+        assert number_value_is_honest("2330", default, intent) is False
+        default2 = "Current CTC: 23 LPA, Expected CTC: 30 LPA, Notice Period: 15 Days"
+        intent2 = detect_intent("share your ctc", "salary", default2)
+        assert number_value_is_honest("233015", default2, intent2) is False
+
 
 class TestBuildInputTypeDefaults:
     def test_repair_blanks_invented_number(self):
@@ -158,6 +170,18 @@ class TestBuildInputTypeDefaults:
         }
         repaired = build_input_type_defaults(data, data["input_type_defaults"])
         assert repaired["number"] == "1"
+
+    def test_compound_salary_forces_current_number(self):
+        # A numeric control on "current & expected CTC" may only hold the
+        # current CTC; the legacy "2330" concatenation is replaced, not kept.
+        data = {
+            "patterns": ["current & expected ctc"],
+            "category": "salary",
+            "default": "Current: 23 LPA, Expected: 30 LPA",
+            "input_type_defaults": {"number": "2330"},
+        }
+        repaired = build_input_type_defaults(data, data["input_type_defaults"])
+        assert repaired["number"] == "23"
 
 
 class TestMatcherBlankFallthrough:

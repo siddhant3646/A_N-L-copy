@@ -99,24 +99,24 @@ class TestQACSVFixesOct12(unittest.TestCase):
         self.assertGreater(score, 0.8)
 
     # 5. Location Questions
-    def test_living_in_gurgaon_no(self):
+    def test_living_in_gurgaon_yes(self):
         questions = [
             "Are you currently living in Gurgaon?",
             "Are you staying in Gurgaon?"
         ]
         for q in questions:
             ans, score = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans, "No", f"Expected 'No' for: {q}")
+            self.assertEqual(ans, "Yes", f"Expected 'Yes' for: {q}")
             self.assertGreater(score, 0.8)
 
-    def test_living_in_hyderabad_no(self):
+    def test_living_in_hyderabad_yes(self):
         questions = [
             "Are you currently living in Hyderabad?",
             "Are you currently residing in Hyderabad?"
         ]
         for q in questions:
             ans, score = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans, "No", f"Expected 'No' for: {q}")
+            self.assertEqual(ans, "Yes", f"Expected 'Yes' for: {q}")
             self.assertGreater(score, 0.8)
 
     def test_job_location_interest(self):

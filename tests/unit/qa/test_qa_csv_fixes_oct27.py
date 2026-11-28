@@ -144,7 +144,7 @@ class TestQACSVFixesOct27:
     def test_location_ahmedabad_gandhinagar(self, matcher, agent):
         q = "are you currently located in ahmedabad or gandhinagar?"
         ans, score = matcher.fuzzy_match(q)
-        assert ans == "No"
+        assert ans == "Yes"
         assert score >= 0.90
 
     def test_currently_servicing_notice_period(self, matcher, agent):

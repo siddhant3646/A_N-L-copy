@@ -113,15 +113,15 @@ class TestQACSVFixesNov13(unittest.TestCase):
     def test_location_queries_vizag_delhi(self):
         q_vizag = "Are you currently in Vizag?"
         ans_v_m, _ = self.matcher.fuzzy_match(q_vizag, input_type="radio")
-        self.assertEqual(ans_v_m, "No")
+        self.assertEqual(ans_v_m, "Yes")
 
         q_vizag2 = "If you are not currently in Vizag are you originally from Vizag or nearby?"
         ans_v2_m, _ = self.matcher.fuzzy_match(q_vizag2, input_type="radio")
-        self.assertEqual(ans_v2_m, "No")
+        self.assertEqual(ans_v2_m, "Yes")
 
         q_delhi = "Are you based in Delhi?"
         ans_d_m, _ = self.matcher.fuzzy_match(q_delhi, input_type="radio")
-        self.assertEqual(ans_d_m, "No")
+        self.assertEqual(ans_d_m, "Yes")
 
     def test_cloudformation_explanation_not_years(self):
         q = "Have you worked with CloudFormation? Please explain your experience."

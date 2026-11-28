@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from playwright.async_api import async_playwright
+from src.core.config import CHROME_USER_DATA, CHROME_EXECUTABLE_PATH
 
 _browser_counter = 0
 _shared_playwright = None
@@ -23,12 +24,284 @@ _shared_playwright = None
 # so we need the original path to sweep them.
 _SYSTEM_TEMP = tempfile.gettempdir()
 
-# Shared temp management — ONE wrapper dir per process run, reused across all
-# tasks/cycles. Previously every Browser.start() created a fresh sentinel_<rand>
-# wrapper + a sentinel_profile_<pid>_<taskid> dir (copying ~200MB of Chrome
-# profile data) and never cleaned them up, leaking GBs across the infinite loop.
+# Persistent profile location — reused across all tasks and cycles
+SENTINEL_PROFILE_DIR = os.getenv(
+    "SENTINEL_PROFILE_DIR",
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "profiles", "sentinel_profile")),
+)
+
+# Shared temp management — ONE wrapper dir per process run for OS temporary files.
 _shared_tmp_root = None      # e.g. /var/folders/.../T/sentinel_<rand>
-_shared_profile_dir = None   # <_shared_tmp_root>/sentinel_profile_<pid> (user_data_dir)
+_shared_profile_dir = None   # kept for backward compatibility
+
+
+def clean_lock_files(base_dir):
+    """Remove stale Chrome lock files and broken symlinks."""
+    import glob
+    for sub in ["", "Default"]:
+        target = os.path.join(base_dir, sub)
+        for pattern in ["Singleton*", "lock", ".parentlock"]:
+            for stale_file in glob.glob(os.path.join(target, pattern)):
+                try:
+                    if os.path.islink(stale_file) or os.path.exists(stale_file):
+                        os.unlink(stale_file)
+                except Exception:
+                    pass
+
+
+def copy_session_artifacts(src_dir, dst_dir):
+    """Mirror essential session artifacts from source profile into persistent seeded profile."""
+    import shutil
+    import os
+
+    src_default = os.path.join(src_dir, "Default") if os.path.exists(os.path.join(src_dir, "Default")) else src_dir
+    dst_default = os.path.join(dst_dir, "Default")
+    os.makedirs(dst_default, exist_ok=True)
+
+    # 1. Local State at root
+    src_local_state = os.path.join(src_dir, "Local State")
+    if os.path.exists(src_local_state):
+        try:
+            shutil.copy2(src_local_state, os.path.join(dst_dir, "Local State"))
+            print("  📁 Copied: Local State")
+        except Exception as e:
+            print(f"  ⚠️ Error copying Local State: {e}")
+
+    # 2. Key session files in Default
+    session_files = [
+        "Cookies",
+        "Cookies-journal",
+        "Login Data",
+        "Login Data-journal",
+        "Network Persistent State",
+        "Preferences",
+        "Web Data",
+        "Web Data-journal",
+        "Device Bound Sessions",
+        "Device Bound Sessions-journal",
+    ]
+    for name in session_files:
+        sf = os.path.join(src_default, name)
+        if os.path.exists(sf):
+            try:
+                shutil.copy2(sf, os.path.join(dst_default, name))
+            except Exception as e:
+                print(f"  ⚠️ Error copying {name}: {e}")
+
+    # 3. Network folder (if present)
+    src_network = os.path.join(src_default, "Network")
+    if os.path.isdir(src_network):
+        dst_network = os.path.join(dst_default, "Network")
+        os.makedirs(dst_network, exist_ok=True)
+        for item in os.listdir(src_network):
+            s_item = os.path.join(src_network, item)
+            if os.path.isfile(s_item):
+                try:
+                    shutil.copy2(s_item, os.path.join(dst_network, item))
+                except Exception:
+                    pass
+
+    # 4. Storage folders: Local Storage, Session Storage, IndexedDB
+    def ignore_cache(path, names):
+        ignored = ['Cache', 'Code Cache', 'GPUCache', 'VideoDecodeStats', 'Crashpad', '.DS_Store', 'Singleton', 'lock', '.parentlock']
+        return [n for n in names if any(p in n for p in ignored)]
+
+    for folder in ("Local Storage", "Session Storage", "IndexedDB"):
+        sf = os.path.join(src_default, folder)
+        if os.path.isdir(sf):
+            df = os.path.join(dst_default, folder)
+            try:
+                shutil.copytree(sf, df, dirs_exist_ok=True, ignore=ignore_cache)
+            except Exception as e:
+                print(f"  ⚠️ Error copying {folder}: {e}")
+
+
+def patch_clean_exit(profile_dir):
+    """Patch Preferences and Local State to suppress crash restore bubbles."""
+    import json
+    import os
+
+    dst_default = os.path.join(profile_dir, "Default")
+    prefs_file = os.path.join(dst_default, "Preferences")
+    if os.path.exists(prefs_file):
+        try:
+            with open(prefs_file, 'r', encoding='utf-8') as pf:
+                prefs_data = json.load(pf)
+            if 'profile' not in prefs_data:
+                prefs_data['profile'] = {}
+            prefs_data['profile']['exit_type'] = 'Normal'
+            prefs_data['profile']['exited_cleanly'] = True
+            if 'session' in prefs_data:
+                prefs_data['session']['restore_on_startup'] = 4
+            with open(prefs_file, 'w', encoding='utf-8') as pf:
+                json.dump(prefs_data, pf)
+        except Exception:
+            pass
+
+    local_state_file = os.path.join(profile_dir, "Local State")
+    if os.path.exists(local_state_file):
+        try:
+            with open(local_state_file, 'r', encoding='utf-8') as lsf:
+                ls_data = json.load(lsf)
+            if 'user_experience_metrics' in ls_data and 'stability' in ls_data['user_experience_metrics']:
+                ls_data['user_experience_metrics']['stability']['exited_cleanly'] = True
+            with open(local_state_file, 'w', encoding='utf-8') as lsf:
+                json.dump(ls_data, lsf)
+        except Exception:
+            pass
+
+
+def ensure_seeded_profile(target_dir=SENTINEL_PROFILE_DIR, source_dir=None, force=False):
+    """Ensure persistent target_dir has a seeded Chrome profile.
+
+    If target_dir already exists and has cookies (and force is False), reuses it.
+    Otherwise, seeds it from source_dir (or auto-detected source).
+    """
+    cookies_path = os.path.join(target_dir, "Default", "Cookies")
+    has_cookies = os.path.exists(cookies_path) and os.path.getsize(cookies_path) > 0
+
+    if has_cookies and not force:
+        print(f"📂 Reusing persistent seeded profile at: {target_dir}")
+        return target_dir
+
+    # Determine seed source
+    candidates = [
+        source_dir,
+        os.getenv("CHROME_SEED_PROFILE"),
+        CHROME_USER_DATA,
+        os.path.expanduser("~/.naukrichampion/chrome_seed_profile"),
+    ]
+    src = None
+    for cand in candidates:
+        if cand and os.path.exists(cand):
+            src = cand
+            break
+
+    if not src:
+        if has_cookies:
+            print(f"⚠️ Seed source not found; reusing existing profile at: {target_dir}")
+            return target_dir
+        print(f"⚠️ No seed profile found; launching with unseeded profile at: {target_dir}")
+        os.makedirs(target_dir, exist_ok=True)
+        return target_dir
+
+    print(f"🔄 Seeding profile to {target_dir} from: {src}")
+    os.makedirs(target_dir, exist_ok=True)
+    copy_session_artifacts(src, target_dir)
+    print("✅ Profile seeded successfully")
+    return target_dir
+
+
+def extract_chrome_cookies(chrome_user_data=CHROME_USER_DATA):
+    """Extract and decrypt session cookies from Chrome profile using macOS Keychain key."""
+    import subprocess
+    import hashlib
+    import sqlite3
+
+    db_path = os.path.join(chrome_user_data, "Default", "Cookies")
+    if not os.path.exists(db_path):
+        return []
+
+    try:
+        res = subprocess.run(
+            ['security', 'find-generic-password', '-w', '-s', 'Chrome Safe Storage', '-a', 'Chrome'],
+            capture_output=True, text=True, timeout=3
+        )
+        if res.returncode != 0 or not res.stdout.strip():
+            return []
+        pw = res.stdout.strip().encode('utf-8')
+        key = hashlib.pbkdf2_hmac('sha1', pw, b'saltysalt', 1003, dklen=16)
+    except Exception:
+        return []
+
+    cookies = []
+    same_site_map = {-1: 'None', 0: 'Lax', 1: 'Lax', 2: 'Strict'}
+    target_domains = ['hirist', 'instahyre', 'naukri', 'linkedin', 'google']
+
+    try:
+        conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+        c = conn.cursor()
+        c.execute('SELECT name, value, encrypted_value, host_key, path, is_secure, is_httponly, samesite FROM cookies')
+        rows = c.fetchall()
+        conn.close()
+    except Exception:
+        return []
+
+    for name, value, enc, host, path, secure, httponly, samesite in rows:
+        if not host or not any(k in host for k in target_domains):
+            continue
+        val = value
+        if not val and enc and len(enc) > 3:
+            if enc[:3] == b'v10':
+                try:
+                    p = subprocess.Popen(
+                        ['openssl', 'enc', '-d', '-aes-128-cbc', '-K', key.hex(), '-iv', '20202020202020202020202020202020'],
+                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+                    )
+                    dec, _ = p.communicate(enc[3:], timeout=1)
+                    if dec:
+                        if len(dec) > 32 and (dec[32:].startswith(b'ey') or b'=' in dec[32:] or b'"' in dec[32:] or b'-' in dec[32:] or len(dec[32:]) > 10):
+                            val = dec[32:].decode('utf-8', errors='ignore').rstrip('\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10')
+                        else:
+                            val = dec.decode('utf-8', errors='ignore').rstrip('\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10')
+                except Exception:
+                    pass
+        if val and host:
+            is_sec = bool(secure)
+            ss = same_site_map.get(samesite, 'Lax')
+            if ss == 'None' and not is_sec:
+                ss = 'Lax'
+            cookie = {
+                'name': name,
+                'value': val,
+                'domain': host,
+                'path': path or '/',
+                'secure': is_sec,
+                'httpOnly': bool(httponly),
+                'sameSite': ss
+            }
+            cookies.append(cookie)
+    return cookies
+
+
+async def hydrate_context_session(context):
+    """Hydrate browser context with decrypted cookies from the real Chrome profile or storage_state."""
+    import json
+
+    cookies = extract_chrome_cookies(CHROME_USER_DATA)
+    if not cookies:
+        state_path = os.path.expanduser('~/.naukrichampion/storage_state.json')
+        if os.path.exists(state_path):
+            try:
+                with open(state_path, 'r', encoding='utf-8') as f:
+                    state_data = json.load(f)
+                for c in state_data.get('cookies', []):
+                    if any(k in c.get('domain', '') for k in ['hirist', 'instahyre', 'naukri', 'linkedin']):
+                        cookies.append({
+                            'name': c['name'],
+                            'value': c['value'],
+                            'domain': c['domain'],
+                            'path': c.get('path', '/'),
+                            'secure': c.get('secure', False),
+                            'httpOnly': c.get('httpOnly', False),
+                            'sameSite': c.get('sameSite', 'Lax') if c.get('sameSite') in ['Strict', 'Lax', 'None'] else 'Lax'
+                        })
+            except Exception:
+                pass
+
+    if not cookies:
+        return 0
+
+    added = 0
+    for c in cookies:
+        try:
+            await context.add_cookies([c])
+            added += 1
+        except Exception:
+            pass
+    if added:
+        print(f"🍪 Hydrated session with {added} active cookies for Hirist, Instahyre, Naukri & LinkedIn")
+    return added
 
 
 def _sweep_chrome_temp():
@@ -51,7 +324,7 @@ def _sweep_chrome_temp():
     swept = 0
     current_pid_marker = f"sentinel_profile_{os.getpid()}"
     active_paths = set()
-    for root in (_shared_tmp_root, _shared_profile_dir):
+    for root in (_shared_tmp_root, _shared_profile_dir, SENTINEL_PROFILE_DIR):
         if root:
             active_paths.add(root)
             active_paths.add(os.path.abspath(root))
@@ -87,7 +360,7 @@ def _sweep_chrome_temp():
 
 
 def _ensure_tmp_root():
-    """Lazily create the single shared temp wrapper + profile dir.
+    """Lazily create the single shared temp wrapper.
 
     Sets TMPDIR once so subsequent tempfile calls stay under our wrapper.
     Returns the shared profile directory path.
@@ -96,18 +369,9 @@ def _ensure_tmp_root():
     if _shared_tmp_root is None or not os.path.exists(_shared_tmp_root):
         _shared_tmp_root = tempfile.mkdtemp(prefix="sentinel_")
         os.environ["TMPDIR"] = _shared_tmp_root
-        # Name includes PID so the existing pgrep-based Chrome kill logic
-        # (which matches `sentinel_profile_<pid>`) keeps working.
-        _shared_profile_dir = os.path.join(
-            _shared_tmp_root, f"sentinel_profile_{os.getpid()}"
-        )
-        os.makedirs(_shared_profile_dir, exist_ok=True)
+        _shared_profile_dir = SENTINEL_PROFILE_DIR
         print(f"🔧 Shared TMPDIR: {_shared_tmp_root}")
-    else:
-        os.makedirs(_shared_tmp_root, exist_ok=True)
-        if _shared_profile_dir:
-            os.makedirs(_shared_profile_dir, exist_ok=True)
-    return _shared_profile_dir
+    return SENTINEL_PROFILE_DIR
 
 
 def cleanup_tmp_root():
@@ -117,7 +381,6 @@ def cleanup_tmp_root():
         shutil.rmtree(_shared_tmp_root, ignore_errors=True)
         print(f"🧹 Cleaned up shared temp: {_shared_tmp_root}")
         _shared_tmp_root = None
-        _shared_profile_dir = None
     # Also sweep Chrome's own temp artifacts (session files, download dirs)
     _sweep_chrome_temp()
 
@@ -247,102 +510,17 @@ class Browser:
             '--no-pings',
         ]
         
-        final_user_data_dir = self.user_data_dir
-        
-        if self.user_data_dir:
-            import shutil
-            import glob
-            import json
-            
-            # Reuse the single shared profile dir for the whole process run
-            # instead of sentinel_profile_<pid>_<taskid> per task (which leaked).
-            temp_dir = _ensure_tmp_root()
-            self._temp_dir = temp_dir
-            os.makedirs(temp_dir, exist_ok=True)
-            
-            def clean_lock_files(base_dir):
-                for sub in ["", "Default"]:
-                    target = os.path.join(base_dir, sub)
-                    for pattern in ["Singleton*", "lock", ".parentlock"]:
-                        for stale_file in glob.glob(os.path.join(target, pattern)):
-                            try:
-                                if os.path.exists(stale_file):
-                                    os.unlink(stale_file)
-                            except:
-                                pass
-            
-            clean_lock_files(temp_dir)
-            
-            print(f"🔄 Refreshing profile copy at: {temp_dir}")
-            
-            src_default = os.path.join(self.user_data_dir, "Default")
-            dst_default = os.path.join(temp_dir, "Default")
-            
-            if os.path.exists(src_default):
-                try:
-                    # Wipe any previous task's Default so each task starts from a
-                    # clean mirror of the source profile (no stale session data),
-                    # without allocating a new wrapper dir each time.
-                    shutil.rmtree(dst_default, ignore_errors=True)
-                    os.makedirs(dst_default, exist_ok=True)
-                    print("  ⚡ Mirroring full profile (excluding Cache)...")
-                    
-                    def ignore_cache(path, names):
-                        ignored_patterns = ['Cache', 'Code Cache', 'GPUCache', 'VideoDecodeStats', 'Crashpad', '.DS_Store', 'Singleton', 'lock', '.parentlock']
-                        return [n for n in names if any(p in n for p in ignored_patterns)]
-                    
-                    try:
-                        shutil.copytree(src_default, dst_default, dirs_exist_ok=True, ignore=ignore_cache)
-                    except Exception as copy_err:
-                        print(f"  ⚠️ Copytree error (using existing profile): {copy_err}")
-                        # Profile copy dir exists with prior data — reuse it as-is
-                    
-                    local_state_src = os.path.join(self.user_data_dir, "Local State")
-                    if os.path.exists(local_state_src):
-                        shutil.copy2(local_state_src, os.path.join(temp_dir, "Local State"))
-                        print("  📁 Copied: Local State")
-                    
-                    # Patch Preferences to suppress crash restore bubbles ("Restore pages?")
-                    prefs_file = os.path.join(dst_default, "Preferences")
-                    if os.path.exists(prefs_file):
-                        try:
-                            with open(prefs_file, 'r', encoding='utf-8') as pf:
-                                prefs_data = json.load(pf)
-                            if 'profile' not in prefs_data:
-                                prefs_data['profile'] = {}
-                            prefs_data['profile']['exit_type'] = 'Normal'
-                            prefs_data['profile']['exited_cleanly'] = True
-                            if 'session' in prefs_data:
-                                prefs_data['session']['restore_on_startup'] = 4
-                            with open(prefs_file, 'w', encoding='utf-8') as pf:
-                                json.dump(prefs_data, pf)
-                        except Exception:
-                            pass
+        target_dir = SENTINEL_PROFILE_DIR
+        self._temp_dir = target_dir
 
-                    local_state_dst = os.path.join(temp_dir, "Local State")
-                    if os.path.exists(local_state_dst):
-                        try:
-                            with open(local_state_dst, 'r', encoding='utf-8') as lsf:
-                                ls_data = json.load(lsf)
-                            if 'user_experience_metrics' in ls_data and 'stability' in ls_data['user_experience_metrics']:
-                                ls_data['user_experience_metrics']['stability']['exited_cleanly'] = True
-                            with open(local_state_dst, 'w', encoding='utf-8') as lsf:
-                                json.dump(ls_data, lsf)
-                        except Exception:
-                            pass
-                    
-                    clean_lock_files(temp_dir)
-                    
-                    final_user_data_dir = temp_dir
-                    print("✅ Profile refreshed successfully")
-                except Exception as e:
-                    print(f"❌ Profile Mirror Failure: {e}")
-                    final_user_data_dir = self.user_data_dir
-            else:
-                print(f"⚠️ Source profile not found at {src_default}")
-                final_user_data_dir = None
-        else:
-            final_user_data_dir = None
+        force_reseed = os.getenv("FORCE_RESEED", "").lower() in ("1", "true", "yes")
+        final_user_data_dir = ensure_seeded_profile(
+            target_dir=target_dir,
+            source_dir=self.user_data_dir,
+            force=force_reseed,
+        )
+        clean_lock_files(final_user_data_dir)
+        patch_clean_exit(final_user_data_dir)
             
         if final_user_data_dir:
             print(f"🚀 Launching with User Data: {final_user_data_dir}")
@@ -416,6 +594,9 @@ class Browser:
             self.context = await self.browser.new_context(viewport=None)
 
         if self.context:
+            # 0. Hydrate context with active decrypted cookies from the real Chrome profile
+            await hydrate_context_session(self.context)
+
             # 1. Close extra pages if Chrome opened multiple tabs/windows from restored session
             if len(self.context.pages) > 1:
                 for extra_p in list(self.context.pages[1:]):
@@ -667,14 +848,15 @@ class Browser:
         critical because macOS holds GPU/display handles across profile directories.
         """
         import subprocess
-        marker = f"sentinel_profile_{os.getpid()}"
-        try:
-            result = subprocess.run(['pgrep', '-f', marker], capture_output=True, text=True)
-            pids = [int(p) for p in result.stdout.split() if p.strip().isdigit()]
-            if pids:
-                Browser._kill_pids(pids, f"all sentinel ({marker})", timeout)
-        except Exception as e:
-            print(f"   ⚠️ _kill_all_sentinel_chrome error: {e}")
+        markers = [f"sentinel_profile_{os.getpid()}", "sentinel_profile"]
+        for marker in markers:
+            try:
+                result = subprocess.run(['pgrep', '-f', marker], capture_output=True, text=True)
+                pids = [int(p) for p in result.stdout.split() if p.strip().isdigit()]
+                if pids:
+                    Browser._kill_pids(pids, f"all sentinel ({marker})", timeout)
+            except Exception as e:
+                print(f"   ⚠️ _kill_all_sentinel_chrome error: {e}")
 
         # Also kill any lingering Chrome automation processes from previous runs
         # that may hold GPU/display handles even though they don't match our marker.

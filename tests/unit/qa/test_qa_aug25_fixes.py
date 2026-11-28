@@ -133,7 +133,8 @@ class TestQAAug25Fixes(unittest.TestCase):
         q_pune = 'Is your current location Pune?'
         res_pune = self.matcher.match_with_details(q_pune)
         self.assertIsNotNone(res_pune)
-        self.assertEqual(res_pune.get('answer'), 'No')
+        # Nov 28 policy: city confirmations answer Yes.
+        self.assertEqual(res_pune.get('answer'), 'Yes')
 
         q_hyd = 'Work from the office in Hyderabad is mandatory, Are you comfortable?'
         res_hyd = self.matcher.match_with_details(q_hyd)

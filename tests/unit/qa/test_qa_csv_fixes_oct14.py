@@ -83,7 +83,8 @@ class TestQACSVFixesOct14(unittest.TestCase):
         ans_auth, _ = self.agent._fuzzy_match_question(q_auth)
         self.assertTrue("Yes" in ans_auth or ans_auth.startswith("Yes"))
 
-    def test_living_in_non_bangalore_cities_answers_no(self):
+    def test_city_residing_confirmations_answer_yes(self):
+        """Nov 28 policy: living/based confirmations answer Yes for any city."""
         non_bangalore = [
             "Do you currently live in Pune?",
             "Are you currently based in Mumbai ?",
@@ -93,7 +94,7 @@ class TestQACSVFixesOct14(unittest.TestCase):
         ]
         for q in non_bangalore:
             ans, conf = self.agent._fuzzy_match_question(q)
-            self.assertTrue(ans.startswith("No"), f"Living in non-Bangalore question '{q}' answered with '{ans}' instead of No")
+            self.assertTrue(ans.startswith("Yes"), f"City confirmation '{q}' answered with '{ans}' instead of Yes")
 
         bangalore = [
             "Do you currently live in Bangalore?",

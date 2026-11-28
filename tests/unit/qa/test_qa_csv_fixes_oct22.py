@@ -263,9 +263,9 @@ class TestQACSVFixesOct22(unittest.TestCase):
             self.assertEqual(ans, "Yes")
             self.assertGreaterEqual(conf, 0.9)
 
-    def test_living_in_confirmation_without_relocation_still_no(self):
+    def test_living_in_confirmation_without_relocation_yes(self):
         ans, _ = self.agent._fuzzy_match_question("Are you currently located in Chennai?")
-        self.assertEqual(ans, "No")
+        self.assertEqual(ans, "Yes")
 
     def test_interview_availability_not_answered_as_location(self):
         for q in (

@@ -209,6 +209,61 @@ class SentinelCLI:
             output.append("")
         
         return "\n".join(output)
+
+    def unknown(self, limit: int = 50, platform: str = None, json_output: bool = False) -> str:
+        """Show unmapped/unknown or validation-error questions from qa_results.csv."""
+        import csv
+        qa_file = self.storage_dir / "qa_results.csv"
+        if not qa_file.exists():
+            return "No qa_results.csv found."
+
+        unmapped = []
+        try:
+            with open(qa_file, 'r', encoding='utf-8') as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    status = (row.get('status') or '').strip().lower()
+                    if status in ('unknown', 'validation_error'):
+                        p = (row.get('platform') or '').strip().lower()
+                        if platform and platform.lower() not in p:
+                            continue
+                        unmapped.append(row)
+        except Exception as e:
+            return f"Error reading qa_results.csv: {e}"
+
+        unmapped = unmapped[-limit:]
+
+        if json_output:
+            return json.dumps({'unmapped_questions': unmapped}, indent=2)
+
+        if not unmapped:
+            return "✅ No unmapped or unknown questions found in qa_results.csv!"
+
+        output = []
+        output.append(f"UNMAPPED / UNKNOWN QUESTIONS (last {len(unmapped)})")
+        output.append("=" * 105)
+        for row in reversed(unmapped):
+            ts = row.get('timestamp', '')[:19]
+            plat = row.get('platform', '')
+            q = row.get('question', '')
+            itype = row.get('input_type', '')
+            opts = row.get('options', '')
+            status = row.get('status', '')
+            err = row.get('error_message', '')
+            url = row.get('url', '') or row.get('job_id_or_url', '')
+
+            status_tag = f"[{status.upper()}]"
+            output.append(f"{status_tag} [{ts}] [{plat}] Type: {itype}")
+            output.append(f"  Q: {q}")
+            if opts:
+                output.append(f"  Options: {opts}")
+            if err:
+                output.append(f"  Error: {err}")
+            if url:
+                output.append(f"  Job URL: {url}")
+            output.append("-" * 105)
+
+        return "\n".join(output)
     
     def learn(self, question: str, answer: str, category: str = "manual") -> str:
         """Manually add a pattern."""
@@ -298,6 +353,15 @@ Examples:
                                 help='Number of failures to show (default: 20)')
     failures_parser.add_argument('--json', action='store_true',
                                 help='Output as JSON')
+
+    # unknown command
+    unknown_parser = subparsers.add_parser('unknown', help='Show unmapped/unknown questions from qa_results.csv')
+    unknown_parser.add_argument('-l', '--limit', type=int, default=50,
+                               help='Number of questions to show (default: 50)')
+    unknown_parser.add_argument('-p', '--platform', type=str, default=None,
+                               help='Filter by platform (e.g. linkedin, naukri, hirist)')
+    unknown_parser.add_argument('--json', action='store_true',
+                               help='Output as JSON')
     
     # learn command
     learn_parser = subparsers.add_parser('learn', help='Manually add a pattern')
@@ -331,6 +395,9 @@ Examples:
     
     elif args.command == 'failures':
         print(cli.failures(limit=args.limit, json_output=args.json))
+
+    elif args.command == 'unknown':
+        print(cli.unknown(limit=args.limit, platform=args.platform, json_output=args.json))
     
     elif args.command == 'learn':
         print(cli.learn(args.question, args.answer, args.category))

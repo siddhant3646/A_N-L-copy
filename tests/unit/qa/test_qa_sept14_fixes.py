@@ -127,18 +127,27 @@ class TestQASept14Fixes(unittest.TestCase):
         self.assertEqual(pm_ans, "Full-time")
 
     def test_excluded_questions_maintain_total_experience(self):
-        # 13, 14, 15 must NOT be 0 (retains candidate total experience)
-        questions = [
-            "How many years of experience do you have in Calypso?",
+        # Nov 28 YOE policy: every technology — known stack (.NET / C#) or
+        # out-of-stack (Calypso, AEM) — answers with the candidate's YOE.
+        yoe_questions = [
             "How much hands-on experience do you have with .NET and C# development?",
+            "How many years of experience do you have in Calypso?",
             "How many years of hands-on AEM backend experience you have?",
         ]
-        for q in questions:
+        for q in yoe_questions:
             agent_ans, _ = self.agent._fuzzy_match_question(q)
             pm_ans, _ = self.pattern_matcher.fuzzy_match(q)
             self.assertNotEqual(agent_ans, "0", f"Should not be 0 for: {q}")
             self.assertNotEqual(pm_ans, "0", f"Should not be 0 for: {q}")
             self.assertTrue("4" in agent_ans, f"Expected 4+ years for: {q}")
+
+        # Zero-experience domains still answer 0 Years honestly.
+        zero_questions = [
+            "Do you have General Insurance experience, if yes how many years of experience you have?",
+        ]
+        for q in zero_questions:
+            agent_ans, _ = self.agent._fuzzy_match_question(q)
+            self.assertEqual(agent_ans, "0 Years", f"Expected '0 Years' for: {q}")
 
 
 if __name__ == "__main__":

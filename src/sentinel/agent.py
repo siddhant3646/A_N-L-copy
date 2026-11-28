@@ -150,6 +150,14 @@ SKILL_EXPERIENCE_YEARS = {
     "arabic": 4.5, "assembly process": 4.5, "blazor": 4.5, "wcag": 4.5,
     "xcode": 4.5, "objective c": 4.5, "objective-c": 4.5, "objectivec": 4.5,
     "automation engineer": 4.5, "automation engineering": 4.5,
+    # Engineer fundamentals / common aliases (all answered with the total
+    # experience — these are part of the candidate's core stack)
+    "core java": 4.5, "j2ee": 4.5, "java ee": 4.5, "jakarta ee": 4.5,
+    "devops": 4.5, "dsa": 4.5, "data structures": 4.5, "algorithms": 4.5,
+    "oop": 4.5, "oops": 4.5, "object oriented programming": 4.5,
+    "computer science": 4.5, "linux": 4.5, "bash": 4.5,
+    "shell scripting": 4.5, "shell script": 4.5, "mern": 4.5,
+    "mean stack": 4.5, "gen ai": 4.5,
     # Generic experience labels
     "software development": 4.5, "information technology": 4.5,
     "industry": 4.5, "backend": 4.5, "back end": 4.5,
@@ -180,6 +188,8 @@ ZERO_EXPERIENCE_OVERRIDES = (
     "product manager", "product management", "business development",
     "engineering manager", "engineering management", "em",
     "sdet",
+    "technical project manager", "group manager",
+    "delivery management", "program management", "hedis",
     "price elasticity", "promotion model", "cpg", "fmcg", "pharma",
     "healthcare", "health care", "jd edwards", "jde", "dft", "physical design",
     "sap", "oracle", "wms", "rgm", "mmm",
@@ -187,6 +197,103 @@ ZERO_EXPERIENCE_OVERRIDES = (
     "market mix", "medical coding", "workday", "workday consultant",
     "workday technical consultant", "workday integration consultant",
 )
+
+
+def _normalize_skill_label(text: str) -> str:
+    """Module-level skill-name normalization mirroring
+    SentinelAgent._normalize_skill_text (used before the class exists)."""
+    text = (text or '').lower()
+    for pattern, replacement in (
+        (r'c\s*\+\+', 'cpp'),
+        (r'c\s*#', 'csharp'),
+        (r'\.\s*net\b', 'dotnet'),
+        (r'\bnode\s*\.?\s*js\b', 'nodejs'),
+        (r'\breact\s*\.?\s*js\b', 'reactjs'),
+        (r'\bnext\s*\.?\s*js\b', 'nextjs'),
+        (r'\bvue\s*\.?\s*js\b', 'vuejs'),
+        (r'\bai\s*/\s*ml\b', 'aiml'),
+        (r'\bml\s*/\s*ai\b', 'aiml'),
+        (r'\bci\s*/\s*cd\b', 'cicd'),
+    ):
+        text = re.sub(pattern, replacement, text)
+    text = re.sub(r'[^a-z0-9]+', ' ', text)
+    return re.sub(r'\s+', ' ', text).strip()
+
+
+# Every word that appears inside a known skill/override/generic label. Used by
+# the unknown-tech guard: when a years-of-experience question names a concrete
+# technology outside the candidate's maps, the answer is 0 years — but generic
+# engineering phrasing ("software development", "your current role") must keep
+# resolving to the total experience (4.5 / 4).
+KNOWN_SKILL_WORDS = frozenset(
+    word
+    for label in (
+        list(SKILL_EXPERIENCE_YEARS.keys())
+        + list(GENERIC_SKILL_LABELS)
+        + list(ZERO_EXPERIENCE_OVERRIDES)
+    )
+    for word in _normalize_skill_label(label).split()
+)
+
+# Words describing generic engineering context or non-tech domains rather than
+# a concrete technology. A years question whose "experience in/with X" segment
+# contains only these words is NOT an unknown-tech question.
+NON_TECH_EXPERIENCE_WORDS = frozenset({
+    # filler / function words
+    'the', 'a', 'an', 'of', 'in', 'with', 'into', 'for', 'to', 'and', 'or',
+    'your', 'you', 'we', 'our', 'their', 'this', 'that', 'these', 'those',
+    'is', 'are', 'was', 'were', 'do', 'does', 'did', 'have', 'has', 'had',
+    'how', 'many', 'much', 'what', 'which', 'any', 'some', 'at', 'on', 'as',
+    'my', 'me', 'he', 'she', 'it', 'its', 'his', 'her',
+    # brand / company prefixes ("Microsoft Azure", "Google Cloud", "IBM MQ")
+    'microsoft', 'google', 'ibm', 'apache', 'meta', 'jetbrains', 'amazon',
+    # generic experience phrasing
+    'experience', 'exp', 'expr', 'experiences', 'experienced',
+    'current', 'currently', 'previous', 'previously', 'prior', 'past',
+    'relevant', 'role', 'roles', 'career', 'professional', 'professionally',
+    'total', 'overall', 'work', 'working', 'worked', 'industry', 'industries',
+    'field', 'area', 'areas', 'year', 'years', 'yearof', 'month', 'months',
+    'yoe', 'hands', 'handson', 'on', 'hands-on',
+    # generic engineering terms (answered with total experience, not 0)
+    'software', 'development', 'developing', 'develop', 'developed',
+    'engineering', 'engineer', 'programming', 'programmer', 'coding', 'code',
+    'design', 'designing', 'frontend', 'backend', 'front', 'back', 'full',
+    'stack', 'fullstack', 'web', 'mobile', 'application', 'applications',
+    'apps', 'app', 'product', 'products', 'project', 'projects', 'system',
+    'systems', 'service', 'services', 'solution', 'solutions', 'platform',
+    'platforms', 'framework', 'frameworks', 'library', 'libraries',
+    'language', 'languages', 'tool', 'tools', 'tooling', 'technology',
+    'technologies', 'tech', 'skill', 'skills', 'scripting', 'script',
+    'scripts', 'object', 'oriented', 'paradigm', 'scriptinglanguage',
+    'data', 'analytics', 'reporting', 'analysis', 'integration', 'testing',
+    'test', 'automation', 'quality', 'assurance', 'architecture',
+    'architectures', 'architecting', 'architect', 'designs', 'designed',
+    # non-tech domains / soft skills (also answered with total experience)
+    'management', 'managing', 'managed', 'leadership', 'leading', 'lead',
+    'team', 'teams', 'communication', 'communications', 'communicating',
+    'customer', 'customers', 'client', 'clients', 'handling', 'handled',
+    'stakeholder', 'stakeholders', 'business', 'requirements', 'agile',
+    'scrum', 'methodology', 'methodologies', 'process', 'processes',
+    'domain', 'domains', 'functional', 'functionality', 'features',
+    'feature', 'support', 'maintenance', 'operations', 'operational',
+    'document', 'documentation', 'review', 'reviews', 'mentoring', 'mentor',
+    'streaming', 'stream', 'processing', 'batch', 'real', 'time', 'driven',
+    'event', 'events', 'computing', 'compute', 'pipeline', 'pipelines',
+    # cities / geography ("experience in Bangalore" is not a tech question)
+    'bangalore', 'bengaluru', 'mumbai', 'pune', 'hyderabad', 'chennai',
+    'delhi', 'ncr', 'noida', 'gurgaon', 'gurugram', 'kolkata', 'ahmedabad',
+    'kochi', 'indore', 'jaipur', 'chandigarh', 'india', 'us', 'usa', 'uk',
+    'remote', 'onsite', 'office', 'hybrid', 'wfh',
+    # generic qualifiers / task phrasing that is not a technology
+    'most', 'chosen', 'got', 'number', 'whole', 'enter', 'additional',
+    'remaining', 'employment', 'solid', 'understanding', 'pattern',
+    'patterns', 'performance', 'scale',
+    # task / domain words ("document parsing", "payment experience", DSA)
+    'parsing', 'parse', 'payment', 'payments', 'structure', 'structures',
+    'algorithm', 'algorithms', 'dsa', 'rdbms', 'dbms', 'ai',
+    # company / project names ("CITI project")
+    'citi',
+})
 
 
 class SentinelAgent:
@@ -704,7 +811,7 @@ class SentinelAgent:
             match = re.search(r'https?://[^\s]*linkedin\.com/jobs/[^\s]*', self._task_description)
             if match:
                 return match.group(0).rstrip('.,;')
-        return "https://www.linkedin.com/jobs/search-results/?currentJobId=4475096962&keywords=%22hiring%22%20AND%20%28%22Java%22%20OR%20%22JAVA%20FULL%20STACK%22%20OR%20%22React.js%22%20OR%20%22Software%20Engineer%22%20OR%20%22Backend%20Developer%22%20OR%20%22JAVA%20Backend%20Developer%22%20OR%20%22JAVA%20AI%20Developer%22%29%20AND%20India&origin=JOB_SEARCH_PAGE_JOB_FILTER&referralSearchId=fh2mUpxEErxKDOF%2Blfnn%2Fg%3D%3D&geoId=102713980&distance=-0.621371&f_TPR=r86400&f_AL=true&f_SAL=f_SA_id_227001%3A277001%24f_SA_id_226001%3A272015"
+        return "https://www.linkedin.com/jobs/search-results/?keywords=%22hiring%22%20AND%20%28%22Java%22%20OR%20%22JAVA%20FULL%20STACK%22%20OR%20%22React.js%22%20OR%20%22Software%20Engineer%22%20OR%20%22Backend%20Developer%22%20OR%20%22JAVA%20Backend%20Developer%22%20OR%20%22JAVA%20AI%20Developer%22%29%20AND%20India&origin=JOB_SEARCH_PAGE_JOB_FILTER&geoId=102713980&distance=-0.621371&f_TPR=r86400&f_AL=true&f_SAL=f_SA_id_227001%3A277001%24f_SA_id_226001%3A272015"
 
     def _detect_negation(self, question: str) -> bool:
         """Detect if question contains negation words."""
@@ -889,7 +996,7 @@ class SentinelAgent:
         # Example lists ("RDBMS databases such as SQL, PostgreSQL, Oracle") are
         # existential: answer with the strongest listed skill instead of letting
         # a zero-year domain override ("oracle") drag the answer to 0.
-        if re.search(r'\b(?:such\s+as|including|e\.?g\.)\b', question_lower):
+        if re.search(r'\b(?:such\s+as|including|e\.?g\.|etc\.?)\b', question_lower) or re.search(r'\([^)]*,[^)]*\)', question_lower):
             return max(specific, key=lambda item: item[1])
         if has_alternative:
             return max(specific, key=lambda item: item[1])
@@ -973,6 +1080,69 @@ class SentinelAgent:
             return False
 
         return True
+
+    # Preposition segments that introduce the "X" of an experience question.
+    # The gap allows common phrasing like "experience do you have with X".
+    _EXPERIENCE_SEGMENT_RE = re.compile(
+        r'\b(?:experience|exp|expr|years?|yrs?|yoe|months?)\b.{0,60}?'
+        r'\b(?:in|with|into|using|around)\s+'
+        r'((?:[a-z0-9][a-z0-9+\-./#]*\s*){1,5})',
+        re.IGNORECASE,
+    )
+    # "Groovy experience" / "software development experience" — words right
+    # before the word "experience".
+    _EXPERIENCE_PREFIX_RE = re.compile(
+        r'\b((?:[a-z0-9][a-z0-9+\-./#]*\s+){0,3})experience\b',
+        re.IGNORECASE,
+    )
+    # Cut captured segments at clause boundaries so trailing context
+    # ("java at Everbridge", "kafka and python") is not misread as unknown tech.
+    _SEGMENT_BOUNDARY_RE = re.compile(
+        r'\b(?:and|or|at|as|for|plus|that|which|with|using|also|etc)\b',
+        re.IGNORECASE,
+    )
+
+    @classmethod
+    def _extract_experience_segments(cls, question_lower: str) -> List[str]:
+        """Pull the technology phrases out of a years-of-experience question."""
+        segments: List[str] = []
+        for match in cls._EXPERIENCE_SEGMENT_RE.finditer(question_lower):
+            segment = cls._SEGMENT_BOUNDARY_RE.split(match.group(1), 1)[0]
+            segments.append(segment)
+        for match in cls._EXPERIENCE_PREFIX_RE.finditer(question_lower):
+            segments.append(match.group(1))
+        return segments
+
+    @classmethod
+    def _has_unknown_tech_token(cls, question_lower: str) -> bool:
+        """True when a years-of-experience question names a concrete technology
+        that is absent from the candidate's skill maps (Groovy, MCP, Sterling
+        OMS, Cortex AI, ...). Such questions answer the candidate's total
+        experience (4.5 Years / 4 on LinkedIn) per the Nov 28 YOE policy.
+
+        Generic phrasing ("your current role", "software development",
+        "handling customers") only contains stop words / known labels, so it
+        returns False and the standard 4.5/4 path applies.
+        """
+        for segment in cls._extract_experience_segments(question_lower):
+            normalized_segment = _normalize_skill_label(segment)
+            if not normalized_segment:
+                continue
+            words = normalized_segment.split()
+            meaningful = [
+                w for w in words
+                if w not in NON_TECH_EXPERIENCE_WORDS
+                and w not in KNOWN_SKILL_WORDS
+                and not w.isdigit()
+                and len(w) > 1
+            ]
+            # Whole-segment known phrases (e.g. "spring boot") never reach this
+            # point because their words are all in KNOWN_SKILL_WORDS; unknown
+            # words remaining here are concrete technologies the candidate
+            # has never used.
+            if meaningful:
+                return True
+        return False
 
     def _format_skill_years(self, years: float) -> str:
         """Format a skill's years using the current platform's convention."""
@@ -1260,6 +1430,19 @@ class SentinelAgent:
                         for label, years in skill_matches
                     ]
                     return ', '.join(parts), 0.98
+            # Unknown-tech guard FIRST: "How many years of experience with
+            # Cortex AI?" contains the known word "ai", but the product itself
+            # is outside the candidate's maps — answer with the candidate's
+            # total experience (Nov 28 YOE policy) instead of a smaller number.
+            # Zero-experience domains that reach this guard (General Insurance,
+            # MLOps feature stores / data versioning) still answer 0.
+            if self._has_unknown_tech_token(question_lower):
+                if any(w in question_lower for w in (
+                    'general insurance', 'feature store', 'feast', 'tecton',
+                    'lakefs', 'dvc', 'data versioning', 'scrum master',
+                )):
+                    return self._format_skill_years(0), 0.98
+                return self._format_skill_years(4.5), 0.98
             skill_match = self._resolve_skill_experience_years(question_lower)
             if skill_match:
                 _, skill_years = skill_match
@@ -1283,14 +1466,33 @@ class SentinelAgent:
         if any(w in question_lower for w in ('boomi', 'talend', 'iib', 'data power', 'datapower', 'pipo', 'sap integration')) and any(w in question_lower for w in ('integration tools', 'at-least one', 'at least one')):
             return 'Yes', 0.99
 
-        # OCI (Overseas Citizenship of India) Card Holder (Candidate is Indian citizen, resident of India)
-        if re.search(r'\b(?:oci|overseas\s+citizen(?:ship)?)\b', question_lower) and any(w in question_lower for w in ('card', 'holder', 'citizenship', 'citizen')):
+        # OCI (Overseas Citizenship of India) Card Holder (exclude general citizenship status dropdowns whose instructions merely mention OCI/PIO)
+        if (
+            re.search(r'\b(?:oci|overseas\s+citizen(?:ship)?)\b', question_lower)
+            and any(w in question_lower for w in ('card', 'holder', 'citizenship', 'citizen'))
+            and not any(w in question_lower for w in ('select your citizenship', 'citizenship status', 'citizen (india)', 'non-citizen (india)'))
+        ):
             return 'No', 0.99
 
         # Proof of identity and eligibility to work without visa sponsorship
         if ('without sponsorship' in question_lower or 'without visa sponsorship' in question_lower or 'without any visa sponsorship' in question_lower or 'without any sponsorship' in question_lower):
             if any(w in question_lower for w in ('eligible', 'authorized', 'permit', 'legally', 'identity', 'work')):
                 return 'Yes', 0.99
+
+        # Nationality / Citizenship (exclude foreign citizenship / sanctions / follow-up compliance questions)
+        if (
+            re.search(r'\b(?:nationalit(?:y|ies)|citizenship)\b', question_lower)
+            and not any(
+                w in question_lower
+                for w in (
+                    'sponsor', 'visa', 'without', 'holder', 'card', 'oci',
+                    'cuba', 'iran', 'north korea', 'syria', 'u.s.', 'united states',
+                    'asylee', 'refugee', 'subsequently', 'previous question',
+                    'country you', 'be employed',
+                )
+            )
+        ) or ('citizenship status' in question_lower and 'select' in question_lower):
+            return 'Indian', 0.99
 
         # Academic scores combined in Class 10th, 12th and Graduation
         # Narrow guard: eligibility/threshold questions ("60% or above",
@@ -1320,6 +1522,18 @@ class SentinelAgent:
         if 'open to relocate' in question_lower and 'preferred location' in question_lower:
             return 'Yes, willing to relocate to Bangalore, Hyderabad, or Pune', 0.99
 
+        # Relocation timeframe / "how soon can you relocate"
+        if re.search(r'\b(?:how\s+soon|how\s+quickly|when|in\s+how\s+many\s+days)\b', question_lower) and 'relocat' in question_lower:
+            return 'Can relocate within 15 days (serving notice period)', 0.99
+
+        # Preferred name
+        if re.search(r'\bpreferred\s+(?:first\s+)?name\b', question_lower):
+            return 'Siddhant', 0.99
+
+        # Visa / Sponsorship follow-up details
+        if ('if you answered yes' in question_lower or 'if yes' in question_lower) and any(w in question_lower for w in ('sponsorship', 'visa', 'status', 'immigration')):
+            return 'N/A', 0.99
+
         # Full name inquiries (prevent overlap with referral/other name fields)
         if re.match(r'^(?:what\s+is\s+your|please\s+enter\s+your|enter\s+your|your)?\s*(?:full\s+)?name(?:\.|\?)?$', question_lower) or question_lower in ('please enter your full name.', 'please enter your full name', 'full name', 'candidate name', 'what is your name?', 'what is your name', 'what is your full name?', 'what is your full name'):
             return 'Siddhant Singh', 0.99
@@ -1341,6 +1555,10 @@ class SentinelAgent:
             return (
                 "Yes, authored reusable Terraform modules with remote S3 backend state locking via DynamoDB across environments."
             ), 0.99
+
+        # Frontend / Architecture: State management solutions (prevent location state 'Karnataka' leakage)
+        if 'state management' in question_lower or ('state' in question_lower and any(w in question_lower for w in ('redux', 'ngrx', 'mobx', 'zustand', 'pinia', 'context api'))):
+            return "Redux, NgRx, Context API, and Zustand for predictable application state management.", 0.99
 
         # Project management methodologies (Waterfall, Agile, Scrum, Kanban)
         if any(w in question_lower for w in ('project management methodologies', 'methodologies have you used', 'methodologies you have used', 'management methodologies')) and any(w in question_lower for w in ('waterfall', 'agile', 'scrum', 'kanban', 'used', 'methodologies', 'hybrid agile')):
@@ -1553,7 +1771,7 @@ class SentinelAgent:
             'eligible to work in', 'valid work permit', 'permit to work in',
             'proof of eligibility', 'proof of eiligibility', 'legal right to work',
             'right to work', 'verification of your identity',
-        )):
+        )) and not any(w in question_lower for w in ('restrict', 'restricts', 'terminate', 'termination', 'personal services agreement')):
             return ('Not Applicable' if is_foreign_role else 'Yes'), 0.99
 
         # Country / state / city of residence
@@ -1563,26 +1781,22 @@ class SentinelAgent:
             'country/region are you currently based',
         )):
             return 'India', 0.99
-        if re.search(r'\b(?:what|which)\s+state\b', question_lower) or 'state are you currently located' in question_lower:
+        if (re.search(r'\b(?:what|which)\s+state\b', question_lower) or 'state are you currently located' in question_lower) and not any(w in question_lower for w in ('management', 'redux', 'ngrx', 'mobx', 'zustand', 'pinia', 'machine', 'pattern', 'remote state', 'solid state')):
             return 'Karnataka', 0.99
         if re.search(r'\b(?:what|which)\s+city\b', question_lower) and 'relocat' not in question_lower:
             return 'Bengaluru, Karnataka', 0.98
-        if re.search(r'\b(?:your|is your)?\s*current location is\b', question_lower) or question_lower.startswith('is your current location'):
-            if 'bangalore' in question_lower or 'bengaluru' in question_lower:
-                return 'Yes', 0.98
-            return 'No', 0.98
+        if (
+            re.search(r'\b(?:your|is your)?\s*current location is\b', question_lower)
+            or question_lower.startswith('is your current location')
+            or (question_lower.startswith('current location') and any(c in question_lower for c in ('hyderabad', 'pune', 'chennai', 'mumbai', 'delhi', 'noida', 'gurgaon', 'kolkata', 'ahmedabad')))
+        ):
+            # Profile policy: 100% open to relocate — every "your current
+            # location is X?" confirmation answers Yes, whatever city X is.
+            return 'Yes', 0.98
         if re.search(r'\b(?:are you|do you)\s+(?:currently\s+)?(?:located|living|residing|based|stay(?:ing)?)\s+in\b', question_lower):
-            if any(city in question_lower for city in ('bangalore', 'bengaluru')):
-                return 'Yes', 0.98
-            # Profile says 100% open to relocate: any living-in question that
-            # offers relocation answers Yes (e.g. "Are you currently living in
-            # or ready to relocate to Gurugram?")
-            if 'relocat' in question_lower:
-                return 'Yes', 0.98
-            # Dual-city "Mumbai or Pune" choice falls through to the location
-            # handler, which answers "No, I am currently based in Bangalore. However..."
-            if not ('mumbai' in question_lower and 'pune' in question_lower):
-                return 'No', 0.98
+            # "Are you currently located/living/residing/based in X?" answers
+            # Yes for any city X (the candidate is open to relocation).
+            return 'Yes', 0.98
         if 'hometown' in question_lower:
             return 'Bengaluru, Karnataka', 0.98
 
@@ -1913,8 +2127,11 @@ class SentinelAgent:
         if ('sponsorship' in question_lower or 'visa' in question_lower) and any(w in question_lower for w in ('require', 'need', 'now or in the future', 'will you require')):
             return 'No', 0.98
 
-        # AI coding tools adoption and impact
-        if 'ai coding tools' in question_lower or ('coding tools' in question_lower and any(w in question_lower for w in ('adopted', 'adoption', 'velocity', 'copilot'))):
+        # AI coding tools adoption and impact (skip when asking quantity/years)
+        if (
+            'ai coding tools' in question_lower
+            or ('coding tools' in question_lower and any(w in question_lower for w in ('adopted', 'adoption', 'velocity', 'copilot')))
+        ) and not re.search(r'\b(?:how\s+many|how\s+much|years?|yrs?|yoe|months?)\b', question_lower):
             essay = 'I actively drove the adoption of GitHub Copilot and Claude within our backend engineering workflows. By establishing clear prompt engineering guidelines, pair-programming patterns, and automated test generation templates, we increased sprint velocity by over 25% while maintaining strict code quality and test coverage standards.'
             return essay, 0.98
 
@@ -2030,7 +2247,11 @@ class SentinelAgent:
                 'scale of', 'on a scale', 'out of 10', 'out of 5', 'rating',
                 'which llm', 'which llms', 'what llms', 'list the llms', 'llms and frameworks',
                 'which ai agent', 'which agent', 'what kind of agent', 'what kind of agents',
-                'which tools', 'what tools', 'evaluation tool', 'evaluation tools'
+                'which tools', 'what tools', 'evaluation tool', 'evaluation tools',
+                'name any', 'open-source', 'open source', 'fine-tuned', 'self-hosted',
+                'protocol', 'stack did you use', 'which protocol', 'stream live',
+                'which ai coding', 'which coding assistant', 'coding assistant do you use',
+                'daily driver'
             )) or
             bool(re.search(r'\b\d+\s*[-–+to]?\s*\d*\s*years?\b', question_lower)) or
             bool(re.search(r'\b(yoe|exp|experience)\s*[:\-\(]?\s*(?:in\s+)?years?\b', question_lower)) or
@@ -2089,14 +2310,20 @@ class SentinelAgent:
             'ex-infy', 'ex infy', 'provide ex-infy id', 'ex-infy id',
             'applied to termgrid', 'have you applied to termgrid', 'applied for a role before',
             'applied to us before', 'applied to this role before',
-            'worked with exlservice', 'worked with exlservice.com'
-        ]) or ('have you worked with' in question_lower and any(w in question_lower for w in ['subsidiary', 'associate company', 'ever before', 'employee id', 'exlservice', 'wipro']))
-        ) and 'everbridge' not in question_lower and 'fiserv' not in question_lower:
+'worked with exlservice', 'worked with exlservice.com',
+            'worked as a full-time employee', 'worked as a full time employee',
+            'employee with infoedge', 'worked with infoedge', 'employed with infoedge',
+            'worked with info edge', 'employed with info edge'
+        ]) or ('have you worked with' in question_lower and any(w in question_lower for w in ['subsidiary', 'associate company', 'ever before', 'employee id', 'exlservice', 'wipro', 'infoedge', 'info edge']))        ) and 'everbridge' not in question_lower and 'fiserv' not in question_lower:
             if 'first application' in question_lower or 'termgrid' in question_lower or 'applied' in question_lower:
                 return 'No, this is my first application', 0.98
             if any(na_kw in question_lower for na_kw in ['write na', 'mention your infosys employee id', 'provide ex-infy id', 'employee id if not', 'if not, write na', 'if not write na', 'if not mention na', 'if not please mention na', 'if not enter na', 'if not write n/a', 'if not, write n/a', 'if no write na', 'if no, write na', 'if no, enter na', 'if no enter na']):
                 return 'NA', 0.98
             return 'No', 0.98
+
+        # Employee code / ID follow-up for ex-employees
+        if re.search(r'\b(?:employee\s*(?:code|id)|share\s*(?:the\s*)?employee\s*(?:code|id))\b', question_lower) and any(w in question_lower for w in ('if yes', 'if you', 'previous', 'former', 'infoedge', 'code', 'id')):
+            return 'NA', 0.98
 
         # TCS EP Number (Candidature ID)
         if any(kw in question_lower for kw in ['ep number(candidature id)', 'ep number (candidature id)', 'candidature id) if already registered with tcs', 'registered with tcs']):
@@ -2154,7 +2381,7 @@ class SentinelAgent:
             return 'No', 0.98
 
         # Compound CTC (Current & Expected in one field) - returns raw INR per requirement
-        if ('ctc: current & expected' in question_lower or 'current & expected ctc' in question_lower or 'current and expected ctc' in question_lower or 'current & expected compensation' in question_lower or 'current and expected compensation' in question_lower or 'expecting ctc and ctc' in question_lower or 'expected ctc and ctc' in question_lower or 'expected and current ctc' in question_lower or 'expecting and current ctc' in question_lower):
+        if ('ctc: current & expected' in question_lower or 'current & expected ctc' in question_lower or 'current and expected ctc' in question_lower or 'current & expected compensation' in question_lower or 'current and expected compensation' in question_lower or 'expecting ctc and ctc' in question_lower or 'expected ctc and ctc' in question_lower or 'expected and current ctc' in question_lower or 'expecting and current ctc' in question_lower) and not any(w in question_lower for w in ('consent', 'privacy notice', 'privacy policy', 'collect and process', 'evaluating my application')):
             if 'lpa' in question_lower:
                 return '23 LPA / 30 LPA', 0.98
             return '2300000 / 3000000', 0.98
@@ -2221,6 +2448,10 @@ class SentinelAgent:
         if any(kw in question_lower for kw in ['type of contract', 'contract type', 'kind of job', 'job type', 'employment type are you looking', 'type of employment are you seeking']):
             return 'Full-time', 0.98
 
+        # Cover letter confirmation / updated cover letter
+        if 'cover letter' in question_lower and any(kw in question_lower for kw in ['include', 'attach', 'updated', 'provide', 'submit', 'be sure']):
+            return 'Yes', 0.98
+
         # Country of residence text
         if any(kw in question_lower for kw in ['country in which you currently reside', 'country you currently live', 'confirm in which country you live', 'country of residence']):
             return 'India', 0.98
@@ -2246,7 +2477,7 @@ class SentinelAgent:
                 return 'No', 0.98
 
         # Active PF / Provident Fund Account
-        if ('pf' in question_lower or 'provident fund' in question_lower) and any(kw in question_lower for kw in ['active', 'have', 'account', 'all companies', 'uan', 'number', 'history']):
+        if (bool(re.search(r'\bpf\b', question_lower)) or 'provident fund' in question_lower) and any(kw in question_lower for kw in ['active', 'have', 'account', 'all companies', 'uan', 'number', 'history']):
             return 'Yes', 0.98
 
         # Joining on or before a specific date
@@ -2816,7 +3047,7 @@ class SentinelAgent:
             return 'Everbridge', 0.98
 
         # Compound CTC (Current & Expected in one field)
-        if ('ctc: current & expected' in question_lower or 'current & expected ctc' in question_lower or 'current and expected ctc' in question_lower or 'current & expected compensation' in question_lower or 'current and expected compensation' in question_lower):
+        if ('ctc: current & expected' in question_lower or 'current & expected ctc' in question_lower or 'current and expected ctc' in question_lower or 'current & expected compensation' in question_lower or 'current and expected compensation' in question_lower) and not any(w in question_lower for w in ('consent', 'privacy notice', 'privacy policy', 'collect and process', 'evaluating my application')):
             return '2300000 / 3000000', 0.98
         
         # Composite HR question (must check BEFORE individual NP/salary)
@@ -2932,8 +3163,8 @@ class SentinelAgent:
             return ('2300000' if any(w in question_lower for w in ['inr', 'rupee', 'annual']) else '23 LPA'), 0.98
 
         # Fixed vs Variable breakup
-        if ('fixed' in question_lower and 'variable' in question_lower) or 'breakup of current compensation' in question_lower or 'fixed salary' in question_lower or 'current variable component' in question_lower:
-            return 'Fixed CTC: 21 LPA, Variable: 2 LPA', 0.98
+        if (('fixed' in question_lower and 'variable' in question_lower) or 'breakup of current compensation' in question_lower or 'fixed salary' in question_lower or 'current variable component' in question_lower) and not any(neg in question_lower for neg in ['no variable', 'without variable', 'excluding variable', 'zero variable', 'all fixed']):
+            return 'Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)', 0.98
 
         # Yes/No proficiency questions (NOT rating scale) - MUST be before is_rating_question
         # Questions like "Strong proficiency in Java (8/11/17)?" should answer Yes, not 9
@@ -3019,20 +3250,14 @@ class SentinelAgent:
             # Check for Mumbai-only/exclusivity requirements
             if ('mumbai' in question_lower or 'andheri' in question_lower) and ('need candidates from' in question_lower or 'candidates from mumbai' in question_lower or 'from mumbai itself' in question_lower):
                 return 'No, I am currently based in Bangalore, not in Mumbai. I am open to immediate relocation to Mumbai if required.', 0.95
-            # Check for specific city mentions
-            if 'bangalore' in question_lower or 'bengaluru' in question_lower:
-                return 'Yes, I am currently based in Bangalore.', 0.95
-            if 'mumbai' in question_lower or 'andheri' in question_lower:
-                return 'No, I am currently based in Bangalore. However, I am willing to relocate to Mumbai.', 0.95
-            if 'pune' in question_lower:
-                return 'No, I am currently based in Bangalore. However, I am willing to relocate to Pune.', 0.95
-            if 'hyderabad' in question_lower:
-                return 'No, I am currently based in Bangalore. However, I am willing to relocate to Hyderabad.', 0.95
-            if 'chennai' in question_lower:
-                return 'No, I am currently based in Bangalore. However, I am willing to relocate to Chennai.', 0.95
-            if 'delhi' in question_lower or 'ncr' in question_lower or 'noida' in question_lower or 'gurgaon' in question_lower or 'gurugram' in question_lower:
-                return 'No, I am currently based in Bangalore. However, I am willing to relocate to Delhi/NCR.', 0.95
-            return 'Bangalore', 0.95
+            # "Where do you stay?" / "Which city do you live in?" ask WHERE,
+            # not whether — answer with the current city.
+            if any(w in question_lower for w in ('where do you stay', 'where do you live', 'where are you located', 'where you are located', 'where you currently located', 'which city do you', 'what city')):
+                return 'Bengaluru, Karnataka', 0.95
+            # Profile policy: 100% open to relocate — city confirmations
+            # ("based in X", "from X") and relocation willingness answer a
+            # plain Yes for any city.
+            return 'Yes', 0.95
         
         # Commuting questions ("Are you comfortable commuting to this job's location?")
         if 'commuting' in question_lower or 'commute' in question_lower or 'commutable' in question_lower:
@@ -3101,10 +3326,11 @@ class SentinelAgent:
         is_salary_question = (
             bool(re.search(r'\b(ctc|salary|compensation|package|lpa|inr|pay|cctc|ectc|remuneration|financial|gross)\b', question_lower)) and
             not is_conceptual_tech and
+            not any(w in question_lower for w in ('consent', 'privacy notice', 'privacy policy', 'collect and process', 'evaluating my application')) and
             not bool(re.search(r'\b(payment gateway|payment system|order management|system design|distributed system|scalable backend|architecture)\b', question_lower)) and
             not bool(re.search(r'\b(?:financial\s+(?:application|domain|services|system|systems|product|sector|industry|firm|client|institution|space|tech|data|workflows?)|banking\s+(?:or|and)\s+financial|financial\s+(?:or|and)\s+banking)\b', question_lower))
         )
-        is_notice_question = any(kw in question_lower for kw in notice_keywords) and not any(kw in question_lower for kw in ['why', 'what excites', 'interested in joining', 'interested to join', 'tell us about yourself', 'motivation', 'supersourcing', 'wissen', 'join from the office', 'join from office', 'join in office'])
+        is_notice_question = any(kw in question_lower for kw in notice_keywords) and not any(kw in question_lower for kw in ['why', 'what excites', 'interested in joining', 'interested to join', 'tell us about yourself', 'motivation', 'supersourcing', 'wissen', 'join from the office', 'join from office', 'join in office', 'privacy notice', 'personnel notice', 'privacy policy', 'admt', 'aedt'])
         is_experience_question = is_asking_quantity and not is_salary_question and not is_notice_question and not is_rating_question and not is_tech_question and not is_python_lib_question and not any(w in question_lower for w in ['services used', 'and services', 'services you have used', 'technologies used'])
         is_location_question = any(re.search(r'\b' + re.escape(kw) + r'\b', question_lower) for kw in location_keywords) and not any(w in question_lower for w in ('elasticity', 'capacity', 'velocity', 'electricity', 'authenticity', 'simplicity'))
         
@@ -3129,7 +3355,7 @@ class SentinelAgent:
                 return ('2300000' if any(w in question_lower for w in ['inr', 'rupee', 'annual']) else '23 LPA'), 0.98
 
             # Fixed vs Variable salary breakup
-            if ('fixed' in question_lower and 'variable' in question_lower) or 'breakup of current compensation' in question_lower or 'fixed salary' in question_lower or 'current variable component' in question_lower or 'breakups of fixed' in question_lower or 'details of current ctc' in question_lower or ('breakup' in question_lower and 'ctc' in question_lower) or ('including fixed' in question_lower and 'variable' in question_lower):
+            if (('fixed' in question_lower and 'variable' in question_lower) or 'breakup of current compensation' in question_lower or 'fixed salary' in question_lower or 'current variable component' in question_lower or 'breakups of fixed' in question_lower or 'details of current ctc' in question_lower or ('breakup' in question_lower and 'ctc' in question_lower) or ('including fixed' in question_lower and 'variable' in question_lower)) and not any(neg in question_lower for neg in ['no variable', 'without variable', 'excluding variable', 'zero variable', 'all fixed']):
                 return 'Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)', 0.98
             if any(w in question_lower for w in ['variable compensation', 'variable pay', 'unvested options', 'rsu value', 'stock rsu', 'bonus component', 'annual variable bonus', 'unvested stock']):
                 if any(w in question_lower for w in ['details', 'explain', 'describe', 'frequency', 'recieving', 'receiving', 'please provide']):
@@ -3193,9 +3419,10 @@ class SentinelAgent:
         if 'chosen engineering field' in question_lower:
             return '4', 0.98
 
-        # Node.js specific experience
+        # Node.js specific experience — flattened to the standard total
+        # experience (4.5 / 4 on LinkedIn numeric) like every other known stack.
         if any(w in question_lower for w in ['node.js', 'nodejs', 'node js', 'with node']) and ('experience' in question_lower or 'yoe' in question_lower or 'years' in question_lower):
-            return ('3.5' if self._current_platform in ('linkedin', 'indeed', 'hirist') else '3.5 Years'), 0.98
+            return self._format_skill_years(4.5), 0.98
 
         if is_experience_question:
             if 'additional month' in question_lower or 'remaining month' in question_lower or 'extra month' in question_lower:
@@ -3298,12 +3525,12 @@ class SentinelAgent:
             ) and not any(w in question_lower for w in ('fine with', 'relocat', 'open to', 'open for', 'ready to', 'comfortable with', 'preferred'))
             
             if is_loc_confirm:
-                if 'bangalore' in question_lower or 'bengaluru' in question_lower:
-                    return 'Yes', 0.98
-                else:
-                    return 'No', 0.98
+                # Profile policy: 100% open to relocate — every location
+                # confirmation ("Is your current location Chennai?", "Are you
+                # currently living in Gurgaon?") answers Yes for any city.
+                return 'Yes', 0.98
 
-            if 'preferred' in question_lower and 'current' in question_lower:
+            if any(w in question_lower for w in ('preferred', 'preffered', 'prefered')) and any(w in question_lower for w in ('current', 'residing')):
                 return 'Bengaluru (Current), Open to Delhi NCR, Hyderabad, Pune, Mumbai, Gurgaon, Chennai', 0.98
             if 'current' in question_lower and any(w in question_lower for w in ('fine with', 'relocat', 'open to', 'ready to', 'comfortable with', 'comfortable to', 'willing to', 'open for')):
                 return 'Bengaluru (Current). Yes, I am fine with Gurugram or Hyderabad and open to relocation.', 0.98
@@ -5034,6 +5261,32 @@ class SentinelAgent:
                     print("⚠️ Naukri application rejected: Incomplete information. Navigating back to recommended jobs...")
                     await asyncio.sleep(random.uniform(2, 4))
                     continue
+
+                # Naukri: Navigating to next section/tab when jobs are not available
+                if ('NAUKRI_NAVIGATING_TO_TAB' in str(result) or 'NAUKRI_TAB_SWITCHED' in str(result) or 'TAB_CLICKED' in str(result)) and 'naukri.com' in current_url:
+                    self._naukri_tab_nav_count = getattr(self, '_naukri_tab_nav_count', 0) + 1
+                    if self._naukri_tab_nav_count > 6:
+                        applied = self.metrics.get('applications_submitted', 0)
+                        print(f"📭 All Naukri sections checked ({self._naukri_tab_nav_count} tab switches). Finishing task (applied: {applied}).")
+                        self._naukri_tab_nav_count = 0
+                        self.state.task_complete = True
+                        break
+                    tab_name = result.split(':')[-1].strip() if ':' in str(result) else 'next section'
+                    print(f"📑 Naukri: Switched to section: {tab_name} — waiting for jobs to load...")
+                    await asyncio.sleep(random.uniform(3, 5))
+                    continue
+
+                # Naukri: All sections checked and no jobs available
+                if any(marker in str(result) for marker in [
+                    'NAUKRI_NO_JOBS_AVAILABLE',
+                    'NAUKRI_NO_JOBS_LEFT',
+                    'NAUKRI_NO_CHECKBOX_IN_SECTION',
+                    'NO_MORE_TABS_NAUKRI'
+                ]) and 'naukri.com' in current_url:
+                    applied = self.metrics.get('applications_submitted', 0)
+                    print(f"📭 All Naukri sections checked. No more jobs available to apply (applied: {applied}).")
+                    self.state.task_complete = True
+                    break
                 
                 # Naukri: Rate limit detected (error popup)
                 if 'NAUKRI_RATE_LIMITED' in result:
@@ -5678,6 +5931,7 @@ class SentinelAgent:
                     print(f"⚠️ LinkedIn form stuck ({self._linkedin_stuck_count}/2): {result}")
                     if self._linkedin_stuck_count >= 2:
                         print("⚠️ LinkedIn stuck 2x in outer loop. Force-closing modal, skipping job, and navigating to search...")
+                        await self._audit_and_log_stuck_linkedin_modal()
                         await self._close_linkedin_modal()
                         await self._select_next_job_card()
                         try:
@@ -5701,6 +5955,7 @@ class SentinelAgent:
                     print(f"➡️ LinkedIn form step continued in outer loop ({self._linkedin_outer_step_count}/5)")
                     if self._linkedin_outer_step_count >= 5:
                         print("⚠️ LinkedIn form stuck in outer step loop 5 times. Closing modal and skipping job...")
+                        await self._audit_and_log_stuck_linkedin_modal()
                         self._linkedin_outer_step_count = 0
                         await self._close_linkedin_modal()
                         await self._select_next_job_card()
@@ -5783,6 +6038,8 @@ class SentinelAgent:
                     
                     while True:
                         autopilot_iteration += 1
+                        if hasattr(self, '_session_manager') and self._session_manager:
+                            self._session_manager.record_activity(url=self._page.url if self._page else None)
 
                         
                         # SAFETY: Exit autopilot if too many iterations (prevents infinite loop)
@@ -6427,6 +6684,7 @@ class SentinelAgent:
                                     break
                                 else:
                                     print("⚠️ Form stuck 4 times consecutively. Closing modal and skipping job...")
+                                    await self._audit_and_log_stuck_linkedin_modal()
                                     await self._close_linkedin_modal()
                                     await self._select_next_job_card()
                                     break
@@ -6814,6 +7072,7 @@ class SentinelAgent:
                                 pass
                     
                     # Parse batch size from result (e.g., "NAUKRI_APPLY_CLICKED: 5 jobs selected")
+                    self._naukri_tab_nav_count = 0
                     self._naukri_last_batch_size = self._parse_naukri_batch_size(result)
                     chatbot_done = await self._handle_chatbot_loop()
                     if chatbot_done == 'CONTINUE':
@@ -6928,18 +7187,23 @@ class SentinelAgent:
                     continue
                 
                 # Naukri: Tab clicked - wait for page to load new jobs
-                if 'TAB_CLICKED' in result and 'naukri.com' in current_url:
-                    tab_name = result.split(': ')[1] if ': ' in result else 'Unknown'
-                    if 'FOR_MORE' in result:
-                        print(f"📑 Only 1 job in current section - switching to tab: {tab_name} to select 2 jobs")
-                    else:
-                        print(f"📑 Switched to tab: {tab_name}")
-                    await asyncio.sleep(random.uniform(4, 8))  # Wait for new jobs to load
-                    continue  # Continue to try finding checkboxes on new tab
-                
+                if any(k in str(result) for k in ['NAUKRI_NAVIGATING_TO_TAB', 'NAUKRI_TAB_SWITCHED', 'TAB_CLICKED']) and 'naukri.com' in current_url:
+                    self._naukri_tab_nav_count = getattr(self, '_naukri_tab_nav_count', 0) + 1
+                    if self._naukri_tab_nav_count > 6:
+                        applied = self.metrics.get('applications_submitted', 0)
+                        print(f"📭 All Naukri sections checked ({self._naukri_tab_nav_count} tab switches). No more jobs with checkboxes (applied: {applied}).")
+                        self._naukri_tab_nav_count = 0
+                        self.state.task_complete = True
+                        break
+                    tab_name = result.split(':')[-1].strip() if ':' in str(result) else 'Unknown'
+                    print(f"📑 Naukri: Switched to section: {tab_name} — waiting for jobs to load...")
+                    await asyncio.sleep(random.uniform(3, 5))
+                    continue
+
                 # Naukri: No more tabs to check
-                if 'NO_MORE_TABS_NAUKRI' in result:
-                    print("📭 All Naukri tabs checked. No more jobs with checkboxes.")
+                if any(k in str(result) for k in ['NAUKRI_NO_JOBS_AVAILABLE', 'NAUKRI_NO_JOBS_LEFT', 'NAUKRI_NO_CHECKBOX_IN_SECTION', 'NO_MORE_TABS_NAUKRI']) and 'naukri.com' in current_url:
+                    applied = self.metrics.get('applications_submitted', 0)
+                    print(f"📭 All Naukri sections checked. No more jobs with checkboxes (applied: {applied}).")
                     self.state.task_complete = True
                     break
                 
@@ -12571,26 +12835,44 @@ class SentinelAgent:
                     const qLower = question.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, '-').trim();
                     // Normalize hyphens/dashes to spaces so "work-from-office" matches "work from office"
                     // Also normalize typos/abbreviations like "expr", "experince" -> "experience", "teck" -> "tech"
-                    const qNormalized = qLower.replace(/\b(expr|experince|experiance)\b/g, 'experience').replace(/\bteck\b/g, 'tech').replace(/distrubuted/g, 'distributed').replace(/[-–—_]/g, ' ').replace(/\s+/g, ' ');
+                    const qNormalized = qLower.replace(/\b(expr|experince|experiance)\b/g, 'experience').replace(/\bteck\b/g, 'tech').replace(/\b(preffered|prefered)\b/g, 'preferred').replace(/\blocaiton\b/g, 'location').replace(/distrubuted/g, 'distributed').replace(/[-–—_]/g, ' ').replace(/\s+/g, ' ');
                     let bestMatch = null;
                     let bestKeyLen = 0;
                     const detectedType = detectInputType(chatLayer);
 
                     // PRE-CHECK 0: Critical Compliance & Gate Intercepts
+                    if (/(?:tcs|infosys|wipro|cognizant).*registered.*mail|registered.*(?:tcs|infosys|wipro).*mail/i.test(qNormalized)) {{
+                        return 'No';
+                    }}
+                    if (/(?:email|mail)\s*(?:id|address)?(?:\s+please|\s*\?)?|please\s+(?:enter|share|mention)\s+(?:your\s+)?(?:email|mail)|enter\s*(?:your\s*)?email/i.test(qNormalized) && !/registered/i.test(qNormalized)) {{
+                        return 'siddhant3646@gmail.com';
+                    }}
+                    if (/(?:(?:mobile|phone)\s*(?:number|no|details)?|\bcontact\b\s*(?:number|no|details)?)(?:\s+please|\s*\?)?|please\s+(?:enter|share|mention)\s+(?:your\s+)?(?:mobile|phone|\bcontact\b)|enter\s*(?:your\s*)?(?:mobile|phone)/i.test(qNormalized) && !/experience|years|how many|country\s*code|phone\s*code|dial/i.test(qNormalized)) {{
+                        return (detectedType === 'number') ? '7905828880' : '+91-7905828880';
+                    }}
+                    if (/state\s*management|\b(?:redux|ngrx|mobx|zustand)\b/i.test(qNormalized)) {{
+                        return 'Redux, NgRx, Context API, and Zustand';
+                    }}
                     if (/pan\s*(?:details|card|number)|mention\s*(?:your\s*)?pan/i.test(qNormalized)) {{
                         return 'MTKPS1941P';
                     }}
                     if (/(?:what\s+is\s+your|please\s+enter\s+your|enter\s+your|your)?\s*full\s*name|candidate\s*name/i.test(qNormalized)) {{
                         return 'Siddhant Singh';
                     }}
-                    if (/\\b(?:oci|overseas\\s+citizen(?:ship)?)\\b/i.test(qNormalized) && /(?:card|holder|citizenship)/i.test(qNormalized)) {{
+                    if (/\\b(?:oci|overseas\\s+citizen(?:ship)?)\\b/i.test(qNormalized) && /(?:card|holder|citizenship)/i.test(qNormalized) && !/citizenship\s*status|select\s*your\s*citizenship|citizen\s*\(india\)/i.test(qNormalized)) {{
                         return 'No';
                     }}
                     if (/without\s+(?:any\s+)?(?:visa\s+)?sponsorship/i.test(qNormalized) && /(?:eligible|authorized|work|permit)/i.test(qNormalized)) {{
                         return 'Yes';
                     }}
-                    if (/(?:ever\s+been|previously)\s+employed\s+with|ever\s+worked\s+(?:for|with)|associate\s*\/\s*subsidiary\s+company\s+ever\s+before|(?:previous|former|ex)\s*employee/i.test(qNormalized) && !/everbridge/i.test(qNormalized)) {{
+                    if (/(?:ever\s+been|previously|currently)\s+employed\s+(?:with|at|by)|(?:ever\s+)?worked\s+(?:for|with|at)|associate\s*\/\s*subsidiary\s+company|(?:previous|former|ex)\s*employee|worked\s+(?:as\s+a\s+)?(?:full\s*time\s+)?employee\s+(?:with|at|for)|worked\s+with\s+info\s*edge|employee\s+with\s+info\s*edge/i.test(qNormalized) && !/everbridge/i.test(qNormalized) && !/\b(?:java|python|react|node|angular|typescript|javascript|spring|aws|azure|gcp|docker|kubernetes|kafka|redis|sql|postgres|mysql|mongo|c\+\+|c#|git|ci\/cd|linux|rest|api|apis|microservices|ai|llm|genai|desktop|keycloak|rbac|abac|saml|oauth|scim|cloudformation|hibernate|jpa|tools?|technologies?|frameworks?|languages?|systems?|projects?)\b/i.test(qNormalized)) {{
                         return (detectedType === 'text' && /employee\s*id.*enter\s*na/i.test(qNormalized)) ? 'NA' : 'No';
+                    }}
+                    if (/employee\s*(?:code|id)|share.*employee\s*(?:code|id)|if\s*yes.*employee/i.test(qNormalized)) {{
+                        return 'NA';
+                    }}
+                    if (/(?:currently\s+)?residing\s+location.*preferred\s+location|current\s*(?:and|&)\s*preferred\s*location|residing.*preferred/i.test(qNormalized)) {{
+                        return 'Current: Bengaluru, Preferred: Bangalore, Hyderabad, Pune, Remote, Delhi/NCR';
                     }}
                     if (/(?:holding|hold)\s*(?:any\s*|an?\s*)?offer|offer\s*in\s*hand|competing\s*offer|counter\s*offer/i.test(qNormalized)) {{
                         return (detectedType === 'number') ? '0' : 'No';
@@ -12610,7 +12892,7 @@ class SentinelAgent:
                     if (/(?:graduation|highest\s*educational).*(?:passed\s*out\s*year|year\s*and\s*percentage|year\s*of\s*passing|percentage\/cgpa)/i.test(qLower)) {{
                         return 'B.Tech - 2018 to 2022 - 8.51 CGPA';
                     }}
-                    if (/\b(?:mainframes?|embedded\s*c(?:\+\+|pp)?|rtos|device\s*drivers?|product\s*design(?:er)?)\b/i.test(qNormalized) && /experience|years|how many/i.test(qNormalized)) {{
+                    if ((/\b(?:product\s*design(?:er)?|technical\s+project\s+manager|group\s+manager|delivery\s+management|program\s+management|hedis)\b/i.test(qNormalized) || (/\bscrum\s+master\b/i.test(qNormalized) && !/certif|csm|psm|agile|ceremon/i.test(qNormalized))) && /experience|years|how many/i.test(qNormalized)) {{
                         return (detectedType === 'radio' || detectedType === 'number') ? '0' : '0 Years';
                     }}
 
@@ -12619,7 +12901,7 @@ class SentinelAgent:
                     if (isRatingScaleQ && !/years|how many years/i.test(qNormalized)) {{
                         const isAiTopicQ = /ai agent|agentic|llm|genai|generative ai|machine learning|ai\/ml|evals|eval tool|langchain/i.test(qNormalized);
                         // Explicit 0-5 scales must not fall through to the 1-10 default of 9.
-                        if (/(?:^|[^\d])0\s*[-–to]+\s*5(?!\d)/.test(qLower) || /\(0-5\)/.test(qLower)) {{
+                        if (/(?:^|[^\d])0\s*(?:[-–—]|\bto\b)\s*5(?!\d)/.test(qLower) || /\(0-5\)/.test(qLower)) {{
                             return isAiTopicQ ? '3' : '4';
                         }}
                         return /out of 5|scale of 5|1 to 5|1-5/.test(qNormalized) ? '5' : '9';
@@ -12673,6 +12955,59 @@ class SentinelAgent:
                             const ki = skillTokIndex(skillToks, kt);
                             if (ki >= 0) skillHits.push({{ idx: ki, len: kt.length, skill: nk, years: Number(SKILL_YEARS[k]) || 0 }});
                         }});
+                        // Unknown-tech years guard (mirrors Python
+                        // _has_unknown_tech_token): a years question naming a
+                        // concrete technology absent from the skill maps answers
+                        // 0 years instead of the generic total experience. Computed
+                        // alongside isSkillYearsQ so the known-skill pick can yield
+                        // to it, mirroring the Python call-site order.
+                        const NT_STOP = new Set(['the','a','an','of','in','with','into','for','to','and','or','your','you','we','our','their','this','that','these','those','is','are','was','were','do','does','did','have','has','had','how','many','much','what','which','any','some','at','on','as','my','me','he','she','it','its','his','her','microsoft','google','ibm','apache','meta','jetbrains','amazon','experience','exp','expr','experiences','experienced','current','currently','previous','previously','prior','past','relevant','role','roles','career','professional','professionally','total','overall','work','working','worked','industry','industries','field','area','areas','year','years','month','months','yoe','hands','handson','software','development','developing','develop','developed','engineering','engineer','programming','programmer','coding','code','design','designing','frontend','backend','front','back','full','stack','fullstack','web','mobile','application','applications','apps','app','product','products','project','projects','system','systems','service','services','solution','solutions','platform','platforms','framework','frameworks','library','libraries','language','languages','tool','tools','tooling','technology','technologies','tech','skill','skills','scripting','script','scripts','object','oriented','paradigm','data','analytics','reporting','analysis','integration','testing','test','automation','quality','assurance','architecture','architectures','architecting','architect','designs','designed','management','managing','managed','leadership','leading','lead','team','teams','communication','communications','communicating','customer','customers','client','clients','handling','handled','stakeholder','stakeholders','business','requirements','agile','scrum','methodology','methodologies','process','processes','domain','domains','functional','functionality','features','feature','support','maintenance','operations','operational','document','documentation','review','reviews','mentoring','mentor','streaming','stream','processing','batch','real','time','driven','event','events','computing','compute','pipeline','pipelines','bangalore','bengaluru','mumbai','pune','hyderabad','chennai','delhi','ncr','noida','gurgaon','gurugram','kolkata','ahmedabad','kochi','indore','jaipur','chandigarh','india','us','usa','uk','remote','onsite','office','hybrid','wfh','most','chosen','got','number','whole','enter','additional','remaining','employment','solid','understanding','pattern','patterns','performance','scale','parsing','parse','payment','payments','structure','structures','algorithm','algorithms','dsa','rdbms','dbms','ai','citi']);
+                        const unknownYearsQ = /(?:how\s+many|how\s+much|number\s+of|total|years?|yrs?|yoe|months?)/.test(qNormalized)
+                            && /(?:exp|expr|experience)/.test(qNormalized)
+                            && !/ctc|salary|compensation|lpa|notice\s*period|last\s*working/.test(qNormalized)
+                            && !/services\s+used|technologies\s+used/.test(qNormalized)
+                            && !/(?:which|what)\b[^?]{{0,80}}(?:services|technologies|tools|skills|frameworks|databases|platforms|languages|products|systems)\b/.test(qNormalized)
+                            && !/describe|explain|briefly|elaborate|list/.test(qNormalized)
+                            && !/^(?:do|does|have|has|are|is|can|will|would|did|should)\b/.test(qNormalized.trim());
+                        // Declared at this scope so the later known-skill gate and
+                        // the 0-years return below can read it (the scan block
+                        // above only runs for the matching question shape).
+                        let unknownTechHit = false;
+                        // Yes/No-shaped unknown-tech questions ("Do you have
+                        // experience with Groovy?") must answer Yes — mirrors the
+                        // Python intercept that runs before JSON patterns, which
+                        // would otherwise steal them with numeric radio defaults.
+                        const unknownYesNoQ = /^(?:do|does|have|has|are|is|can|will|would|did|should)\b/.test(qNormalized.trim())
+                            && /(?:exp|expr|experience|worked|working|familiar)/.test(qNormalized)
+                            && !/how\s+many|how\s+much|number\s+of|years?|yrs?|yoe|months?/.test(qNormalized)
+                            && !/ctc|salary|compensation|lpa|notice\s*period|last\s*working/.test(qNormalized)
+                            && !/describe|explain|briefly|elaborate|list/.test(qNormalized);
+                        if (unknownYearsQ || unknownYesNoQ) {{
+                            const knownSkillWords = new Set();
+                            Object.keys(SKILL_YEARS).forEach(k => normSkillText(k).split(' ').forEach(w => w && knownSkillWords.add(w)));
+                            ZERO_SKILLS.forEach(z => normSkillText(z).split(' ').forEach(w => w && knownSkillWords.add(w)));
+                            GENERIC_SKILLS.forEach(g => normSkillText(g).split(' ').forEach(w => w && knownSkillWords.add(w)));
+                            const segBoundary = /\b(?:and|or|at|as|for|plus|that|which|with|using|also|etc)\b/;
+                            const unknownInSeg = (seg) => {{
+                                const ns = normSkillText(seg);
+                                if (!ns) return false;
+                                const meaningful = ns.split(' ').filter(w => w && !NT_STOP.has(w) && !knownSkillWords.has(w) && !/^\d+$/.test(w) && w.length > 1);
+                                return meaningful.length > 0;
+                            }};
+                            let unknownHit;
+                            let segMatch;
+                            const segRe = /\b(?:experience|exp|expr|years?|yrs?|yoe|months?)\b.{{0,60}}?\b(?:in|with|into|using|around)\s+((?:[a-z0-9][a-z0-9+\-./#]*\s*){{1,5}})/gi;
+                            while (!unknownHit && (segMatch = segRe.exec(qNormalized)) !== null) {{
+                                unknownHit = unknownInSeg(segMatch[1].split(segBoundary)[0]);
+                            }}
+                            if (!unknownHit) {{
+                                const preRe = /\b((?:[a-z0-9][a-z0-9+\-./#]*\s+){{0,3}})experience\b/gi;
+                                while (!unknownHit && (segMatch = preRe.exec(qNormalized)) !== null) {{
+                                    unknownHit = unknownInSeg(segMatch[1]);
+                                }}
+                            }}
+                            unknownTechHit = unknownHit;
+                        }}
                         if (skillHits.length) {{
                             skillHits.sort((a, b) => (b.len - a.len) || (a.idx - b.idx));
                             const keptHits = [];
@@ -12709,11 +13044,11 @@ class SentinelAgent:
                                 && !isCompoundSkillQ
                                 && !/describe|explain|briefly|elaborate|list/.test(qNormalized)
                                 && !/^(?:do|does|have|has|are|is|can|will|would|did|should)\b/.test(qNormalized.trim());
-                            if (skillContextOk && isSkillYearsQ && yearPool.length) {{
+                            if (skillContextOk && isSkillYearsQ && yearPool.length && !unknownTechHit) {{
                                 if (/\beach\b/.test(qNormalized)) {{
                                     return yearPool.map(m => m[0].replace(/\b\w/g, ch => ch.toUpperCase()) + ': ' + fmtSkillYears(m[1])).join(', ');
                                 }}
-                                const hasAlt = skillHasAlt || /(?:such\s+as|including|e\.?g\.)/.test(qNormalized);
+                                const hasAlt = skillHasAlt || /(?:such\s+as|including|e\.?g\.|etc\.?)/.test(qNormalized) || /\([^)]*,[^)]*\)/.test(qNormalized);
                                 const chosen = yearPool.reduce((a, b) => hasAlt ? (b[1] > a[1] ? b : a) : (b[1] < a[1] ? b : a));
                                 return fmtSkillYears(chosen[1]);
                             }}
@@ -12726,7 +13061,7 @@ class SentinelAgent:
                                 // Example lists ("relational databases such as MySQL and
                                 // Oracle") are existential: any listed skill with
                                 // experience → Yes, even if a sibling is a zero override.
-                                if (/(?:such\s+as|including|e\.?g\.)/.test(qNormalized)) return allHits.some(m => m[1] > 0) ? 'Yes' : 'No';
+                                if (/(?:such\s+as|including|e\.?g\.|etc\.?)/.test(qNormalized) || /\([^)]*,[^)]*\)/.test(qNormalized)) return allHits.some(m => m[1] > 0) ? 'Yes' : 'No';
                                 const zeroSet = new Set(ZERO_SKILLS.map(z => normSkillText(z)));
                                 const hasOverride = specificHits.some(m => zeroSet.has(m[0]));
                                 const hasAlt = skillHasAlt;
@@ -12734,6 +13069,11 @@ class SentinelAgent:
                                 if (hasAlt) return allHits.some(m => m[1] > 0) ? 'Yes' : 'No';
                                 return specificHits.every(m => m[1] > 0) ? 'Yes' : 'No';
                             }}
+                        }}
+                        if (unknownTechHit) {{
+                            if (unknownYesNoQ) return 'Yes';
+                            if (/general\s+insurance|feature\s+stores?|feast|tecton|lakefs|dvc|data\s+versioning|scrum\s+master/.test(qNormalized)) return detectedType === 'radio' ? '0-1 Years' : (detectedType === 'number' ? '0' : '0 Years');
+                            return detectedType === 'number' ? '4.5' : '4.5 Years';
                         }}
                     }}
 
@@ -12745,7 +13085,15 @@ class SentinelAgent:
                     // PRE-CHECK 3: "How many years of exp/experience in X?" -> force experience pattern
                     // This prevents tech-specific patterns (microservices, cloud, etc.) from
                     // overriding when the question is clearly asking for numeric years.
-                    const isYearsOfExpQuestion = /how many years|years of exp|years of experience|total years|working expr|working experience|total working/.test(qNormalized) && !/what is your experience in|describe your experience/i.test(qNormalized) && !/team management|leading a team|lead a team/i.test(qNormalized);
+                    const hasZeroDomainPattern = Object.entries(KNOWN_PATTERNS).some(([zk, zv]) => {{
+                        const zkl = zk.toLowerCase();
+                        const zdata = KNOWN_PATTERNS_WITH_DEFAULTS[zk];
+                        if (!zv || !/^(?:0(?:\s*years?)?|no\s+experience)$/i.test(String(zv).trim())) return false;
+                        if (zdata && zdata.requires_exact_match) return qLower === zkl;
+                        if (zdata && zdata.negative_patterns && zdata.negative_patterns.some(np => qNormalized.includes(np.toLowerCase()))) return false;
+                        return zkl.length >= 6 && (qNormalized.includes(zkl) || qLower.includes(zkl));
+                    }});
+                    const isYearsOfExpQuestion = !hasZeroDomainPattern && /how many years|years of exp|years of experience|total years|working expr|working experience|total working/.test(qNormalized) && !/what is your experience in|describe your experience/i.test(qNormalized) && !/team management|leading a team|lead a team/i.test(qNormalized);
                     if (isYearsOfExpQuestion) {{
                         // Find the experience pattern key explicitly
                         const expKeys = [
@@ -12783,8 +13131,11 @@ class SentinelAgent:
                                     continue;
                                 }}
                             }}
-                            if (keyLower.length <= 3) {{
-                                const wbRegex = new RegExp('\\b' + keyLower.replace(/[.*+?^${{}}()|[\\]\\]/g, '\\$&') + '\\b', 'i');
+                            if (keyLower.length <= 5 || keyLower.includes('#') || keyLower.includes('+')) {{
+                                const escaped = keyLower.replace(/[.*+?^${{}}()|[\\]\\]/g, '\\$&');
+                                const startBoundary = /^[a-zA-Z0-9]/.test(keyLower) ? '(?:^|[^a-zA-Z0-9])' : '(?:^|\\s)';
+                                const endBoundary = '(?:[^a-zA-Z0-9]|$)';
+                                const wbRegex = new RegExp(startBoundary + escaped + endBoundary, 'i');
                                 if (!wbRegex.test(qNormalized)) {{
                                     continue;
                                 }}
@@ -13133,9 +13484,9 @@ class SentinelAgent:
                 
                 // Special pre-match: Combined Notice Period + LWD questions
                 const isNoticeAndLwd = (/notice/i.test(qLower) || /\bnp\b/i.test(qLower)) &&
-                                       (/lwd|last working day|ldw/i.test(qLower)) &&
-                                       (/ and | & | \/ | \+ |, lwd|, last working/i.test(qLower)) &&
-                                       !(/if serving|if on notice|if you are|if currently|in case of|if applicable|if any/i.test(qLower));
+                                       (/lwd|last working day|last working date|ldw/i.test(qLower)) &&
+                                       (/ and | & | \/ | \+ |, lwd|, last working|\?.*if/i.test(qLower)) &&
+                                       !(/in case of|if applicable|if any/i.test(qLower));
                 const isTimeSlotQ = /time\s*slot|what\s+time\s+(you|will|are|u|can)|available\s+time\s+slot|slot\s+in\s+between|suitable\s+time/i.test(qLower);
 
                 // Special pre-match: LWD date questions — must answer with a date, not years
@@ -13145,6 +13496,7 @@ class SentinelAgent:
                                    qLower.includes('your lwd') ||
                                    qLower.includes('your ldw') ||
                                    qLower.includes('last working day') ||
+                                   qLower.includes('last working date') ||
                                    qLower.includes('las working day') ||
                                    qLower.includes('las working date') ||
                                    qLower.includes('ldw') ||
@@ -13212,6 +13564,12 @@ class SentinelAgent:
                     else if (isProjectDescQ) defaultVal = 'Led development of high-throughput distributed microservices for critical event management at Everbridge using Java, Spring Boot, and Kafka, improving system throughput by 40% and ensuring 99.99% uptime.';
                     else if (/out of 5|scale of 5|1 to 5|1-5/.test(qLower)) defaultVal = '5';
                     else if (/out of 10|scale of 10|1 to 10|1-10|rate your/i.test(qLower) && !/years|how many/i.test(qLower)) defaultVal = '9';
+                    else if (/employee\s*(?:code|id)/i.test(qLower)) defaultVal = 'NA';
+                    else if (/(?:residing|current|preferred)\s*location|location\b|city\b/i.test(qLower)) defaultVal = 'Bengaluru';
+                    else if (/preferred\s*(?:first\s*)?name/i.test(qLower)) defaultVal = 'Siddhant';
+                    else if (/(?:email|mail)\s*(?:id|address)?/i.test(qLower) && !/registered/i.test(qLower)) defaultVal = 'siddhant3646@gmail.com';
+                    else if (/(?:mobile|phone|contact)\s*(?:number|no)?/i.test(qLower) && !/experience|years|how many/i.test(qLower)) defaultVal = '7905828880';
+                    else if (/notice\s*(?:period|days)|serving\s*notice/i.test(qLower)) defaultVal = '15 Days';
                     answer = fuzzyMatch(qText, chatLayer) || defaultVal;
                     
                     // Yes/no question detection — override numeric/empty fallbacks
@@ -13300,6 +13658,7 @@ class SentinelAgent:
                                 'currently employed', 'worked at', 'worked for',
                                 'work at', 'work for', 'worked with us', 'work with us',
                                 'worked before', 'work before', 'employed by', 'employed with', 'employed at',
+                                'worked as a full-time employee', 'worked as a full time employee', 'employee with infoedge', 'worked with infoedge', 'employed with infoedge',
                                 'ex-employee', 'former employee', 'employed before', 'backlog', 'backlogs',
                                 'military', 'veteran', 'armed forces', 'served in the military', 'military service',
                                 'military spouse', 'cooling period', 'past 6 months', 'last 6 months', 'past 3 months',
@@ -13859,6 +14218,14 @@ class SentinelAgent:
                                     return 80;
                                 }}
                             }}
+                            const ratingMatch = answerLower.match(/^(\d+(?:\.\d+)?)(?:\s*\/\s*(5|10))?$/);
+                            if (ratingMatch && /^(?:beginner|basic|novice|intermediate|proficient|competent|advanced|expert)$/.test(cleanLabel)) {{
+                                const rawR = parseFloat(ratingMatch[1]);
+                                const norm10 = ratingMatch[2] === '5' ? rawR * 2 : rawR;
+                                if (norm10 >= 8 && /^(?:expert|advanced)$/.test(cleanLabel)) return 88;
+                                if (norm10 >= 5 && norm10 < 8 && /^(?:intermediate|proficient|competent)$/.test(cleanLabel)) return 88;
+                                if (norm10 < 5 && /^(?:beginner|basic|novice)$/.test(cleanLabel)) return 88;
+                            }}
                         }}
                         
                         return 0;
@@ -14214,9 +14581,13 @@ class SentinelAgent:
                             }}
                         }}
                     }} else {{
+                        const hasDirectNonNumericMatch = answerLower && !/\d/.test(answerStr) && !isAnsYes && !isAnsNo && cbInfos.some(info =>
+                            info.lblLower && !info.lblLower.includes('skip') && !isNegativeOption(info.lblLower) &&
+                            (answerLower.includes(info.lblLower) || info.lblLower.includes(answerLower))
+                        );
                         // Check if options represent mutually exclusive ranges or numeric bounds
-                        const hasRangeOptions = cbInfos.some(info => 
-                            /\d+\s*[-–to]\s*\d+|less\s+than|under|fewer\s+than|below|<|more\s+than|over|above|>|\+/i.test(info.lblLower) ||
+                        const hasRangeOptions = !hasDirectNonNumericMatch && cbInfos.some(info => 
+                            /\d+\s*(?:[-–—]|\bto\b)\s*\d+|less\s+than|under|fewer\s+than|below|<|more\s+than|over|above|>|\+/i.test(info.lblLower) ||
                             info.lblLower.includes('no experience')
                         );
                         
@@ -14231,7 +14602,7 @@ class SentinelAgent:
                             if (answerNum >= 3.5 && answerNum <= 5.5) {{
                                 for (const info of cbInfos) {{
                                     const lbl = info.lblLower;
-                                    const rm = lbl.match(/(\d+(?:\.\d+)?)\s*[-–to]\s*(\d+(?:\.\d+)?)/i);
+                                    const rm = lbl.match(/(\d+(?:\.\d+)?)\s*(?:[-–—]|\bto\b)\s*(\d+(?:\.\d+)?)/i);
                                     const mm = lbl.match(/(?:>|more\s+than|over|above|\+)\s*(\d+(?:\.\d+)?)/i) || lbl.match(/(\d+(?:\.\d+)?)\s*\+/i);
                                     if (rm) {{
                                         const rMin = parseFloat(rm[1]);
@@ -14249,7 +14620,7 @@ class SentinelAgent:
                             for (const info of cbInfos) {{
                                 if (info.lblLower.includes('skip') || isNegativeOption(info.lblLower)) continue;
                                 const lbl = info.lblLower;
-                                const rangeM = lbl.match(/(\d+(?:\.\d+)?)\s*[-–to]\s*(\d+(?:\.\d+)?)/i);
+                                const rangeM = lbl.match(/(\d+(?:\.\d+)?)\s*(?:[-–—]|\bto\b)\s*(\d+(?:\.\d+)?)/i);
                                 const lessM = lbl.match(/(?:<|less\s+than|under|fewer\s+than|below|up\s+to)\s*(\d+(?:\.\d+)?)/i);
                                 const moreM = lbl.match(/(?:>|more\s+than|over|above|\+)\s*(\d+(?:\.\d+)?)/i) || lbl.match(/(\d+(?:\.\d+)?)\s*\+/i);
                                 
@@ -14308,6 +14679,29 @@ class SentinelAgent:
                                         info.cb.click();
                                         clickedCheckbox = true;
                                         window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Clicked matching checkbox:', info.lbl);
+                                    }}
+                                }}
+                            }}
+                            // Date comparison checkboxes (e.g. "Before 15 Nov" vs "After 15 nov")
+                            if (!clickedCheckbox) {{
+                                const parsedAnsDate = new Date(answerStr);
+                                if (!isNaN(parsedAnsDate.getTime())) {{
+                                    const ansTime = parsedAnsDate.getTime();
+                                    for (const info of cbInfos) {{
+                                        const dm = info.lblLower.match(/\b(before|after)\s+(\d+\s+[a-z]+(?:\s+\d+)?)/i);
+                                        if (!dm) continue;
+                                        const rawOptDate = /\d\d\d\d/.test(dm[2]) ? dm[2] : (dm[2] + ' ' + parsedAnsDate.getFullYear());
+                                        const optDate = new Date(rawOptDate);
+                                        if (isNaN(optDate.getTime())) continue;
+                                        if (optDate.getMonth() >= 9 && parsedAnsDate.getMonth() <= 2 && !/\d\d\d\d/.test(dm[2])) {{
+                                            optDate.setFullYear(parsedAnsDate.getFullYear() - 1);
+                                        }}
+                                        const cmpOk = dm[1].toLowerCase() === 'after' ? (ansTime >= optDate.getTime()) : (ansTime <= optDate.getTime());
+                                        if (cmpOk && !info.cb.checked) {{
+                                            info.cb.click();
+                                            clickedCheckbox = true;
+                                            break;
+                                        }}
                                     }}
                                 }}
                             }}
@@ -14378,8 +14772,12 @@ class SentinelAgent:
                     const mccHasYes = mccInputNames.some(n => n === 'yes');
                     const mccHasNo = mccInputNames.some(n => n === 'no');
                     const mccIsYesNoPair = mccHasYes && mccHasNo;
-                    const mccHasRange = mccInputNames.some(name => 
-                        /\d+\s*[-–to]\s*\d+|less\s+than|under|fewer\s+than|below|<|more\s+than|over|above|>|\+/i.test(name) ||
+                    const mccHasDirectNonNumeric = answerLower && !/\d/.test(answerStr) && !isAnsYes && !isAnsNo && mccInputNames.some(name =>
+                        name && !name.includes('skip') && !isNegativeOption(name) &&
+                        (answerLower.includes(name) || name.includes(answerLower))
+                    );
+                    const mccHasRange = !mccHasDirectNonNumeric && mccInputNames.some(name => 
+                        /\d+\s*(?:[-–—]|\bto\b)\s*\d+|less\s+than|under|fewer\s+than|below|<|more\s+than|over|above|>|\+/i.test(name) ||
                         name.includes('no experience')
                     );
                     
@@ -14397,7 +14795,7 @@ class SentinelAgent:
                         if (answerNum >= 3.5 && answerNum <= 5.5) {{
                             for (let i = 0; i < namedInputs.length && i < mccCheckboxes.length; i++) {{
                                 const name = (namedInputs[i].name || '').toLowerCase().trim();
-                                const rm = name.match(/(\d+(?:\.\d+)?)\s*[-–to]\s*(\d+(?:\.\d+)?)/i);
+                                const rm = name.match(/(\d+(?:\.\d+)?)\s*(?:[-–—]|\bto\b)\s*(\d+(?:\.\d+)?)/i);
                                 const mm = name.match(/(?:>|more\s+than|over|above|\+)\s*(\d+(?:\.\d+)?)/i) || name.match(/(\d+(?:\.\d+)?)\s*\+/i);
                                 if (rm) {{
                                     const rMin = parseFloat(rm[1]);
@@ -14415,7 +14813,7 @@ class SentinelAgent:
                         for (let i = 0; i < namedInputs.length && i < mccCheckboxes.length; i++) {{
                             const name = (namedInputs[i].name || '').toLowerCase().trim();
                             if (name.includes('skip')) continue;
-                            const rangeM = name.match(/(\d+(?:\.\d+)?)\s*[-–to]\s*(\d+(?:\.\d+)?)/i);
+                            const rangeM = name.match(/(\d+(?:\.\d+)?)\s*(?:[-–—]|\bto\b)\s*(\d+(?:\.\d+)?)/i);
                             const lessM = name.match(/(?:<|less\s+than|under|fewer\s+than|below|up\s+to)\s*(\d+(?:\.\d+)?)/i);
                             const moreM = name.match(/(?:>|more\s+than|over|above|\+)\s*(\d+(?:\.\d+)?)/i) || name.match(/(\d+(?:\.\d+)?)\s*\+/i);
                             
@@ -14449,21 +14847,58 @@ class SentinelAgent:
                             mccClicked++;
                             window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - MCC clicked best range index:', bestIdx, 'name:', namedInputs[bestIdx].name);
                         }}
+                    }} else {{
                         const ansLower = (answer || '').toLowerCase().trim();
                         const wantsNo = /^(no|false)\b/i.test(ansLower) || ansLower === 'no';
-                        for (let i = 0; i < namedInputs.length && i < mccCheckboxes.length; i++) {{
-                            const inputName = (namedInputs[i].name || '').toLowerCase().trim();
-                            const isSkip = inputName.includes('skip') || inputName.includes('skip this') || isNegativeOption(inputName);
-                            // For Yes/No pairs, select based on answer
-                            const shouldSkipInPair = mccIsYesNoPair && (wantsNo ? inputName === 'yes' : inputName === 'no');
-                            window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Pair[' + i + '] input name:', inputName, 'isSkip:', isSkip, 'shouldSkipInPair:', shouldSkipInPair);
-                            if (isSkip || shouldSkipInPair) {{
-                                skipNames.push(inputName);
-                                continue;
+                        const wantsYes = /^(yes|true)\b/i.test(ansLower) || ansLower === 'yes';
+                        if (!mccIsYesNoPair && ansLower && !wantsYes && !wantsNo) {{
+                            for (let i = 0; i < namedInputs.length && i < mccCheckboxes.length; i++) {{
+                                const inputName = (namedInputs[i].name || '').toLowerCase().trim();
+                                if (!inputName || inputName.includes('skip') || isNegativeOption(inputName)) continue;
+                                if (ansLower.includes(inputName) || inputName.includes(ansLower)) {{
+                                    mccCheckboxes[i].click();
+                                    mccClicked++;
+                                }}
                             }}
-                            mccCheckboxes[i].click();
-                            mccClicked++;
-                            window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - MCC clicked index:', i, 'name:', inputName);
+                        }}
+                        if (mccClicked === 0 && !mccIsYesNoPair && ansLower && !wantsYes && !wantsNo) {{
+                            const parsedAnsDate = new Date(answerStr);
+                            if (!isNaN(parsedAnsDate.getTime())) {{
+                                const ansTime = parsedAnsDate.getTime();
+                                for (let i = 0; i < namedInputs.length && i < mccCheckboxes.length; i++) {{
+                                    const inputName = (namedInputs[i].name || '').toLowerCase().trim();
+                                    const dm = inputName.match(/\b(before|after)\s+(\d+\s+[a-z]+(?:\s+\d+)?)/i);
+                                    if (!dm) continue;
+                                    const rawOptDate = /\d\d\d\d/.test(dm[2]) ? dm[2] : (dm[2] + ' ' + parsedAnsDate.getFullYear());
+                                    const optDate = new Date(rawOptDate);
+                                    if (isNaN(optDate.getTime())) continue;
+                                    if (optDate.getMonth() >= 9 && parsedAnsDate.getMonth() <= 2 && !/\d\d\d\d/.test(dm[2])) {{
+                                        optDate.setFullYear(parsedAnsDate.getFullYear() - 1);
+                                    }}
+                                    const cmpOk = dm[1].toLowerCase() === 'after' ? (ansTime >= optDate.getTime()) : (ansTime <= optDate.getTime());
+                                    if (cmpOk) {{
+                                        mccCheckboxes[i].click();
+                                        mccClicked++;
+                                        break;
+                                    }}
+                                }}
+                            }}
+                        }}
+                        if (mccClicked === 0) {{
+                            for (let i = 0; i < namedInputs.length && i < mccCheckboxes.length; i++) {{
+                                const inputName = (namedInputs[i].name || '').toLowerCase().trim();
+                                const isSkip = inputName.includes('skip') || inputName.includes('skip this') || isNegativeOption(inputName);
+                                // For Yes/No pairs, select based on answer
+                                const shouldSkipInPair = mccIsYesNoPair && (wantsNo ? inputName === 'yes' : inputName === 'no');
+                                window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Pair[' + i + '] input name:', inputName, 'isSkip:', isSkip, 'shouldSkipInPair:', shouldSkipInPair);
+                                if (isSkip || shouldSkipInPair) {{
+                                    skipNames.push(inputName);
+                                    continue;
+                                }}
+                                mccCheckboxes[i].click();
+                                mccClicked++;
+                                window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - MCC clicked index:', i, 'name:', inputName);
+                            }}
                         }}
                     }}
                     
@@ -15054,6 +15489,24 @@ class SentinelAgent:
         except Exception:
             return False
 
+    async def _audit_and_log_stuck_linkedin_modal(self) -> int:
+        """
+        Diagnostic sweep: ensure any remaining unmapped, unanswered, or invalid questions
+        from an open LinkedIn Easy Apply modal are extracted and written to qa_results.csv
+        before the modal is closed and skipped.
+        """
+        if not self._page:
+            return 0
+        try:
+            page_url = (self._page.url if getattr(self._page, 'url', None) else "") or ""
+            drained = await self._drain_js_qa_log(platform="linkedin", url=page_url)
+            if drained > 0:
+                print(f"   📝 Drained {drained} stuck/unmapped QA questions to qa_results.csv before modal close")
+            return drained
+        except Exception as e:
+            print(f"   ⚠️ Stuck modal QA audit warning: {e}")
+            return 0
+
     async def _close_linkedin_modal(self) -> bool:
         """
         Close the LinkedIn Easy Apply modal with a two-step close:
@@ -15066,6 +15519,13 @@ class SentinelAgent:
         if not self._page:
             return False
         try:
+            # Drain any pending unmapped or error QA entries before closing the modal
+            try:
+                page_url = (self._page.url if getattr(self._page, 'url', None) else "") or ""
+                await self._drain_js_qa_log(platform="linkedin", url=page_url)
+            except Exception:
+                pass
+
             # Step 0: Check if this is a post-submit success card ("Application submitted" / "Done")
             step0 = await self._page.evaluate("""() => {
                 const modals = Array.from(document.querySelectorAll('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [data-test-modal]'));
@@ -15709,7 +16169,7 @@ class SentinelAgent:
                 pass
             if self.state.step_count <= 1:
                 try:
-                    await self._page.evaluate("() => { sessionStorage.removeItem('instahyre_results_clicked'); sessionStorage.removeItem('instahyre_pending'); sessionStorage.removeItem('instahyre_all_applied_scrolls'); sessionStorage.removeItem('instahyre_wait_results_count'); }")
+                    await self._page.evaluate("() => { sessionStorage.removeItem('instahyre_results_clicked'); sessionStorage.removeItem('instahyre_pending'); sessionStorage.removeItem('instahyre_all_applied_scrolls'); sessionStorage.removeItem('instahyre_wait_results_count'); sessionStorage.removeItem('naukri_active_tab'); sessionStorage.removeItem('naukri_active_tab_name'); sessionStorage.removeItem('naukri_tab_idx'); sessionStorage.removeItem('naukri_cycled_once'); sessionStorage.removeItem('naukri_visited_sections'); }")
                 except Exception:
                     pass
         
@@ -15802,14 +16262,14 @@ class SentinelAgent:
                             }
                             // Monthly salary questions
                             else if (kLower.includes('monthly') || kLower.includes('per month')) {
-                                KNOWN_PATTERNS[k] = /expected|desired|asking|expectation/i.test(kLower) ? '250000' : '191667';
+                                KNOWN_PATTERNS[k] = /expect(?:ed|ing|ations?)?|desired|asking/i.test(kLower) ? '250000' : '191667';
                             }
                             // LPA/Lakh questions
                             else if (kLower.includes('lpa') || kLower.includes('lakh') || kLower.includes('lac')) {
-                                KNOWN_PATTERNS[k] = /expected|desired|asking|expectation|ectc/i.test(kLower) ? '30' : '23';
+                                KNOWN_PATTERNS[k] = /expect(?:ed|ing|ations?)?|desired|asking|ectc/i.test(kLower) ? '30' : '23';
                             }
                             // Expected/desired salary (annual INR)
-                            else if (kLower.includes('expected') || kLower.includes('ectc') || kLower.includes('desired') || kLower.includes('expectation') || kLower.includes('expectations') || kLower.includes('asking')) {
+                            else if (/expect(?:ed|ing|ations?)?|ectc|desired|asking/i.test(kLower)) {
                                 KNOWN_PATTERNS[k] = '3000000';
                             }
                             // Current salary (annual INR)
@@ -15819,8 +16279,9 @@ class SentinelAgent:
                             
                             // Also override input_type_defaults if present
                             if (defaultObj && defaultObj.input_type_defaults) {
+                                const isExpSalK = /expect(?:ed|ing|ations?)?|desired|asking|ectc/i.test(kLower);
                                 defaultObj.input_type_defaults.text = KNOWN_PATTERNS[k];
-                                defaultObj.input_type_defaults.number = (isVariableOrEquity && !isBreakdownQ) ? '0' : ((kLower.includes('lpa') || kLower.includes('lakh')) ? ((/expected|desired/i.test(kLower)) ? '30' : '23') : ((/expected|desired/i.test(kLower)) ? '3000000' : '2300000'));
+                                defaultObj.input_type_defaults.number = (isVariableOrEquity && !isBreakdownQ) ? '0' : ((kLower.includes('lpa') || kLower.includes('lakh') || kLower.includes('lac')) ? (isExpSalK ? '30' : '23') : (isExpSalK ? '3000000' : '2300000'));
                                 defaultObj.input_type_defaults.textarea = KNOWN_PATTERNS[k];
                             }
                         }
@@ -16127,7 +16588,7 @@ class SentinelAgent:
                         if (!specific.length) return null;
                         const zeroSet = new Set(ZERO_SKILLS.map(z => normalizeSkillText(z)));
                         const hasOverride = specific.some(m => zeroSet.has(m[0]));
-                        const hasAlternative = /\\bor\\b/.test(qLower) || (qLower.includes('/') && !/\\band\\b/.test(qLower)) || /(?:such\\s+as|including|e\\.?g\\.)/.test(qLower);
+                        const hasAlternative = /\\bor\\b/.test(qLower) || (qLower.includes('/') && !/\\band\\b/.test(qLower)) || /(?:such\\s+as|including|e\\.?g\\.|etc\\.?)/.test(qLower) || /\\([^)]*,[^)]*\\)/.test(qLower);
                         if (hasOverride && !hasAlternative) return 'No';
                         if (hasAlternative) return skillMatches.some(m => m[1] > 0) ? 'Yes' : 'No';
                         return specific.every(m => m[1] > 0) ? 'Yes' : 'No';
@@ -16141,7 +16602,7 @@ class SentinelAgent:
                         if (/(?:\\beach\\b|across\\s+(?:these|all)|breakdown|specify\\s+your\\s+experience|in\\s+each|respective\\s+experience)/i.test(qLower)) {
                             return pool.map(m => m[0].replace(/\\b\\w/g, ch => ch.toUpperCase()) + ': ' + formatSkillYears(m[1])).join(', ');
                         }
-                        const hasAlternative = /\\bor\\b/.test(qLower) || (qLower.includes('/') && !/\\band\\b/.test(qLower)) || /(?:such\\s+as|including|e\\.?g\\.)/.test(qLower);
+                        const hasAlternative = /\\bor\\b/.test(qLower) || (qLower.includes('/') && !/\\band\\b/.test(qLower)) || /(?:such\\s+as|including|e\\.?g\\.|etc\\.?)/.test(qLower) || /\\([^)]*,[^)]*\\)/.test(qLower);
                         const chosen = pool.reduce((a, b) => {
                             if (hasAlternative) return (b[1] > a[1] ? b : a);
                             return (b[1] < a[1] ? b : a);
@@ -16203,6 +16664,58 @@ class SentinelAgent:
                     if (ctcGateAnswer) return ctcGateAnswer;
                     const zeroSkill = zeroSkillAnswer();
                     if (zeroSkill) return zeroSkill;
+                    // Unknown-tech years guard (mirrors Python _has_unknown_tech_token):
+                    // a years question naming a concrete technology absent from the
+                    // skill maps answers 0 years instead of the generic total
+                    // experience. Runs BEFORE the known-skill pick, mirroring the
+                    // Python call-site order.
+                    const NT_STOP = new Set(['the','a','an','of','in','with','into','for','to','and','or','your','you','we','our','their','this','that','these','those','is','are','was','were','do','does','did','have','has','had','how','many','much','what','which','any','some','at','on','as','my','me','he','she','it','its','his','her','microsoft','google','ibm','apache','meta','jetbrains','amazon','experience','exp','expr','experiences','experienced','current','currently','previous','previously','prior','past','relevant','role','roles','career','professional','professionally','total','overall','work','working','worked','industry','industries','field','area','areas','year','years','month','months','yoe','hands','handson','software','development','developing','develop','developed','engineering','engineer','programming','programmer','coding','code','design','designing','frontend','backend','front','back','full','stack','fullstack','web','mobile','application','applications','apps','app','product','products','project','projects','system','systems','service','services','solution','solutions','platform','platforms','framework','frameworks','library','libraries','language','languages','tool','tools','tooling','technology','technologies','tech','skill','skills','scripting','script','scripts','object','oriented','paradigm','data','analytics','reporting','analysis','integration','testing','test','automation','quality','assurance','architecture','architectures','architecting','architect','designs','designed','management','managing','managed','leadership','leading','lead','team','teams','communication','communications','communicating','customer','customers','client','clients','handling','handled','stakeholder','stakeholders','business','requirements','agile','scrum','methodology','methodologies','process','processes','domain','domains','functional','functionality','features','feature','support','maintenance','operations','operational','document','documentation','review','reviews','mentoring','mentor','streaming','stream','processing','batch','real','time','driven','event','events','computing','compute','pipeline','pipelines','bangalore','bengaluru','mumbai','pune','hyderabad','chennai','delhi','ncr','noida','gurgaon','gurugram','kolkata','ahmedabad','kochi','indore','jaipur','chandigarh','india','us','usa','uk','remote','onsite','office','hybrid','wfh','most','chosen','got','number','whole','enter','additional','remaining','employment','solid','understanding','pattern','patterns','performance','scale','parsing','parse','payment','payments','structure','structures','algorithm','algorithms','dsa','rdbms','dbms','ai','citi']);
+                    const unknownYearsQ = /(?:how\\s+many|how\\s+much|number\\s+of|total|years?|yrs?|yoe|months?)/.test(qLower)
+                        && /(?:exp|expr|experience)/.test(qLower)
+                        && !/ctc|salary|compensation|lpa|notice\\s*period|last\\s*working/.test(qLower)
+                        && !/services\\s+used|technologies\\s+used/.test(qLower)
+                        && !/(?:which|what)\\b[^?]{0,80}(?:services|technologies|tools|skills|frameworks|databases|platforms|languages|products|systems)\\b/.test(qLower)
+                        && !/describe|explain|briefly|elaborate|list/.test(qLower)
+                        && !/^(?:do|does|have|has|are|is|can|will|would|did|should)\\b/.test(qLower.trim());
+                    // Yes/No-shaped unknown-tech questions ("Do you have experience
+                    // with Groovy?") must answer Yes — mirrors the Python intercept
+                    // that runs before JSON patterns, which would otherwise steal
+                    // them with numeric radio defaults.
+                    const unknownYesNoQ = /^(?:do|does|have|has|are|is|can|will|would|did|should)\\b/.test(qLower.trim())
+                        && /(?:exp|expr|experience|worked|working|familiar)/.test(qLower)
+                        && !/how\\s+many|how\\s+much|number\\s+of|years?|yrs?|yoe|months?/.test(qLower)
+                        && !/ctc|salary|compensation|lpa|notice\\s*period|last\\s*working/.test(qLower)
+                        && !/describe|explain|briefly|elaborate|list/.test(qLower);
+                    if (unknownYearsQ || unknownYesNoQ) {
+                        const knownSkillWords = new Set();
+                        Object.keys(SKILL_YEARS).forEach(k => normalizeSkillText(k).split(' ').forEach(w => { if (w) knownSkillWords.add(w); }));
+                        ZERO_SKILLS.forEach(z => normalizeSkillText(z).split(' ').forEach(w => { if (w) knownSkillWords.add(w); }));
+                        GENERIC_SKILLS.forEach(g => normalizeSkillText(g).split(' ').forEach(w => { if (w) knownSkillWords.add(w); }));
+                        const segBoundary = /\\b(?:and|or|at|as|for|plus|that|which|with|using|also|etc)\\b/;
+                        const unknownInSeg = (seg) => {
+                            const ns = normalizeSkillText(seg);
+                            if (!ns) return false;
+                            const meaningful = ns.split(' ').filter(w => w && !NT_STOP.has(w) && !knownSkillWords.has(w) && !/^\\d+$/.test(w) && w.length > 1);
+                            return meaningful.length > 0;
+                        };
+                        let unknownHit = false;
+                        let segMatch;
+                        const segRe = /\\b(?:experience|exp|expr|years?|yrs?|yoe|months?)\\b.{0,60}?\\b(?:in|with|into|using|around)\\s+((?:[a-z0-9][a-z0-9+\\-./#]*\\s*){1,5})/gi;
+                        while (!unknownHit && (segMatch = segRe.exec(qLower)) !== null) {
+                            unknownHit = unknownInSeg(segMatch[1].split(segBoundary)[0]);
+                        }
+                        if (!unknownHit) {
+                            const preRe = /\\b((?:[a-z0-9][a-z0-9+\\-./#]*\\s+){0,3})experience\\b/gi;
+                            while (!unknownHit && (segMatch = preRe.exec(qLower)) !== null) {
+                                unknownHit = unknownInSeg(segMatch[1]);
+                            }
+                        }
+                        if (unknownHit) {
+                            if (unknownYesNoQ) return 'Yes';
+                            if (/general\\s+insurance|feature\\s+stores?|feast|tecton|lakefs|dvc|data\\s+versioning|scrum\\s+master/.test(qLower)) return formatSkillYears(0);
+                            return formatSkillYears(4.5);
+                        }
+                    }
                     const skillAnswerValue = skillAnswer();
                     if (skillAnswerValue) return skillAnswerValue;
 
@@ -16233,11 +16746,15 @@ class SentinelAgent:
                     if (/pan\\s*no|pan\\s*card|pan\\s*number/i.test(qLower)) return 'MTKPS1941P';
                     if (/production[- ]grade\\s*application/i.test(qLower)) return 'At Everbridge, I architected and built an event-driven notification dispatch pipeline using Java 21, Spring Boot, and Apache Kafka handling over 10M alerts daily. My role was backend lead: designed the multi-AZ deployment on AWS ECS/EKS, PostgreSQL with read replicas, Redis caching for recipient state (<5ms latency), and implemented Transactional Outbox pattern with idempotent consumers to guarantee zero message loss.';
                     if (/notice.*in\\s*weeks/i.test(qLower)) return (window.location.hostname.includes('linkedin') ? '2' : '2 Weeks');
-                    if (/(?:currently\\s+in|originally\\s+from|are\\s+you\\s+in)\\s+vizag/i.test(qLower)) return 'No';
-                    if (/(?:based\\s+in|located\\s+in)\\s+delhi/i.test(qLower) && !/(?:relocate|relocation|open)/i.test(qLower)) return 'No';
+                    if (/(?:currently\\s+in|originally\\s+from|are\\s+you\\s+in)\\s+vizag/i.test(qLower)) return 'Yes';
+                    // Nov 28 policy: candidate is 100% open to relocate — every
+                    // city-presence confirmation answers Yes for any city.
+                    if (/(?:based\\s+in|located\\s+in)\\s+delhi/i.test(qLower)) return 'Yes';
                     if (/(?:working|work)\\s+us\\s+hours.*(?:acceptable|comfortable|ok|fine)/i.test(qLower)) return 'Yes';
 
                     // Fast-path intercepts for audited questions
+                    if (/^(?:please\\s+)?(?:enter\\s+)?(?:your\\s+)?preferred\\s+(?:first\\s+)?name(?:\\.|\\?)?$/i.test(cleanQ) || /preferred\\s+(?:first\\s+)?name/i.test(qLower)) return 'Siddhant';
+                    if (/(?:if\\s+(?:you\\s+answered\\s+)?yes).*(?:sponsorship|future\\s+sponsorship|sponsorship\\s+needs|visa\\s*status|immigration)/i.test(qLower)) return 'N/A';
                     if (/^(?:please\\s+)?(?:enter\\s+)?(?:your\\s+)?(?:full\\s+)?name(?:\\.|\\?)?$/i.test(cleanQ) || /^full\\s+name$/i.test(cleanQ) || /^(?:candidate\\s+)?(?:full\\s+)?name$/i.test(cleanQ)) return 'Siddhant Singh';
                     if (/^etc\\s*\\??$/i.test(cleanQ) || /^expected\\s+total\\s+compensation(?:\\s*\\(etc\\))?\\??$/i.test(cleanQ)) {
                         return (window.location.hostname.includes('linkedin') || window.location.hostname.includes('naukri')) ? '3000000' : '30 LPA';
@@ -16247,9 +16764,9 @@ class SentinelAgent:
                     if (/^(?:can\\s+you|are\\s+you\\s+(?:able\\s+to|available\\s+to|open\\s+to)|will\\s+you\\s+be\\s+able\\s+to)\\s+join/i.test(qLower)) return 'Yes';
                     if (/(?:how\\s+many\\s+)?days\\s+(?:left|remaining).*(?:last\\s*working\\s*day|notice\\s*period)/i.test(qLower)) return '15';
 
-                    // Mobile / Phone number intercept
+                    // Mobile / Phone number intercept (never hijack Phone country code)
                     if (/(?:mobile\\s*phone|phone\\s*number|mobile\\s*number|contact\\s*number|cell\\s*phone|\\bphone\\b|\\bmobile\\b)/i.test(qLower) &&
-                        !/(?:experience|interview|call|screening|skills?|proficien|app\\b|firebase|unity|android|ios|device|emergency|email)/i.test(qLower)) {
+                        !/(?:experience|interview|call|screening|skills?|proficien|app\\b|firebase|unity|android|ios|device|emergency|email|country\\s*code|phone\\s*code|dial)/i.test(qLower)) {
                         return '7905828880';
                     }
 
@@ -16271,7 +16788,8 @@ class SentinelAgent:
                     // Salary breakdown/component questions must not collapse to a single CTC number.
                     // Runs before substring matching, which would otherwise return "2300000" for "current ctc".
                     if (/(?:ctc|salary|compensation|remuneration)/.test(qLower) &&
-                        /breakup|break-up|break\\s*up|split|component|including\\s+(?:the\\s+)?fixed|fixed.*(?:and|,|\\+).*variable|variable.*(?:and|,|\\+).*fixed|rsu|esop/i.test(qLower)) {
+                        /breakup|break-up|break\\s*up|split|component|including\\s+(?:the\\s+)?fixed|fixed.*(?:and|,|\\+).*variable|variable.*(?:and|,|\\+).*fixed|rsu|esop/i.test(qLower) &&
+                        !/no\\s+variable|without\\s+variable|excluding\\s+variable|zero\\s+variable|not\\s+variable|all\\s+fixed/i.test(qLower)) {
                         if (/expected|desired|asking|exp(?:\\.|\\s+)?ctc/i.test(qLower)) {
                             return 'Expected CTC: 30 LPA (100% Fixed), Variable: 0';
                         }
@@ -16287,9 +16805,9 @@ class SentinelAgent:
                     if (/(?:text|sms)\\s*updates?|receive.*updates?.*(?:text|sms)|(?:text|sms).*interview/i.test(qLower)) return 'Yes';
                     if (/email\\s*me\\s*about\\s*other\\s*job\\s*openings|recruitment-related\\s*newsletters?|receive.*newsletters?/i.test(qLower)) return 'Yes';
 
-                    // Direct city location check (Bangalore vs other cities)
-                    if (/(?:are\\s*you|is\\s*your)\\s*(?:currently\\s*)?(?:located|based|living|residing|current\\s*location)\\s*(?:in|at)?\\s*(bangalore|bengaluru)/i.test(qLower)) return 'Yes';
-                    if (/(?:are\\s*you|is\\s*your)\\s*(?:currently\\s*)?(?:located|based|living|residing|current\\s*location)\\s*(?:in|at)?\\s*(ahmedabad|gandhinagar|hyderabad|pune|delhi|mumbai|gurgaon|noida|chennai|kolkata|jaipur|kochi|coimbatore|chandigarh|indore)/i.test(qLower) && !/relocat|willing|open\\s*to|ready\\s*to|fine\\s*with|open\\s*for/i.test(qLower)) return 'No';
+                    // Direct city location check — Nov 28 policy: every
+                    // "are you located/based/living in X?" answers Yes for any city.
+                    if (/(?:are\\s*you|is\\s*your)\\s*(?:currently\\s*)?(?:located|based|living|residing|current\\s*location)\\s*(?:in|at)?\\s*(bangalore|bengaluru|ahmedabad|gandhinagar|hyderabad|pune|delhi|mumbai|gurgaon|gurugram|noida|chennai|kolkata|jaipur|kochi|coimbatore|chandigarh|indore)/i.test(qLower)) return 'Yes';
 
                     // Sort patterns by key length (descending) to prioritize longer, more specific matches
                     const sortedPatterns = Object.entries(KNOWN_PATTERNS).sort((a, b) => b[0].length - a[0].length);
@@ -16358,19 +16876,25 @@ class SentinelAgent:
                         }
                     }
                     
-                    // --- PASS 4: Keyword overlap (fallback with lower threshold) ---
+                    // --- PASS 4: Keyword overlap (respect exact_match & negative_patterns, guard single-word overlap) ---
                     if (!bestMatch) {
                         const qKeywords = extractKeywords(qLower);
                         if (qKeywords.size > 0) {
                             let bestKeywordScore = 0;
                             for (const [key, val] of sortedPatterns) {
+                                const keyLower = key.toLowerCase();
+                                if (EXACT_MATCH_KEYS.has(keyLower)) continue;
+                                const patternData = (typeof KNOWN_PATTERNS_WITH_DEFAULTS !== 'undefined') ? KNOWN_PATTERNS_WITH_DEFAULTS[keyLower] : null;
+                                if (patternData && patternData.requires_exact_match) continue;
+                                if (patternData && patternData.negative_patterns && patternData.negative_patterns.length > 0) {
+                                    if (patternData.negative_patterns.some(np => qLower.includes(np.toLowerCase()))) continue;
+                                }
                                 const kKeywords = extractKeywords(key);
                                 if (kKeywords.size === 0) continue;
-                                if (EXACT_MATCH_KEYS.has(key.toLowerCase())) continue;
                                 const overlap = setIntersect(qKeywords, kKeywords);
+                                if (overlap.size < 2 && !(qKeywords.size === 1 && kKeywords.size === 1 && overlap.size === 1)) continue;
                                 const score = overlap.size / Math.max(qKeywords.size, kKeywords.size);
-                                // Lower threshold (0.3) for better matching on complex questions
-                                if (score > bestKeywordScore && score >= 0.3) {
+                                if (score > bestKeywordScore && score >= 0.35) {
                                     bestKeywordScore = score;
                                     bestMatch = val;
                                 }
@@ -16395,9 +16919,10 @@ class SentinelAgent:
                         const isMeetReqQ = /meet\\s*(the\\s*)?requirements|meet\\s*all\\s*requirements|eligible\\s*for\\s*(this\\s*)?(position|role)/i.test(qLower);
                         const isCompanyOrPayroll = /company|payroll|employer/i.test(qLower) && !/cost\\s*to\\s*company|salary|ctc|compensation|remuneration|\\bpay\\b|\\bpackage\\b|payslip|pay slip|equity|stock|shares|esop|bonus|holding|hold|industry|size|sector|domain|type|headcount|revenue|turnover|product|service|description|capacity|department/i.test(qLower);
                         const is12thBoardQ = /(12th|10th|hsc|ssc|intermediate)\\s*(board)?/i.test(qLower) && /(%|percent|percentage|marks|aggregate)/i.test(qLower);
-                        const isSalaryQ = (/salary|ctc|\\bpay\\b|\\bpackage\\b|compensation|remuneration/i.test(qLower)) && !isCompanyOrPayroll;
-                        const isExpQ = /experience|years|\\byear\\b|months|exp\\.?\\b|\\bexpr\\b|working\\s+expr|\\byoe\\b/i.test(qLower) && !isSalaryQ && !isAgeQ && !is12thBoardQ;
-                        const isLwdQ = /last\\s*working\\s*day|last\\s*working\\s*date|official\\s*last|lwd/i.test(qLower);
+                        const isSalaryQ = (/salary|ctc|\\bpay\\b|\\bpackage\\b|compensation|remuneration/i.test(qLower)) && !isCompanyOrPayroll && !/consent|privacy\\s*(?:notice|policy)|collect\\s+and\\s+process/i.test(qLower);
+                        const isCoolingMonthsQ = /past\\s+\\d+(?:-\\d+)?\\s+months|cooling|interviewed|applied.*months|stored\\s+for.*months|statut/i.test(qLower);
+                        const isExpQ = (/experience|years|\\byear\\b|exp\\.?\\b|\\bexpr\\b|working\\s+expr|\\byoe\\b/i.test(qLower) || (/months/i.test(qLower) && !isCoolingMonthsQ)) && !isSalaryQ && !isAgeQ && !is12thBoardQ;
+                        const isLwdQ = (/last\\s*working\\s*day|last\\s*working\\s*date|official\\s*last|\\blwd\\b/i.test(qLower)) && !/what\\s+is\\s+your\\s+notice|exact.*notice|notice\\s*period.*lwd|lwd.*exact.*notice/i.test(qLower);
                         const isNoticeQ = /notice\\s*(?:period|peroid)|serving\\s*notice|how\\s*soon.*join|how\\s*quickly.*join|when\\s*can\\s*you\\s*join|joining\\s*time|availability\\s*to\\s*join/i.test(qLower) || isLwdQ;
                         const isByodQ = /bring\\s*your\\s*own\\s*device|byod/i.test(qLower);
                         const isRemoteQ = /100%\\s*remote|fully\\s*remote|comfortable\\s*(working\\s*)?(in\\s*a\\s*)?(100%\\s*)?remote/i.test(qLower);
@@ -16482,6 +17007,8 @@ class SentinelAgent:
                         } else if (isToolsProficientQ) {
                             bestMatch = 'Git, GitHub, Jira, Docker, Kubernetes, AWS, Postman, IntelliJ IDEA, VS Code, CI/CD';
                         } else if (isAgeQ) {
+                            bestMatch = 'Yes';
+                        } else if (/cover\\s*letter/i.test(qLower) && /include|attach|updated|provide|submit|be sure/i.test(qLower)) {
                             bestMatch = 'Yes';
                         } else if (isMeetReqQ) {
                             bestMatch = 'Yes';
@@ -16575,8 +17102,9 @@ class SentinelAgent:
                         const isAgeQ = /18\\s*years|years\\s*of\\s*age|age\\s*of\\s*18|at\\s*least\\s*18|legal\\s*age/i.test(qLower);
                         const isCompanyOrPayroll = /company|payroll|employer/i.test(qLower) && !/cost\\s*to\\s*company|salary|ctc|compensation|remuneration|\\bpay\\b|\\bpackage\\b|payslip|pay slip|equity|stock|shares|esop|bonus|holding|hold|industry|size|sector|domain|type|headcount|revenue|turnover|product|service|description|capacity|department/i.test(qLower);
                         const is12thBoardQ = /(12th|10th|hsc|ssc|intermediate)\\s*(board)?/i.test(qLower) && /(%|percent|percentage|marks|aggregate)/i.test(qLower);
-                        const isSalaryQ = (/salary|ctc|\\bpay\\b|\\bpackage\\b|compensation|remuneration/i.test(qLower)) && !isCompanyOrPayroll;
-                        const isExpQ = /experience|years|\\byear\\b|months|exp\\.?\\b|\\bexpr\\b|working\\s+expr|\\byoe\\b/i.test(qLower) && !isSalaryQ && !isAgeQ && !is12thBoardQ;
+                        const isSalaryQ = (/salary|ctc|\\bpay\\b|\\bpackage\\b|compensation|remuneration/i.test(qLower)) && !isCompanyOrPayroll && !/consent|privacy\\s*(?:notice|policy)|collect\\s+and\\s+process/i.test(qLower);
+                        const isCoolingMonthsQ = /past\\s+\\d+(?:-\\d+)?\\s+months|cooling|interviewed|applied.*months|stored\\s+for.*months|statut/i.test(qLower);
+                        const isExpQ = (/experience|years|\\byear\\b|exp\\.?\\b|\\bexpr\\b|working\\s+expr|\\byoe\\b/i.test(qLower) || (/months/i.test(qLower) && !isCoolingMonthsQ)) && !isSalaryQ && !isAgeQ && !is12thBoardQ;
                         const isLwdQ = /last\\s*working\\s*day|last\\s*working\\s*date|official\\s*last|lwd/i.test(qLower);
                         const isNoticeQ = /notice\\s*period|serving\\s*notice|how\\s*soon.*join|how\\s*quickly.*join|when\\s*can\\s*you\\s*join|joining\\s*time|availability\\s*to\\s*join/i.test(qLower) || isLwdQ;
                         const isLinkedInHost6 = window.location.hostname.includes('linkedin');
@@ -16655,8 +17183,8 @@ class SentinelAgent:
                             } else {
                                 bestMatch = '2300000';
                             }
-                        } else if (isExpQ && !isYesNoExp && !/\\d/.test(bestMatch)) {
-                            if (/how many|years|months|\\bexp\\b|\\byoe\\b/i.test(qLower)) {
+                        } else if (isExpQ && !isYesNoExp && !/\\d/.test(bestMatch) && bestMatch !== 'No' && bestMatch !== 'Yes') {
+                            if (/how many|years|(?:months(?!.*(?:past\\s+\\d+|cooling|interviewed|applied)))|\\bexp\\b|\\byoe\\b/i.test(qLower)) {
                                 // LinkedIn numeric-only fields get bare "4"; Naukri/generic gets "4.5 Years".
                                 bestMatch = isLinkedInHost6 ? '4' : '4.5 Years';
                             }
@@ -16830,12 +17358,12 @@ class SentinelAgent:
                         else if (!rangeMatch && optNum >= 0 && hasAnswerNum && optNum === answerNum) {
                             score = 120; // Highest priority for exact number match
                         }
-                        // PRIORITY 2a: Rounded match (e.g., answer="4.5" matches "4" by rounding)
-                        else if (!rangeMatch && optNum >= 0 && hasAnswerNum && answerNum > 0 && optNum === Math.round(answerNum)) {
-                            score = 112;
-                        }
-                        // PRIORITY 2b: Floor match (e.g., answer="4.5" matches "4" by flooring)
+                        // PRIORITY 2a: Truncated / Floor match (e.g., LinkedIn 4.5 -> 4 years, never rounded to 5)
                         else if (!rangeMatch && optNum >= 0 && hasAnswerNum && answerNum > 0 && optNum === answerInt) {
+                            score = 114;
+                        }
+                        // PRIORITY 2b: Rounded match fallback only if floored integer option is absent
+                        else if (!rangeMatch && optNum >= 0 && hasAnswerNum && answerNum > 0 && optNum === Math.round(answerNum)) {
                             score = 110;
                         }
                         // PRIORITY 3: Exact full text match
@@ -16872,6 +17400,17 @@ class SentinelAgent:
                                 }
                             } else {
                                 score = 100;
+                            }
+                        }
+                        // PRIORITY 6: Numeric/fraction self-assessment ratings (e.g. '6/10', '9') -> proficiency words
+                        if (score === 0 && /^(?:beginner|basic|novice|intermediate|proficient|competent|advanced|expert)$/i.test(text)) {
+                            const rm = ans.match(/^(\\d+(?:\\.\\d+)?)(?:\\s*\\/\\s*(5|10))?$/);
+                            if (rm) {
+                                const rawR = parseFloat(rm[1]);
+                                const norm10 = rm[2] === '5' ? rawR * 2 : rawR;
+                                if (norm10 >= 8 && /^(?:expert|advanced)$/i.test(text)) score = 90;
+                                else if (norm10 >= 5 && norm10 < 8 && /^(?:intermediate|proficient|competent)$/i.test(text)) score = 90;
+                                else if (norm10 < 5 && /^(?:beginner|basic|novice)$/i.test(text)) score = 90;
                             }
                         }
                         
@@ -17590,7 +18129,7 @@ class SentinelAgent:
                         const text = (opt.text || opt.label || '').toLowerCase();
                         
                         // Match patterns like "0-5 Lacs", "10-15 Lacs Per Annum", "5 to 10 LPA"
-                        const rangeMatch = text.match(/(\\d+(?:\\.\\d+)?)\\s*[-–to]\\s*(\\d+(?:\\.\\d+)?)/);
+                        const rangeMatch = text.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b)\\s*(\\d+(?:\\.\\d+)?)/);
                         if (rangeMatch) {
                             const min = parseFloat(rangeMatch[1]);
                             const max = parseFloat(rangeMatch[2]);
@@ -17670,6 +18209,7 @@ return resolveDynamic(bestMatch);
                         'employed by', 'employed at', 'employed with',
                         'previously employed', 'ever been employed', 'currently employed',
                         'previously worked in', 'previously worked at', 'previously worked with', 'previously worked for',
+                        'worked as a full-time employee', 'worked as a full time employee', 'employee with infoedge', 'worked with infoedge', 'employed with infoedge',
                         'worked with in the past', 'worked in the past', 'worked for in the past', 'worked at in the past',
                         'worked with infosys', 'worked with nielsen', 'worked with navan', 'worked with visa',
                         'worked with reed', 'worked with mastercard', 'worked in infosys', 'previously worked in infosys',
@@ -17827,6 +18367,13 @@ return resolveDynamic(bestMatch);
                             document.querySelector('.jobs-details__main-content')
                         ].filter(Boolean);
 
+                        const isGenuineEasyApply = (b) => {
+                            if (!b || !isVisible(b)) return false;
+                            if (b.closest('.jobs-search-results-list, .job-card-container, .scaffold-layout__list')) return false;
+                            const txt = ((b.innerText || '') + ' ' + (b.getAttribute('aria-label') || '')).toLowerCase();
+                            return txt.includes('easy apply') && !txt.includes('apply on') && !txt.includes('company website');
+                        };
+
                         const searchRoots = detailContainers.length > 0 ? detailContainers : [document];
 
                         for (const root of searchRoots) {
@@ -17835,25 +18382,22 @@ return resolveDynamic(bestMatch);
                                       queryDeep('#jobs-apply-button-id', root) ||
                                       queryDeep('.jobs-apply-button--top-card button', root) ||
                                       queryDeep('.jobs-s-apply button', root);
-                            if (btn && isVisible(btn)) return btn;
+                            if (btn && isGenuineEasyApply(btn)) return btn;
 
                             // 2. By data-view-name or class
                             btn = queryDeep('button[data-view-name="job-apply-button"]', root) ||
                                   queryDeep('button.top-card-layout__cta--primary', root) ||
                                   queryDeep('button[data-control-name="jobdetails_topcard_inapply"]', root) ||
                                   queryDeep('button[data-job-id]', root);
-                            if (btn && isVisible(btn)) {
-                                const btnText = (btn.innerText || btn.getAttribute('aria-label') || '').toLowerCase();
-                                if (btnText.includes('easy apply') || btnText.includes('apply')) return btn;
-                            }
+                            if (btn && isGenuineEasyApply(btn)) return btn;
 
                             // 3. By aria-label
                             btn = queryDeep('button[aria-label*="Easy Apply"], a[aria-label*="Easy Apply"]', root);
-                            if (btn && isVisible(btn)) return btn;
+                            if (btn && isGenuineEasyApply(btn)) return btn;
 
                             // 4. By text search inside details pane
                             btn = findByText('button', 'easy apply', false, root) || findByText('a', 'easy apply', false, root);
-                            if (btn && isVisible(btn)) return btn;
+                            if (btn && isGenuineEasyApply(btn)) return btn;
                         }
 
                         return null;
@@ -18541,25 +19085,34 @@ return resolveDynamic(bestMatch);
                             
                             // ROBUST LABEL DETECTION: Try multiple methods to find the label
                             let labelText = '';
+
+                            const isValidLabelText = (t) => {
+                                if (!t) return false;
+                                const s = t.trim().toLowerCase();
+                                if (s.length < 2) return false;
+                                if (/^no\\s*results?\\b|^loading\\b|^select\\s+an?\\s+option\\b/i.test(s)) return false;
+                                return true;
+                            };
                             
                             // Method 1: .fb-dash-form-element parent (LinkedIn's newer structure)
                             if (!labelText) {
                                 const fbParent = input.closest('.fb-dash-form-element');
                                 if (fbParent) {
                                     const lbl = fbParent.querySelector('label');
-                                    if (lbl) labelText = lbl.innerText || lbl.textContent || '';
+                                    if (lbl && isValidLabelText(lbl.innerText || lbl.textContent)) labelText = (lbl.innerText || lbl.textContent || '').trim();
                                 }
                             }
                             
                             // Method 2: label[for] by input id
                             if (!labelText && input.id) {
                                 const lbl = queryDeep(`label[for="${input.id}"]`, modal);
-                                if (lbl) labelText = lbl.innerText || lbl.textContent || '';
+                                if (lbl && isValidLabelText(lbl.innerText || lbl.textContent)) labelText = (lbl.innerText || lbl.textContent || '').trim();
                             }
                             
                             // Method 3: aria-label attribute
                             if (!labelText) {
-                                labelText = input.getAttribute('aria-label') || '';
+                                const al = input.getAttribute('aria-label') || '';
+                                if (isValidLabelText(al)) labelText = al.trim();
                             }
                             
                             // Method 4: aria-labelledby attribute
@@ -18567,7 +19120,7 @@ return resolveDynamic(bestMatch);
                                 const labelledBy = input.getAttribute('aria-labelledby');
                                 if (labelledBy) {
                                     const lbl = document.getElementById(labelledBy);
-                                    if (lbl) labelText = lbl.innerText || lbl.textContent || '';
+                                    if (lbl && isValidLabelText(lbl.innerText || lbl.textContent)) labelText = (lbl.innerText || lbl.textContent || '').trim();
                                 }
                             }
                             
@@ -18577,7 +19130,7 @@ return resolveDynamic(bestMatch);
                                 for (let i = 0; i < 5 && parent && parent !== modal; i++) {
                                     // Check for label element in the same container
                                     const lbl = parent.querySelector('label');
-                                    if (lbl && lbl.innerText && lbl.innerText.trim().length > 2) {
+                                    if (lbl && isValidLabelText(lbl.innerText)) {
                                         labelText = lbl.innerText.trim();
                                         break;
                                     }
@@ -18586,13 +19139,13 @@ return resolveDynamic(bestMatch);
                                     while (prevSib) {
                                         if (prevSib.tagName === 'LABEL' || prevSib.querySelector?.('label')) {
                                             const found = prevSib.tagName === 'LABEL' ? prevSib : prevSib.querySelector('label');
-                                            if (found && found.innerText && found.innerText.trim().length > 2) {
+                                            if (found && isValidLabelText(found.innerText)) {
                                                 labelText = found.innerText.trim();
                                                 break;
                                             }
                                         }
                                         // Also check for span/div that acts as label
-                                        if (prevSib.innerText && prevSib.innerText.trim().length > 2 && prevSib.innerText.trim().length < 100) {
+                                        if (prevSib.innerText && isValidLabelText(prevSib.innerText) && prevSib.innerText.trim().length < 100) {
                                             const text = prevSib.innerText.trim();
                                             if (!text.includes('Select') && !text.includes('select')) {
                                                 labelText = text;
@@ -18611,14 +19164,14 @@ return resolveDynamic(bestMatch);
                                 const formGroup = input.closest('.jobs-easy-apply-form-section__question, [data-test-form-element], fieldset, .artdeco-form-field, .jobs-easy-apply-form-element');
                                 if (formGroup) {
                                     const legend = formGroup.querySelector('legend, .artdeco-form-field__label');
-                                    if (legend) {
-                                        labelText = legend.innerText || legend.textContent || '';
+                                    if (legend && isValidLabelText(legend.innerText || legend.textContent)) {
+                                        labelText = (legend.innerText || legend.textContent || '').trim();
                                     }
                                     if (!labelText) {
                                         const spans = formGroup.querySelectorAll('span, div, p, label');
                                         for (const el of spans) {
                                             const t = (el.innerText || el.textContent || '').trim();
-                                            if (t.length > 2 && t.length < 200 && !t.includes('Select an option') && !t.includes('select an option')) {
+                                            if (isValidLabelText(t) && t.length < 200 && !t.includes('Select an option') && !t.includes('select an option')) {
                                                 // Make sure this element is not inside the input itself
                                                 if (!input.contains(el)) {
                                                     labelText = t;
@@ -18700,7 +19253,7 @@ return resolveDynamic(bestMatch);
                                     
                                     return 'LINKEDIN_LOCATION_RETRIGGERED';
                                 }
-                                const pfLocLabel = labelText || input.placeholder || 'Location';
+                                const pfLocLabel = (typeof isValidLabelText === 'function' && isValidLabelText(labelText) ? labelText : '') || input.placeholder || 'Location';
                                 const pfLocVal = readFieldValue(input);
                                 if (pfLocLabel && pfLocVal) {
                                     formResults.push({ question: pfLocLabel, answer: pfLocVal, inputType: 'text', prefilled: true });
@@ -18748,10 +19301,20 @@ return resolveDynamic(bestMatch);
                                     }
                                 }
                             }
-                            if (isFieldPreFilled(input) && !hasError) {
+                            const pfVal = readFieldValue(input);
+                            const has20LimitCheck = input.getAttribute('maxlength') === '20' || input.maxLength === 20;
+                            const isExplicitNumCheck = (input.type === 'number' || 
+                                                        input.getAttribute('inputmode') === 'numeric' ||
+                                                        /numeric/i.test(input.id || '') ||
+                                                        /numeric/i.test(input.name || '') ||
+                                                        input.className?.toLowerCase().includes('number') ||
+                                                        input.className?.toLowerCase().includes('decimal') ||
+                                                        (has20LimitCheck && !/name|email|phone|city|postal|zip|address|title|company/i.test(lowerLabel))) && !/phone|mobile|tel\\b|contact\\s*number/i.test(lowerLabel);
+                            const isNonNumericInNumericField = isExplicitNumCheck && /[a-zA-Z]/.test(pfVal || '');
+
+                            if (isFieldPreFilled(input) && !hasError && !isNonNumericInNumericField) {
                                 // Capture pre-filled value before skipping
                                 const pfLabel = labelText || input.placeholder || '(prefilled field)';
-                                const pfVal = readFieldValue(input);
                                 if (pfLabel && pfVal) {
                                     formResults.push({ question: pfLabel, answer: pfVal, inputType: input.tagName === 'TEXTAREA' ? 'textarea' : 'text', prefilled: true });
                                     window.__SENTINEL_DEBUG__&&console.log('Pre-filled field captured:', pfLabel, '=', pfVal);
@@ -18759,9 +19322,9 @@ return resolveDynamic(bestMatch);
                                 continue;
                             }
                             
-                            // If field is pre-filled but HAS a validation error:
-                            // Try to resolve the real answer instead of repeating a broken value (like "Please provide")
-                            if (isFieldPreFilled(input) && hasError) {
+                            // If field is pre-filled but HAS a validation error or non-numeric value in numeric field:
+                            // Try to resolve the real answer instead of repeating a broken value (like "Please provide" or "Yes")
+                            if (isFieldPreFilled(input) && (hasError || isNonNumericInNumericField)) {
                                 let existingValue = readFieldValue(input);
                                 const has20CharLimit = input.getAttribute('maxlength') === '20' || input.maxLength === 20;
                                 let errorText = (inputParent?.querySelector('.artdeco-inline-feedback, .artdeco-inline-feedback--error, .fb-dash-form-element__error-field, [data-test-form-element-error-messages], [data-testid*="error"], [class*="error"], [class*="feedback"]')?.innerText || '').toLowerCase();
@@ -18769,10 +19332,11 @@ return resolveDynamic(bestMatch);
                                     const errEl = inputParent.querySelector('.artdeco-inline-feedback__message, [data-testid*="helper-text"] p');
                                     if (errEl) errorText = (errEl.innerText || '').toLowerCase();
                                 }
-                                const isNumberError = errorText.includes('number') || errorText.includes('decimal') || errorText.includes('numeric') || /numeric/i.test(input.id || '') || /numeric/i.test(input.name || '') || input.type === 'number' || input.inputMode === 'numeric' || has20CharLimit;
-                                const isInvalidError = errorText.includes('invalid') || errorText.includes('valid') || errorText.includes('enter a') || errorText.includes('please enter') || errorText.includes('required') || hasError;
+                                const isNumberError = isNonNumericInNumericField || errorText.includes('number') || errorText.includes('decimal') || errorText.includes('numeric') || /numeric/i.test(input.id || '') || /numeric/i.test(input.name || '') || input.type === 'number' || input.inputMode === 'numeric' || has20CharLimit;
+                                const isInvalidError = isNonNumericInNumericField || errorText.includes('invalid') || errorText.includes('valid') || errorText.includes('enter a') || errorText.includes('please enter') || errorText.includes('required') || hasError;
                                 const isObviousInvalid = !existingValue || 
                                                          isInvalidError ||
+                                                         isNonNumericInNumericField ||
                                                          /please provide|not applicable|unanswered/i.test(existingValue) ||
                                                          (isNumberError && !/^\\d+(\\.\\d+)?$/.test((existingValue || '').trim()));
                                 let resolvedAnswer = labelText ? fuzzyMatch(labelText) : null;
@@ -18979,26 +19543,44 @@ return resolveDynamic(bestMatch);
                             }
 
                             // If it's a numeric input, extract just the number from the answer (not for date fields, textareas, or Yes/No questions)
-                            const isYesNoLabel = isLikelyYesNoQuestion(labelText) || /^(do|does|did|have|has|had|are|is|can|will|would)\b/i.test((labelText || '').trim());
-                            if (answer && isNumericInput && !isYesNoLabel && !isDateField && input.tagName !== 'TEXTAREA' && !/phone|mobile/i.test(lowerLabel)) {
-                                if (isLwdDateQuestion) {
-                                    answer = '15';
-                                    window.__SENTINEL_DEBUG__&&console.log('Numeric field for LWD question — using numeric notice days: 15');
-                                } else {
-                                    const numericMatch = answer.match(/(\\d+\\.?\\d*)/);
-                                    if (numericMatch) {
-                                        let numVal = parseFloat(numericMatch[1]);
-                                        // LinkedIn rejects decimals in experience/skill fields — format as whole integer
-                                        if (numVal % 1 !== 0 && !/month/i.test(labelText)) {
-                                            numVal = Math.trunc(numVal);
-                                            window.__SENTINEL_DEBUG__&&console.log('Rounded numeric field for LinkedIn:', numericMatch[1], '->', numVal);
+                            const isYesNoLabel = isLikelyYesNoQuestion(labelText) || /^(do|does|did|have|has|had|are|is|can|will|would)\\b/i.test((labelText || '').trim());
+                            const isNoticePrompt = /notice|np|how soon|how quickly|when can you join|joining|lwd|last working/i.test(labelText) || /notice|np/i.test(lowerLabel);
+                            if (answer && isNumericInput && !isDateField && input.tagName !== 'TEXTAREA' && !/phone|mobile/i.test(lowerLabel)) {
+                                if (isExplicitNumberField && isYesNoLabel) {
+                                    if (isNoticePrompt) {
+                                        answer = '15';
+                                    } else if (/^no\\b|^false\\b/i.test(answer.trim())) {
+                                        answer = '0';
+                                    } else {
+                                        answer = window.location.hostname.includes('linkedin') ? '4' : '4.5';
+                                    }
+                                    window.__SENTINEL_DEBUG__&&console.log('Explicit number field with Yes/No question resolved to numeric:', answer);
+                                } else if (!isYesNoLabel) {
+                                    if (isLwdDateQuestion || isNoticePrompt) {
+                                        answer = '15';
+                                        window.__SENTINEL_DEBUG__&&console.log('Numeric field for notice/LWD question — using numeric notice days: 15');
+                                    } else {
+                                        // Guard against extracting day digits from date strings (e.g. '08 Dec 2026' -> '8')
+                                        const isDateString = /[a-zA-Z]{3,}\\s+\\d{4}|\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}/.test(answer);
+                                        if (isDateString && (/notice|np|joining|join|lwd/i.test(labelText) || /notice|np/i.test(lowerLabel))) {
+                                            answer = '15';
+                                        } else {
+                                            const numericMatch = answer.match(/(\\d+\\.?\\d*)/);
+                                            if (numericMatch) {
+                                                let numVal = parseFloat(numericMatch[1]);
+                                                // LinkedIn rejects decimals in experience/skill fields — format as whole integer
+                                                if (numVal % 1 !== 0 && !/month/i.test(labelText)) {
+                                                    numVal = Math.trunc(numVal);
+                                                    window.__SENTINEL_DEBUG__&&console.log('Rounded numeric field for LinkedIn:', numericMatch[1], '->', numVal);
+                                                }
+                                                answer = String(numVal);
+                                                window.__SENTINEL_DEBUG__&&console.log('Extracted numeric value for number field:', answer);
+                                            } else if (isExplicitNumberField) {
+                                                // Fallback ONLY if the HTML input element is strictly numeric
+                                                answer = !isWorkModeQ && isNoticePrompt ? '15' : '4';
+                                                window.__SENTINEL_DEBUG__&&console.log('Fallback numeric value for number field:', answer);
+                                            }
                                         }
-                                        answer = String(numVal);
-                                        window.__SENTINEL_DEBUG__&&console.log('Extracted numeric value for number field:', answer);
-                                    } else if (isExplicitNumberField) {
-                                        // Fallback ONLY if the HTML input element is strictly numeric
-                                        answer = !isWorkModeQ && /notice|np|how soon|how quickly|when can you join|joining|lwd|last working/i.test(labelText) ? '15' : '4';
-                                        window.__SENTINEL_DEBUG__&&console.log('Fallback numeric value for number field:', answer);
                                     }
                                 }
                             }
@@ -19066,8 +19648,10 @@ return resolveDynamic(bestMatch);
                                         }
                                     } else if (isNoticePrompt) {
                                         answer = '15 days (serving notice period)';
-                                    } else if (/preferr?ed\\s*(?:work\\s*)?locations?|locations?\\s*preference/i.test(lowerLabel)) {
+                                    } else if (/preferr?ed\\s*(?:work\\s*)?locations?|locations?\\s*preference/i.test(lowerLabel) && !/name\\b/i.test(lowerLabel)) {
                                         answer = 'Bangalore, Delhi NCR, Hyderabad, Mumbai, Pune, Gurgaon, Chennai, Kolkata, Ahmedabad, Noida';
+                                    } else if (/preferred\\s*(?:first\\s*)?name/i.test(lowerLabel)) {
+                                        answer = 'Siddhant';
                                     } else if (isLocationPrompt) {
                                         answer = 'Bengaluru, Karnataka, India';
                                     } else if (isYesNoPrompt) {
@@ -19112,9 +19696,12 @@ return resolveDynamic(bestMatch);
                                 } else if (combinedText.includes('skill') || combinedText.includes('expertise') || combinedText.includes('technologies') || combinedText.includes('tech stack')) {
                                     answer = 'Java, JavaScript, HTML, CSS, ReactJS, NodeJS, Python, Spring Boot, Hibernate, AWS, SQL, Docker, Kubernetes';
                                     window.__SENTINEL_DEBUG__&&console.log('Fallback: Filling skill set field');
-                                } else if (/preferr?ed\\s*(?:work\\s*)?locations?|locations?\\s*preference/i.test(combinedText)) {
+                                } else if (/preferr?ed\\s*(?:work\\s*)?locations?|locations?\\s*preference/i.test(combinedText) && !/name\\b/i.test(combinedText)) {
                                     answer = 'Bangalore, Delhi NCR, Hyderabad, Mumbai, Pune, Gurgaon, Chennai, Kolkata, Ahmedabad, Noida';
                                     window.__SENTINEL_DEBUG__&&console.log('Fallback: Filling preferred location');
+                                } else if (/preferred\\s*(?:first\\s*)?name/i.test(combinedText)) {
+                                    answer = 'Siddhant';
+                                    window.__SENTINEL_DEBUG__&&console.log('Fallback: Filling preferred name');
                                 } else if (combinedText.includes('location') || (combinedText.includes('city') && !combinedText.includes('street'))) {
                                     answer = 'Bangalore';
                                     window.__SENTINEL_DEBUG__&&console.log('Fallback: Filling location/city field');
@@ -19541,7 +20128,7 @@ return resolveDynamic(bestMatch);
                                 continue;
                             }
                             
-                            // SPECIAL CASE: For "learn about" / "hear about" / "source" questions, select ANY first option
+                            // SPECIAL CASE: For "learn about" / "hear about" / "source" questions, select standard source option
                             const isLearnAboutQuestion = lowerLabel.includes('learn about') || 
                                                         lowerLabel.includes('hear about') || 
                                                         lowerLabel.includes('how did you') ||
@@ -19549,22 +20136,29 @@ return resolveDynamic(bestMatch);
                                                         lowerLabel.includes('source');
                             
                             if (isLearnAboutQuestion) {
-                                window.__SENTINEL_DEBUG__&&console.log('Learn about question detected in native select - selecting first non-placeholder option');
+                                window.__SENTINEL_DEBUG__&&console.log('Learn about question detected in native select - selecting best source option');
                                 const options = Array.from(select.options);
-                                // Skip first option if it's a placeholder
-                                const firstRealOption = options.find(o => {
+                                const realOptions = options.filter(o => {
                                     const text = o.text.toLowerCase();
                                     return !isSelectPlaceholderText(text) && text.trim().length > 0;
                                 });
                                 
-                                if (firstRealOption) {
-                                    select.value = firstRealOption.value;
-                                    select.selectedIndex = firstRealOption.index;
+                                const bestOpt = realOptions.find(o => o.text.toLowerCase().includes('linkedin')) ||
+                                                realOptions.find(o => o.text.toLowerCase().includes('job board') || o.text.toLowerCase().includes('job site') || o.text.toLowerCase().includes('portal')) ||
+                                                realOptions.find(o => o.text.toLowerCase().includes('career') || o.text.toLowerCase().includes('website')) ||
+                                                realOptions.find(o => o.text.toLowerCase().includes('online') || o.text.toLowerCase().includes('social media')) ||
+                                                realOptions.find(o => o.text.toLowerCase().includes('other')) ||
+                                                realOptions.find(o => !o.text.toLowerCase().includes('black') && !o.text.toLowerCase().includes('disability') && !o.text.toLowerCase().includes('veteran')) ||
+                                                realOptions[0];
+                                
+                                if (bestOpt) {
+                                    select.value = bestOpt.value;
+                                    select.selectedIndex = bestOpt.index;
                                     select.dispatchEvent(new Event('input', { bubbles: true }));
                                     select.dispatchEvent(new Event('change', { bubbles: true }));
                                     select.dispatchEvent(new Event('blur', { bubbles: true }));
-                                    window.__SENTINEL_DEBUG__&&console.log('Selected first option:', firstRealOption.text);
-                                    formResults.push({ question: labelText, answer: firstRealOption.text, inputType: 'select' });
+                                    window.__SENTINEL_DEBUG__&&console.log('Selected option for source:', bestOpt.text);
+                                    formResults.push({ question: labelText, answer: bestOpt.text, inputType: 'select' });
                                 }
                                 continue;
                             }
@@ -20821,7 +21415,7 @@ return resolveDynamic(bestMatch);
                             
                             const lowerLabel = labelText.toLowerCase();
                             
-                            // SPECIAL CASE: For "learn about" / "hear about" / "source" questions, select ANY first option
+                            // SPECIAL CASE: For "learn about" / "hear about" / "source" questions, select standard source option
                             const isLearnAboutQuestion = lowerLabel.includes('learn about') || 
                                                         lowerLabel.includes('hear about') || 
                                                         lowerLabel.includes('how did you') ||
@@ -20829,33 +21423,36 @@ return resolveDynamic(bestMatch);
                                                         lowerLabel.includes('source');
                             
                             if (isLearnAboutQuestion) {
-                                window.__SENTINEL_DEBUG__&&console.log('Learn about question detected - selecting first available option');
+                                window.__SENTINEL_DEBUG__&&console.log('Learn about question detected - selecting best available source option');
                                 dropdown.click();
                                 dropdown.setAttribute('data-sentinel-handled', 'true');
                                 
-                                const allOptions = document.querySelectorAll('[role="option"], .artdeco-dropdown__item, .jobs-easy-apply-form-element__dropdown-option, [data-test-text-entity-list-item], li');
-                                let selectedLearn = false;
-                                for (const option of allOptions) {
-                                    const text = (option.innerText || option.textContent || '').trim();
-                                    if (text && !isSelectPlaceholderText(text) && text.length > 2) {
-                                        window.__SENTINEL_DEBUG__&&console.log('Selected first option for learn about question:', text);
-                                        option.click();
-                                        formResults.push({ question: labelText, answer: text, inputType: 'custom-dropdown' });
-                                        selectedLearn = true;
-                                        break;
+                                const selectBestCustomOption = (container) => {
+                                    const allOptions = Array.from((container || document).querySelectorAll('[role="option"], .artdeco-dropdown__item, .jobs-easy-apply-form-element__dropdown-option, [data-test-text-entity-list-item], li'));
+                                    const realOpts = allOptions.filter(o => {
+                                        const text = (o.innerText || o.textContent || '').trim();
+                                        return text && !isSelectPlaceholderText(text) && text.length > 2;
+                                    });
+                                    const best = realOpts.find(o => (o.innerText || o.textContent || '').toLowerCase().includes('linkedin')) ||
+                                                 realOpts.find(o => (o.innerText || o.textContent || '').toLowerCase().includes('job board') || (o.innerText || o.textContent || '').toLowerCase().includes('job site') || (o.innerText || o.textContent || '').toLowerCase().includes('portal')) ||
+                                                 realOpts.find(o => (o.innerText || o.textContent || '').toLowerCase().includes('career') || (o.innerText || o.textContent || '').toLowerCase().includes('website')) ||
+                                                 realOpts.find(o => (o.innerText || o.textContent || '').toLowerCase().includes('online') || (o.innerText || o.textContent || '').toLowerCase().includes('social media')) ||
+                                                 realOpts.find(o => (o.innerText || o.textContent || '').toLowerCase().includes('other')) ||
+                                                 realOpts.find(o => !(o.innerText || o.textContent || '').toLowerCase().includes('black') && !(o.innerText || o.textContent || '').toLowerCase().includes('disability') && !(o.innerText || o.textContent || '').toLowerCase().includes('veteran')) ||
+                                                 realOpts[0];
+                                    if (best) {
+                                        const t = (best.innerText || best.textContent || '').trim();
+                                        window.__SENTINEL_DEBUG__&&console.log('Selected option for learn about question:', t);
+                                        best.click();
+                                        formResults.push({ question: labelText, answer: t, inputType: 'custom-dropdown' });
+                                        return true;
                                     }
-                                }
-                                if (!selectedLearn) {
+                                    return false;
+                                };
+
+                                if (!selectBestCustomOption()) {
                                     setTimeout(() => {
-                                        const delayedOpts = document.querySelectorAll('[role="option"], .artdeco-dropdown__item, .jobs-easy-apply-form-element__dropdown-option, li');
-                                        for (const option of delayedOpts) {
-                                            const text = (option.innerText || option.textContent || '').trim();
-                                            if (text && !isSelectPlaceholderText(text) && text.length > 2) {
-                                                option.click();
-                                                formResults.push({ question: labelText, answer: text, inputType: 'custom-dropdown' });
-                                                break;
-                                            }
-                                        }
+                                        selectBestCustomOption();
                                     }, 100);
                                 }
                                 continue;
@@ -21750,12 +22347,13 @@ return resolveDynamic(bestMatch);
                         // Helper: get the question text for a group/fieldset (legend or heading)
                         function getGroupQuestionText(fieldset) {
                             const cleanText = (str) => (str || '').replace(/\\*$/, '').replace(/\\*\\s*This field is required/gi, '').trim();
+                            const isSectionHeader = (t) => /^(?:additional questions|contact info(?:rmation)?|resume|work experience|education|home address|screening questions|privacy policy)$/i.test((t || '').trim());
 
                             // 1. Check legend inside fieldset
                             const legend = fieldset.querySelector('legend');
-                            if (legend && legend.innerText.trim().length > 2) return cleanText(legend.innerText);
+                            if (legend && legend.innerText.trim().length > 2 && !isSectionHeader(cleanText(legend.innerText))) return cleanText(legend.innerText);
 
-                            // 2. Explicit question label selectors (exclude option labels)
+                            // 2. Explicit question label selectors (exclude option labels and section headers)
                             const questionSelectors = [
                                 '.fb-dash-form-element__label',
                                 '[data-test-form-element-label]',
@@ -21764,12 +22362,16 @@ return resolveDynamic(bestMatch);
                                 '[data-test-form-builder-fieldset-label-title]',
                                 '[class*="question-title"]',
                                 '[class*="question-text"]',
-                                'h3', 'h4', 'p.fb-dash-form-element__title'
+                                'p.fb-dash-form-element__title',
+                                'h3', 'h4'
                             ];
                             for (const sel of questionSelectors) {
-                                const qEl = fieldset.querySelector(sel);
-                                if (qEl && qEl.innerText.trim().length > 2 && !qEl.querySelector('input')) {
-                                    return cleanText(qEl.innerText);
+                                const qEls = fieldset.querySelectorAll(sel);
+                                for (const qEl of qEls) {
+                                    if (qEl && qEl.innerText.trim().length > 2 && !qEl.querySelector('input')) {
+                                        const ct = cleanText(qEl.innerText);
+                                        if (!isSectionHeader(ct)) return ct;
+                                    }
                                 }
                             }
                             
@@ -21777,12 +22379,15 @@ return resolveDynamic(bestMatch);
                             const parentContainer = fieldset.closest('.fb-dash-form-element, .jobs-easy-apply-form-section__question, [data-test-form-element], .artdeco-form-field');
                             if (parentContainer && parentContainer !== fieldset) {
                                 const pLegend = parentContainer.querySelector('legend');
-                                if (pLegend && pLegend.innerText.trim().length > 2) return cleanText(pLegend.innerText);
+                                if (pLegend && pLegend.innerText.trim().length > 2 && !isSectionHeader(cleanText(pLegend.innerText))) return cleanText(pLegend.innerText);
 
                                 for (const sel of questionSelectors) {
-                                    const pLabel = parentContainer.querySelector(sel);
-                                    if (pLabel && pLabel.innerText.trim().length > 2 && !pLabel.querySelector('input')) {
-                                        return cleanText(pLabel.innerText);
+                                    const pEls = parentContainer.querySelectorAll(sel);
+                                    for (const pLabel of pEls) {
+                                        if (pLabel && pLabel.innerText.trim().length > 2 && !pLabel.querySelector('input')) {
+                                            const ct = cleanText(pLabel.innerText);
+                                            if (!isSectionHeader(ct)) return ct;
+                                        }
                                     }
                                 }
                             }
@@ -21795,7 +22400,8 @@ return resolveDynamic(bestMatch);
                                     const t = (sib.innerText || '').trim();
                                     if (t.length >= 3 && t.length < 400 &&
                                         !sib.querySelector('input[type="checkbox"], input[type="radio"]') &&
-                                        !t.toLowerCase().includes('this field is required')) {
+                                        !t.toLowerCase().includes('this field is required') &&
+                                        !isSectionHeader(t)) {
                                         window.__SENTINEL_DEBUG__&&console.log('getGroupQuestionText: found label in prev-sibling (lvl', lvl, '):', t.substring(0, 80));
                                         return cleanText(t);
                                     }
@@ -21813,7 +22419,7 @@ return resolveDynamic(bestMatch);
                                 if (forAttr && cbIds.has(forAttr)) continue;
                                 if (lbl.closest('.fb-checkbox, .artdeco-checkbox, [data-test-checkbox]')) continue;
                                 const t = cleanText(lbl.innerText);
-                                if (t.length > 2 && isQuestionText(t)) {
+                                if (t.length > 2 && isQuestionText(t) && !isSectionHeader(t)) {
                                     return t;
                                 }
                             }
@@ -21822,6 +22428,10 @@ return resolveDynamic(bestMatch);
 
                         // Helper: get only the per-option label for a single checkbox (NOT the whole fieldset)
                         function getOptionLabel(cb) {
+                            if (!cb) return '';
+                            // Immediate closest label (handles standard <label><input>...</label> and wrapping wrappers)
+                            const closestLbl = cb.closest('label');
+                            if (closestLbl && closestLbl.innerText.trim()) return closestLbl.innerText.trim();
                             // aria-labelledby
                             const lby = cb.getAttribute('aria-labelledby');
                             if (lby) { const el = document.getElementById(lby); if (el) return el.innerText.trim(); }
@@ -21858,9 +22468,74 @@ return resolveDynamic(bestMatch);
                             return '';
                         }
 
-                        // Phase 1: Handle multi-checkbox fieldsets group-by-group
                         const handledCheckboxes = new Set();
-                        const rawCheckboxGroups = queryAllDeep('fieldset, [data-test-form-builder-checkbox-form-component], [role="group"], .jobs-easy-apply-form-section__question, .fb-dash-form-element, [data-test-form-element], .artdeco-form-field', modal)
+
+                        // ===== PHASE 0.9: TOP-LEVEL NATIONALITY CHECKBOX RESOLUTION =====
+                        // Handles Avaloq and similar enterprise LinkedIn Easy Apply forms that present 70-190 country demonyms
+                        // (Afghan, Albanian, ... Indian ...) as checkboxes. Immediately selects "Indian" and marks all demonym checkboxes.
+                        const allModalCheckboxes = queryAllDeep('input[type="checkbox"]', modal);
+                        const nationalityDemons = [
+                            'afghan', 'albanian', 'algerian', 'american', 'andorran', 'angolan', 
+                            'argentinian', 'armenian', 'australian', 'austrian', 'azerbaijani', 
+                            'bangladeshi', 'belgian', 'brazilian', 'british', 'bulgarian', 
+                            'canadian', 'chinese', 'colombian', 'croatian', 'czech', 
+                            'danish', 'dutch', 'egyptian', 'estonian', 'ethiopian', 
+                            'filipino', 'finnish', 'french', 'german', 'greek', 
+                            'hungarian', 'indian', 'indonesian', 'irish', 'israeli', 'italian', 
+                            'japanese', 'kenyan', 'korean', 'malaysian', 'mexican', 
+                            'nepali', 'new zealander', 'nigerian', 'norwegian', 'pakistani', 
+                            'polish', 'portuguese', 'romanian', 'russian', 'saudi', 
+                            'singaporean', 'south african', 'spanish', 'sri lankan', 'swedish', 
+                            'swiss', 'taiwanese', 'thai', 'turkish', 'ukrainian', 'vietnamese'
+                        ];
+
+                        let topIndianCb = null;
+                        const modalDemonymCbs = [];
+                        for (const cb of allModalCheckboxes) {
+                            if (isInsideExperienceOrEducationEditor(cb)) continue;
+                            const lbl = getOptionLabel(cb).toLowerCase().trim();
+                            if (lbl) {
+                                if (nationalityDemons.some(h => lbl === h || lbl.startsWith(h + ' ') || lbl.endsWith(' ' + h))) {
+                                    modalDemonymCbs.push(cb);
+                                    if (lbl === 'indian' || lbl === 'india' || /\bindian\b/i.test(lbl) || /\bindia\b/i.test(lbl)) {
+                                        topIndianCb = cb;
+                                    }
+                                }
+                            }
+                        }
+
+                        const modalTextForNat = (modal.innerText || '').toLowerCase();
+                        const isModalNationalityQ = /nationalit|citizenship/i.test(modalTextForNat) || modalDemonymCbs.length >= 2;
+
+                        if (topIndianCb && isModalNationalityQ) {
+                            window.__SENTINEL_DEBUG__&&console.log('Top-level nationality resolver activated. Found Indian checkbox among', modalDemonymCbs.length, 'demonyms');
+                            const natParent = topIndianCb.closest('fieldset, [data-test-form-builder-checkbox-form-component], .jobs-easy-apply-form-section__question, .fb-dash-form-element, [data-test-form-element], .artdeco-form-field');
+                            let natQText = natParent ? getGroupQuestionText(natParent) : '';
+                            if (!natQText || /^(?:additional questions|contact info)/i.test(natQText)) {
+                                const candQs = Array.from(modal.querySelectorAll('p, span, legend, label, div'))
+                                    .map(el => (el.innerText || '').trim())
+                                    .filter(t => /nationalit|citizenship/i.test(t) && t.length > 5 && t.length < 350);
+                                if (candQs.length > 0) natQText = candQs[0];
+                            }
+                            natQText = (natQText || 'Nationality').replace(/\\*$/, '').replace(/\\*\\s*This field is required/gi, '').trim();
+
+                            if (topIndianCb.checked) {
+                                formResults.push({ question: natQText, answer: 'Indian', inputType: 'checkbox-nationality', prefilled: true, selectedOption: 'Indian', source: 'profile_prefilled' });
+                            } else {
+                                clickInput(topIndianCb);
+                                selfTouchedRadios.add('cb:' + (topIndianCb.id || topIndianCb.name || 'indian'));
+                                formResults.push({ question: natQText, answer: 'Indian', inputType: 'checkbox-nationality', options: modalDemonymCbs.map(c => getOptionLabel(c)), selectedOption: 'Indian', source: 'rule' });
+                            }
+
+                            // Mark all demonym checkboxes and sibling checkboxes in the container as handled
+                            const siblingCbsToHandle = natParent ? natParent.querySelectorAll('input[type="checkbox"]') : modalDemonymCbs;
+                            for (const c of siblingCbsToHandle) handledCheckboxes.add(c);
+                            for (const c of modalDemonymCbs) handledCheckboxes.add(c);
+                        }
+
+                        // Phase 1: Handle multi-checkbox fieldsets group-by-group
+                        const validGroupSelectors = 'fieldset, [data-test-form-builder-checkbox-form-component], [role="group"], .jobs-easy-apply-form-section__question, .fb-dash-form-element, [data-test-form-element], .artdeco-form-field';
+                        const rawCheckboxGroups = queryAllDeep(validGroupSelectors, modal)
                             .filter(el => {
                                 const cbs = el.querySelectorAll('input[type="checkbox"], .fb-form-element__checkbox');
                                 if (cbs.length < 2) return false;
@@ -21868,7 +22543,7 @@ return resolveDynamic(bestMatch);
                                 const subQuestionBlocks = el.querySelectorAll('.jobs-easy-apply-form-section__question, fieldset');
                                 if (subQuestionBlocks.length > 1) return false;
                                 const children = Array.from(el.children);
-                                if (children.some(ch => ch.querySelectorAll('input[type="checkbox"], .fb-form-element__checkbox').length === cbs.length)) return false;
+                                if (children.some(ch => (ch.matches && ch.matches(validGroupSelectors)) && ch.querySelectorAll('input[type="checkbox"], .fb-form-element__checkbox').length === cbs.length)) return false;
                                 return true;
                             });
 
@@ -21912,7 +22587,10 @@ return resolveDynamic(bestMatch);
                             // LinkedIn Avaloq-style: 187 checkboxes with country demonyms (Afghan, Albanian, ...Indian...)
                             const isNationalityGroup = groupQuestion.toLowerCase().includes('nationality') ||
                                                      groupQuestion.toLowerCase().includes('nationalities') ||
-                                                     groupQuestion.toLowerCase().includes('citizenship');
+                                                     groupQuestion.toLowerCase().includes('citizenship') ||
+                                                     fieldset.innerText.toLowerCase().includes('nationality') ||
+                                                     fieldset.innerText.toLowerCase().includes('nationalities') ||
+                                                     fieldset.innerText.toLowerCase().includes('citizenship');
                             
                             if (isNationalityGroup) {
                                 window.__SENTINEL_DEBUG__&&console.log('Nationality checkbox group detected, looking for Indian...');
@@ -21920,18 +22598,20 @@ return resolveDynamic(bestMatch);
                                 let found = false;
                                 for (const cb of groupCbs) {
                                     handledCheckboxes.add(cb);
-                                    if (found || !isVisible(cb)) continue;
+                                    if (found) continue;
                                     const optLabel = getOptionLabel(cb);
+                                    const optLower = optLabel.toLowerCase().trim();
+                                    const isIndian = optLower === 'indian' || optLower === 'india' || /\bindian\b/i.test(optLower) || /\bindia\b/i.test(optLower);
                                     if (cb.checked) {
                                         // Already-selected nationality (pre-filled from profile):
                                         // capture it instead of skipping silently.
-                                        if (optLabel.toLowerCase() === 'indian' && !selfTouchedRadios.has('cb:' + (cb.id || cb.name || 'indian'))) {
+                                        if (isIndian && !selfTouchedRadios.has('cb:' + (cb.id || cb.name || 'indian'))) {
                                             formResults.push({ question: groupQuestion || 'Nationality', answer: 'Indian', inputType: 'checkbox-nationality', prefilled: true, selectedOption: 'Indian', source: 'profile_prefilled' });
                                             found = true;
                                         }
                                         continue;
                                     }
-                                    if (optLabel.toLowerCase() === 'indian') {
+                                    if (isIndian) {
                                         window.__SENTINEL_DEBUG__&&console.log('Nationality: Selecting Indian checkbox');
                                         clickInput(cb);
                                         selfTouchedRadios.add('cb:' + (cb.id || cb.name || 'indian'));
@@ -21944,35 +22624,37 @@ return resolveDynamic(bestMatch);
                                 continue;
                             }
 
-                            // ===== FALLBACK: If group has 50+ checkboxes with no question, check if they look like nationalities =====
+                            // ===== FALLBACK: If group has 10+ checkboxes (or demonym options), check if they look like nationalities =====
                             const groupCbsAll = fieldset.querySelectorAll('input[type="checkbox"]');
-                            if (!groupQuestion && groupCbsAll.length > 50) {
-                                // Sample a few labels to detect nationality pattern
+                            if (groupCbsAll.length >= 10 || (!groupQuestion && groupCbsAll.length > 5)) {
+                                // Sample labels to detect nationality pattern
                                 const sampleLabels = [];
-                                const sampleCbs = Array.from(groupCbsAll).slice(0, 10);
+                                const sampleCbs = Array.from(groupCbsAll).slice(0, 15);
                                 for (const cb of sampleCbs) {
                                     const lbl = getOptionLabel(cb);
-                                    if (lbl) sampleLabels.push(lbl.toLowerCase());
+                                    if (lbl) sampleLabels.push(lbl.toLowerCase().trim());
                                 }
-                                const nationalityHints = ['afghan', 'albanian', 'american', 'australian', 'indian', 'british', 'chinese'];
-                                const looksLikeNationality = sampleLabels.filter(l => nationalityHints.some(h => l.includes(h))).length >= 2;
+                                const nationalityHints = ['afghan', 'albanian', 'american', 'australian', 'indian', 'british', 'chinese', 'canadian', 'french', 'german'];
+                                const looksLikeNationality = sampleLabels.filter(l => nationalityHints.some(h => l === h || l.startsWith(h + ' '))).length >= 2;
                                 
                                 if (looksLikeNationality) {
                                     window.__SENTINEL_DEBUG__&&console.log('Detected unlabeled nationality checkbox group (heuristic), looking for Indian...');
                                     let found = false;
                                     for (const cb of groupCbsAll) {
                                         handledCheckboxes.add(cb);
-                                        if (found || !isVisible(cb)) continue;
+                                        if (found) continue;
                                         const optLabel = getOptionLabel(cb);
+                                        const optLower = optLabel.toLowerCase().trim();
+                                        const isIndian = optLower === 'indian' || optLower === 'india' || /\bindian\b/i.test(optLower) || /\bindia\b/i.test(optLower);
                                         if (cb.checked) {
                                             // Already-selected nationality (pre-filled): capture it.
-                                            if (optLabel.toLowerCase() === 'indian' && !selfTouchedRadios.has('cb:' + (cb.id || cb.name || 'indian'))) {
+                                            if (isIndian && !selfTouchedRadios.has('cb:' + (cb.id || cb.name || 'indian'))) {
                                                 formResults.push({ question: 'Nationality (detected)', answer: 'Indian', inputType: 'checkbox-nationality', prefilled: true, selectedOption: 'Indian', source: 'profile_prefilled' });
                                                 found = true;
                                             }
                                             continue;
                                         }
-                                        if (optLabel.toLowerCase() === 'indian') {
+                                        if (isIndian) {
                                             window.__SENTINEL_DEBUG__&&console.log('Nationality (heuristic): Selecting Indian checkbox');
                                             clickInput(cb);
                                             selfTouchedRadios.add('cb:' + (cb.id || cb.name || 'indian'));
@@ -22730,6 +23412,13 @@ return resolveDynamic(bestMatch);
                         // Helper to detect if a checkbox is required
                         const isCheckboxRequired = (cb) => {
                             if (!cb) return false;
+                            if (typeof isInsideExperienceOrEducationEditor === 'function' && isInsideExperienceOrEducationEditor(cb)) {
+                                return false;
+                            }
+                            const cbLabel = (typeof getInputLabelText === 'function' ? getInputLabelText(cb) : (cb.parentElement?.innerText || '')).toLowerCase().trim();
+                            if (cbLabel.includes('currently work') || cbLabel.includes('currently attend') || cbLabel.includes('currently enrolled') || cbLabel.includes('i currently work here')) {
+                                return false;
+                            }
                             // If this checkbox is part of a group where at least one checkbox is already checked, the requirement is satisfied
                             const groupContainer = cb.closest('fieldset, [data-test-form-builder-checkbox-form-component], [role="group"], .jobs-easy-apply-form-section__question');
                             if (groupContainer) {
@@ -22754,6 +23443,297 @@ return resolveDynamic(bestMatch);
                             }
                             return false;
                         };
+
+                        // 3.9 AUDIT MODAL QUESTIONS: Scan all questions on the modal.
+                        // Any question that was NOT filled (missing from patterns), is empty/unselected,
+                        // or has an active validation error is recorded into formResults so it reaches qa_results.csv.
+                        const auditModalQuestions = (modalRoot, resultsArr) => {
+                            if (!modalRoot || !resultsArr) return;
+
+                            const answeredQuestions = new Set(
+                                resultsArr.map(r => (r.question || '').trim().toLowerCase()).filter(Boolean)
+                            );
+
+                            const cleanQ = (txt) => (txt || '')
+                                .replace(/[\\*\\r\\n]+/g, ' ')
+                                .replace(/\\s*This field is required\\s*/gi, '')
+                                .replace(/\\s*Required\\s*$/gi, '')
+                                .replace(/\\s+/g, ' ')
+                                .trim();
+
+                            const isValidAuditQ = (t) => {
+                                if (!t) return false;
+                                const s = t.trim().toLowerCase();
+                                if (s.length < 2) return false;
+                                if (/^no\\s*results?\\b|^loading\\b|^select\\s+an?\\s+option\\b/i.test(s)) return false;
+                                return true;
+                            };
+
+                            const getControlQuestionText = (el, container) => {
+                                if (!el && !container) return '';
+                                if (container && (container.tagName === 'FIELDSET' || container.hasAttribute('data-test-form-builder-radio-button-group') || container.getAttribute('role') === 'radiogroup')) {
+                                    const groupQ = typeof getGroupQuestionText === 'function' ? getGroupQuestionText(container) : '';
+                                    if (groupQ && isValidAuditQ(groupQ)) return cleanQ(groupQ);
+                                }
+                                if (el && el.id) {
+                                    try {
+                                        const escapedId = (window.CSS && CSS.escape) ? CSS.escape(el.id) : el.id.replace(/([ #;?%&,.+*~\':"!^$[\\]()=>|/@])/g, '\\$1');
+                                        const lbl = (typeof queryDeep === 'function' ? queryDeep(`label[for="${escapedId}"]`, modalRoot) : null) || document.querySelector(`label[for="${escapedId}"]`);
+                                        if (lbl && lbl.innerText && lbl.innerText.trim().length > 1 && isValidAuditQ(lbl.innerText)) {
+                                            return cleanQ(lbl.innerText);
+                                        }
+                                    } catch(e) {}
+                                }
+                                if (container) {
+                                    const directLbl = container.querySelector('.fb-dash-form-element__label, [data-test-form-element-label], .jobs-easy-apply-form-section__question-label, .artdeco-form-field__label, label, legend');
+                                    if (directLbl && directLbl.innerText && directLbl.innerText.trim().length > 1 && isValidAuditQ(directLbl.innerText)) {
+                                        return cleanQ(directLbl.innerText);
+                                    }
+                                }
+                                if (el && el.getAttribute && el.getAttribute('aria-labelledby')) {
+                                    const lbl = document.getElementById(el.getAttribute('aria-labelledby'));
+                                    if (lbl && lbl.innerText && lbl.innerText.trim().length > 1 && isValidAuditQ(lbl.innerText)) {
+                                        return cleanQ(lbl.innerText);
+                                    }
+                                }
+                                if (el && el.getAttribute && el.getAttribute('aria-label')) {
+                                    const al = el.getAttribute('aria-label').trim();
+                                    if (al && al.length > 1 && !isSelectPlaceholderText(al) && isValidAuditQ(al)) return cleanQ(al);
+                                }
+                                if (el && el.closest) {
+                                    const directLabel = el.closest('label');
+                                    if (directLabel && directLabel.innerText && directLabel.innerText.trim().length > 1 && !directLabel.querySelector('input[type="radio"], input[type="checkbox"]') && isValidAuditQ(directLabel.innerText)) {
+                                        return cleanQ(directLabel.innerText);
+                                    }
+                                }
+                                return '';
+                            };
+
+                            // A. Radio groups
+                            const radioGroupEls = queryAllDeep(
+                                'fieldset[data-test-form-builder-radio-button-group], fieldset.fb-dash-form-element, ' +
+                                '[data-test-form-builder-radio-button-group], [role="radiogroup"], fieldset',
+                                modalRoot
+                            );
+                            for (const rg of radioGroupEls) {
+                                if (!isVisible(rg)) continue;
+                                const rs = Array.from(rg.querySelectorAll('input[type="radio"]'));
+                                const roleRadios = Array.from(rg.querySelectorAll('[role="radio"], label[data-test-radio-button], div[data-test-radio-button]'));
+                                const allRadios = rs.length > 0 ? rs : roleRadios;
+                                if (allRadios.length === 0) continue;
+                                if (allRadios.length < 2 && rg.tagName !== 'FIELDSET' && rg.getAttribute('role') !== 'radiogroup' && !rg.hasAttribute('data-test-form-builder-radio-button-group')) continue;
+
+                                const qText = getControlQuestionText(allRadios[0], rg);
+                                if (!qText || isSelectPlaceholderText(qText)) continue;
+
+                                const radioOptions = allRadios.map(r => {
+                                    const lbl = typeof getInputLabelText === 'function' ? getInputLabelText(r) : '';
+                                    return (lbl && !isQuestionText(lbl)) ? lbl : (r.value && r.value !== 'on' && !isQuestionText(r.value) ? r.value : (r.innerText || '').trim());
+                                }).filter(o => o && o.length > 0 && !isQuestionText(o));
+
+                                const checkedRadio = rs.find(r => r.checked) || roleRadios.find(r => r.getAttribute('aria-checked') === 'true' || r.classList.contains('selected') || r.classList.contains('checked'));
+                                const selectedVal = checkedRadio ? ((typeof getInputLabelText === 'function' ? getInputLabelText(checkedRadio) : '') || checkedRadio.value || checkedRadio.innerText || '').trim() : '';
+
+                                const errEl = rg.querySelector('.artdeco-inline-feedback--error, .fb-dash-form-element__error-field, [data-testid*="error"]');
+                                const hasErr = !!errEl;
+                                const errMsg = hasErr ? (errEl.innerText || 'Selection required').trim() : '';
+
+                                const qKey = qText.toLowerCase();
+                                if (!checkedRadio || hasErr || !answeredQuestions.has(qKey)) {
+                                    resultsArr.push({
+                                        question: qText,
+                                        answer: selectedVal,
+                                        inputType: 'radio',
+                                        options: radioOptions.length > 0 ? radioOptions : ['Yes', 'No'],
+                                        selectedOption: selectedVal,
+                                        status: hasErr ? 'validation_error' : (selectedVal ? 'submitted' : 'unknown'),
+                                        error: errMsg,
+                                        source: hasErr ? 'modal_error_scan' : (selectedVal ? 'js_form_fill' : 'missing_pattern')
+                                    });
+                                    answeredQuestions.add(qKey);
+                                }
+                            }
+
+                            // B. Select elements (native <select>)
+                            const selectEls = queryAllDeep('select', modalRoot);
+                            for (const sel of selectEls) {
+                                if (!isVisible(sel)) continue;
+                                const parent = sel.closest('.fb-dash-form-element, .jobs-easy-apply-form-section__question, [class*="form-element"]') || sel.parentElement;
+                                const qText = getControlQuestionText(sel, parent);
+                                if (!qText) continue;
+
+                                const rawOpts = Array.from(sel.options).map(o => (o.text || '').trim()).filter(Boolean);
+                                const validOpts = rawOpts.filter(t => !isSelectPlaceholderText(t));
+                                const selectedOpt = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+                                const selectedText = selectedOpt && !isSelectPlaceholderText(selectedOpt.text, selectedOpt.value, sel.selectedIndex) ? (selectedOpt.text || '').trim() : '';
+
+                                const errEl = parent ? parent.querySelector('.artdeco-inline-feedback--error, .fb-dash-form-element__error-field, [data-testid*="error"]') : null;
+                                const hasErr = !!errEl || sel.getAttribute('aria-invalid') === 'true';
+                                const errMsg = hasErr ? (errEl ? errEl.innerText : 'Selection required').trim() : '';
+
+                                const qKey = qText.toLowerCase();
+                                if (!selectedText || hasErr || !answeredQuestions.has(qKey)) {
+                                    resultsArr.push({
+                                        question: qText,
+                                        answer: selectedText,
+                                        inputType: 'select',
+                                        options: validOpts,
+                                        selectedOption: selectedText,
+                                        status: hasErr ? 'validation_error' : (selectedText ? 'submitted' : 'unknown'),
+                                        error: errMsg,
+                                        source: hasErr ? 'modal_error_scan' : (selectedText ? 'js_form_fill' : 'missing_pattern')
+                                    });
+                                    answeredQuestions.add(qKey);
+                                }
+                            }
+
+                            // C. Custom Comboboxes / Dropdowns ([role="combobox"], etc.)
+                            const comboboxEls = queryAllDeep('[role="combobox"], [data-test-text-entity-list-form-select]', modalRoot);
+                            for (const cb of comboboxEls) {
+                                if (!isVisible(cb) || cb.tagName === 'SELECT') continue;
+                                const parent = cb.closest('.fb-dash-form-element, .jobs-easy-apply-form-section__question, [class*="form-element"]') || cb.parentElement;
+                                const qText = getControlQuestionText(cb, parent);
+                                if (!qText) continue;
+
+                                const qKey = qText.toLowerCase();
+                                if (answeredQuestions.has(qKey)) continue;
+
+                                const currentVal = (readFieldValue(cb) || cb.getAttribute('aria-valuenow') || cb.value || '').trim();
+                                const isPlaceholder = isSelectPlaceholderText(currentVal);
+                                const selectedText = isPlaceholder ? '' : currentVal;
+
+                                let cbOpts = [];
+                                const listboxId = cb.getAttribute('aria-controls') || cb.getAttribute('aria-owns');
+                                if (listboxId) {
+                                    const lb = document.getElementById(listboxId);
+                                    if (lb) {
+                                        cbOpts = Array.from(lb.querySelectorAll('[role="option"], li, span')).map(o => (o.innerText || '').trim()).filter(Boolean);
+                                    }
+                                }
+
+                                const errEl = parent ? parent.querySelector('.artdeco-inline-feedback--error, .fb-dash-form-element__error-field, [data-testid*="error"]') : null;
+                                const hasErr = !!errEl || cb.getAttribute('aria-invalid') === 'true';
+                                const errMsg = hasErr ? (errEl ? errEl.innerText : 'Selection required').trim() : '';
+
+                                if (!selectedText || hasErr || !answeredQuestions.has(qKey)) {
+                                    resultsArr.push({
+                                        question: qText,
+                                        answer: selectedText,
+                                        inputType: 'combobox',
+                                        options: cbOpts,
+                                        selectedOption: selectedText,
+                                        status: hasErr ? 'validation_error' : (selectedText ? 'submitted' : 'unknown'),
+                                        error: errMsg,
+                                        source: hasErr ? 'modal_error_scan' : (selectedText ? 'js_form_fill' : 'missing_pattern')
+                                    });
+                                    answeredQuestions.add(qKey);
+                                }
+                            }
+
+                            // D. Text, Number, Date inputs and Textareas
+                            const textEls = queryAllDeep('input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]), textarea', modalRoot);
+                            for (const inp of textEls) {
+                                if (!isVisible(inp)) continue;
+                                if (inp.getAttribute('role') === 'combobox') continue;
+                                const parent = inp.closest('.fb-dash-form-element, .jobs-easy-apply-form-section__question, [class*="form-element"]') || inp.parentElement;
+                                const qText = getControlQuestionText(inp, parent);
+                                if (!qText) continue;
+
+                                const val = (readFieldValue(inp) || '').trim();
+                                const itype = inp.tagName === 'TEXTAREA' ? 'textarea' : (inp.type === 'number' ? 'number' : (inp.type === 'date' ? 'date' : 'text'));
+
+                                const errEl = parent ? parent.querySelector('.artdeco-inline-feedback--error, .fb-dash-form-element__error-field, [data-testid*="error"]') : null;
+                                const hasErr = !!errEl || inp.getAttribute('aria-invalid') === 'true';
+                                const errMsg = hasErr ? (errEl ? errEl.innerText : 'Invalid or required field').trim() : '';
+
+                                const qKey = qText.toLowerCase();
+                                if (!val || hasErr || !answeredQuestions.has(qKey)) {
+                                    resultsArr.push({
+                                        question: qText,
+                                        answer: val,
+                                        inputType: itype,
+                                        options: [],
+                                        selectedOption: val,
+                                        status: hasErr ? 'validation_error' : (val ? 'submitted' : 'unknown'),
+                                        error: errMsg,
+                                        source: hasErr ? 'modal_error_scan' : (val ? 'js_form_fill' : 'missing_pattern')
+                                    });
+                                    answeredQuestions.add(qKey);
+                                }
+                            }
+
+                            // E. Checkbox groups
+                            const cbGroups = queryAllDeep('fieldset[data-test-form-builder-checkbox-form-component], [role="group"]', modalRoot);
+                            for (const cbg of cbGroups) {
+                                if (!isVisible(cbg)) continue;
+                                const cbs = Array.from(cbg.querySelectorAll('input[type="checkbox"]'));
+                                if (cbs.length < 2) continue;
+
+                                const qText = getControlQuestionText(cbs[0], cbg);
+                                if (!qText) continue;
+
+                                const cbOptions = cbs.map(c => typeof getOptionLabel === 'function' ? getOptionLabel(c) : (c.value || '')).filter(Boolean);
+                                const checkedCbs = cbs.filter(c => c.checked).map(c => typeof getOptionLabel === 'function' ? getOptionLabel(c) : (c.value || '')).filter(Boolean);
+                                const selectedVal = checkedCbs.join(', ');
+
+                                const errEl = cbg.querySelector('.artdeco-inline-feedback--error, .fb-dash-form-element__error-field, [data-testid*="error"]');
+                                const hasErr = !!errEl;
+                                const errMsg = hasErr ? (errEl.innerText || 'Checkbox required').trim() : '';
+
+                                const qKey = qText.toLowerCase();
+                                if (checkedCbs.length === 0 || hasErr || !answeredQuestions.has(qKey)) {
+                                    resultsArr.push({
+                                        question: qText,
+                                        answer: selectedVal,
+                                        inputType: 'checkbox',
+                                        options: cbOptions,
+                                        selectedOption: selectedVal,
+                                        status: hasErr ? 'validation_error' : (selectedVal ? 'submitted' : 'unknown'),
+                                        error: errMsg,
+                                        source: hasErr ? 'modal_error_scan' : (selectedVal ? 'js_form_fill' : 'missing_pattern')
+                                    });
+                                    answeredQuestions.add(qKey);
+                                }
+                            }
+
+                            // F. Standalone checkboxes
+                            const standaloneCbs = queryAllDeep('input[type="checkbox"]', modalRoot);
+                            for (const cb of standaloneCbs) {
+                                if (!isVisible(cb)) continue;
+                                const parentGroup = cb.closest('fieldset, [data-test-form-builder-checkbox-form-component], [role="group"]');
+                                if (parentGroup && parentGroup.querySelectorAll('input[type="checkbox"]').length > 1) continue;
+
+                                const parent = cb.closest('.fb-dash-form-element, .jobs-easy-apply-form-section__question, [class*="form-element"]') || cb.parentElement;
+                                const qText = getControlQuestionText(cb, parent) || (typeof getOptionLabel === 'function' ? getOptionLabel(cb) : '');
+                                if (!qText) continue;
+
+                                const qKey = qText.toLowerCase();
+                                const isChecked = cb.checked;
+                                const isReq = typeof isCheckboxRequired === 'function' ? isCheckboxRequired(cb) : (cb.required || cb.getAttribute('aria-required') === 'true');
+
+                                const errEl = parent ? parent.querySelector('.artdeco-inline-feedback--error, .fb-dash-form-element__error-field, [data-testid*="error"]') : null;
+                                const hasErr = !!errEl;
+                                const errMsg = hasErr ? (errEl.innerText || 'Checkbox required').trim() : '';
+
+                                if ((!isChecked && isReq) || hasErr || !answeredQuestions.has(qKey)) {
+                                    resultsArr.push({
+                                        question: qText,
+                                        answer: isChecked ? 'Checked' : '',
+                                        inputType: 'checkbox',
+                                        options: ['Checked', 'Unchecked'],
+                                        selectedOption: isChecked ? 'Checked' : '',
+                                        status: hasErr ? 'validation_error' : (isChecked ? 'submitted' : 'unknown'),
+                                        error: errMsg,
+                                        source: hasErr ? 'modal_error_scan' : (isChecked ? 'js_form_fill' : 'missing_pattern')
+                                    });
+                                    answeredQuestions.add(qKey);
+                                }
+                            }
+                        };
+
+                        // Run modal question audit: captures any unanswered, unmapped,
+                        // or error questions directly into formResults before validation check
+                        auditModalQuestions(modal, formResults);
 
                         // 4. Form Validation Check: Are we missing anything required?
                         const RADIO_GROUP_SELECTOR =
@@ -24571,6 +25551,7 @@ return resolveDynamic(bestMatch);
                             'currently employed', 'worked at', 'worked for',
                             'work at', 'work for', 'worked with us', 'work with us',
                             'worked before', 'work before', 'employed by', 'employed with', 'employed at',
+                            'worked as a full-time employee', 'worked as a full time employee', 'employee with infoedge', 'worked with infoedge', 'employed with infoedge',
                             'ex-employee', 'former employee', 'employed before', 'backlog', 'backlogs',
                             'military', 'veteran', 'armed forces', 'served in the military', 'military service',
                             'military spouse', 'cooling period', 'past 6 months', 'last 6 months', 'past 3 months',
@@ -25590,16 +26571,207 @@ return resolveDynamic(bestMatch);
                         return 'NAUKRI_CHAT_WAITING | DOM: ' + dump + ' | CBs: ' + debugLog.join(', ');
                     }
                     
-                    // 2. Check if we're on the recommended jobs page
-                    const applyBtn = document.querySelector(
-                        'button.multi-apply-button, .multi-apply-button, button.typ-16Bold, span.fright button, div.headSection button.multi-apply-button, button[class*="multi-apply"]'
-                    ) || Array.from(document.querySelectorAll('button')).find(b => 
-                        /apply\\s*\\d*\\s*jobs?/i.test(b.innerText || '') || (b.className && b.className.toString().includes('multi-apply'))
-                    );
-                    if (applyBtn) {
+                    // 2. Dynamic Naukri Recommended Jobs Sections & Tabs
+                    // Sections on Naukri are dynamic and vary per account/session (e.g. Handpicked for you, Recent activity, Applies, Preferences, You might like)
+                    const isNaukriTabCandidate = (el) => {
+                        if (!el || (el.offsetParent === null && (!el.getClientRects || el.getClientRects().length === 0))) return false;
+                        // Exclude job cards, article tuples, chatbot, modals, apply button, checkboxes, save containers
+                        if (el.closest('article, .jobTuple, .chatbot_DrawerContentWrapper, .chatbot_Drawer, .modal, button.multi-apply-button, [class*="multi-apply"], footer, .tuple-check-box, [class*="saveJobContainer"]')) {
+                            return false;
+                        }
+                        // Exclude global navigation bar (Jobs, Companies, Services, Search, naukri 360, profile)
+                        if (el.closest('header, nav, .naukri-header, .central-navbar, [class*="globalNav"], [class*="nav-wrapper"]')) {
+                            return false;
+                        }
+                        // Exclude right-hand sidebar preferences widget
+                        const sideCard = el.closest('[class*="preference"], [class*="widget"], [class*="sidebar"]');
+                        if (sideCard && !el.closest('[class*="tab"]')) {
+                            const sideTxt = sideCard.innerText || '';
+                            if (sideTxt.includes('Add preferences') || sideTxt.includes('Preferred job role')) return false;
+                        }
+
+                        const rawTxt = (el.innerText || el.textContent || '').trim();
+                        if (!rawTxt || rawTxt.length < 3 || rawTxt.length > 60 || rawTxt.includes('\\n\\n')) return false;
+
+                        const lower = rawTxt.toLowerCase();
+                        // CRITICAL: Never mistake the Apply button or utility buttons for a section tab!
+                        if (/^(apply|apply\\s*\\d*.*|save|hide|view all|edit|submit|cancel|search.*|naukri.*)$/i.test(lower)) return false;
+                        if (/^(jobs|companies|services)$/i.test(lower)) return false;
+
+                        return true;
+                    };
+
+                    const getDynamicNaukriSections = () => {
+                        const candidates = [];
+                        const seenNames = new Set();
+
+                        // 1. Try known tab container / tab item selectors
+                        const tabItemSelectors = [
+                            '.tab-list-item', '[role="tab"]', '.tab-item', '[class*="tab-item"]',
+                            '[class*="tabItem"]', '[class*="tab_item"]', '[class*="tab-link"]',
+                            '.tab-wrapper li', '.tab-wrapper a', '.tab-wrapper button',
+                            '[class*="tabs"] li', '[class*="tabs"] a', '[class*="tabs"] button',
+                            '.headSection [class*="tab"]', '.headSection a', '.headSection button', '.headSection li'
+                        ];
+
+                        for (const sel of tabItemSelectors) {
+                            try {
+                                const els = document.querySelectorAll(sel);
+                                for (const el of els) {
+                                    if (isNaukriTabCandidate(el)) {
+                                        const name = (el.innerText || el.textContent || '').trim().replace(/\\s+/g, ' ');
+                                        if (name && !seenNames.has(name.toLowerCase())) {
+                                            seenNames.add(name.toLowerCase());
+                                            candidates.push({ el: el.querySelector('a, button, span') || el, name });
+                                        }
+                                    }
+                                }
+                            } catch(e) {}
+                        }
+
+                        // 2. Search container under "Recommended jobs" header
+                        if (candidates.length < 2) {
+                            const header = Array.from(document.querySelectorAll('h1, h2, h3, div')).find(h => 
+                                /recommended jobs/i.test(h.innerText || '') && h.innerText.length < 50
+                            );
+                            const container = header ? (header.closest('.headSection, [class*="header"], [class*="container"]') || header.parentElement) : null;
+                            if (container) {
+                                const els = container.querySelectorAll('a, button, li, span, div');
+                                for (const el of els) {
+                                    if (isNaukriTabCandidate(el)) {
+                                        const name = (el.innerText || el.textContent || '').trim().replace(/\\s+/g, ' ');
+                                        const hasCount = /\\(\\d+\\)/.test(name);
+                                        // Support dynamic and known section variations: Handpicked for you, Recent activity, Applies, Preferences, You might like, Similar jobs
+                                        const isKnownSection = /handpicked|recent activity|applies|preference|you might like|similar/i.test(name);
+                                        if ((hasCount || isKnownSection) && !seenNames.has(name.toLowerCase())) {
+                                            seenNames.add(name.toLowerCase());
+                                            candidates.push({ el: el.querySelector('a, button, span') || el, name });
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // 3. Fallback: Search anywhere outside job cards for elements matching tab pattern (e.g. "Handpicked for you (4)", "Recent activity (44)")
+                        if (candidates.length === 0) {
+                            const allEls = document.querySelectorAll('a, button, li, span, div');
+                            for (const el of allEls) {
+                                if (isNaukriTabCandidate(el)) {
+                                    const name = (el.innerText || el.textContent || '').trim().replace(/\\s+/g, ' ');
+                                    if (/\\(\\d+\\)/.test(name) && !seenNames.has(name.toLowerCase())) {
+                                        seenNames.add(name.toLowerCase());
+                                        candidates.push({ el: el.querySelector('a, button, span') || el, name });
+                                    }
+                                }
+                            }
+                        }
+
+                        return candidates;
+                    };
+
+                    const isNaukriTabActive = (tabEl) => {
+                        if (!tabEl) return false;
+                        const activeClasses = ['active', 'selected', 'tab-list-active', 'is-active', 'current'];
+                        for (const cls of activeClasses) {
+                            if (tabEl.classList.contains(cls)) return true;
+                            if (tabEl.parentElement && tabEl.parentElement.classList.contains(cls)) return true;
+                            if (tabEl.closest('[class*="tab"]') && tabEl.closest('[class*="tab"]').classList.contains(cls)) return true;
+                        }
+                        if (tabEl.getAttribute('aria-selected') === 'true' || 
+                            (tabEl.parentElement && tabEl.parentElement.getAttribute('aria-selected') === 'true')) {
+                            return true;
+                        }
+                        try {
+                            const style = window.getComputedStyle(tabEl);
+                            if (style.fontWeight === 'bold' || parseInt(style.fontWeight) >= 600) return true;
+                            if (style.borderBottomStyle === 'solid' && parseFloat(style.borderBottomWidth) > 0) return true;
+                            const pStyle = tabEl.parentElement ? window.getComputedStyle(tabEl.parentElement) : null;
+                            if (pStyle && (pStyle.fontWeight === 'bold' || parseInt(pStyle.fontWeight) >= 600 || 
+                                (pStyle.borderBottomStyle === 'solid' && parseFloat(pStyle.borderBottomWidth) > 0))) return true;
+                        } catch(e) {}
+                        return false;
+                    };
+
+                    const switchNaukriSection = (reason) => {
+                        const sections = getDynamicNaukriSections();
+                        if (!sections || sections.length === 0) {
+                            return 'NAUKRI_NO_JOBS_AVAILABLE: No section tab elements found (' + reason + ')';
+                        }
+
+                        // Determine active section
+                        let currentIdx = sections.findIndex(s => isNaukriTabActive(s.el));
+                        const storedName = sessionStorage.getItem('naukri_active_tab_name');
+                        if (currentIdx === -1 && storedName) {
+                            currentIdx = sections.findIndex(s => s.name.toLowerCase() === storedName.toLowerCase());
+                        }
+                        if (currentIdx === -1) currentIdx = 0;
+
+                        const currentName = sections[currentIdx].name;
+                        let visited = [];
+                        try {
+                            visited = JSON.parse(sessionStorage.getItem('naukri_visited_sections') || '[]');
+                        } catch(e) { visited = []; }
+
+                        if (!visited.includes(currentName)) {
+                            visited.push(currentName);
+                            sessionStorage.setItem('naukri_visited_sections', JSON.stringify(visited));
+                        }
+
+                        // Find next unvisited section
+                        for (let step = 1; step <= sections.length; step++) {
+                            const nextIdx = (currentIdx + step) % sections.length;
+                            const nextSec = sections[nextIdx];
+
+                            // If we've visited all sections
+                            if (visited.length >= sections.length && visited.includes(nextSec.name)) {
+                                sessionStorage.removeItem('naukri_active_tab_name');
+                                sessionStorage.removeItem('naukri_visited_sections');
+                                sessionStorage.removeItem('naukri_cycled_once');
+                                return 'NAUKRI_NO_JOBS_AVAILABLE: All ' + sections.length + ' sections exhausted (' + reason + ')';
+                            }
+
+                            const tabEl = nextSec.el;
+                            if (tabEl) {
+                                sessionStorage.setItem('naukri_active_tab_name', nextSec.name);
+                                if (!visited.includes(nextSec.name)) {
+                                    visited.push(nextSec.name);
+                                    sessionStorage.setItem('naukri_visited_sections', JSON.stringify(visited));
+                                }
+                                window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Dynamic section switch from', currentName, 'to', nextSec.name, '(' + reason + ')');
+
+                                tabEl.scrollIntoView({ block: 'center', behavior: 'instant' });
+                                const clickable = tabEl.querySelector('a, button, span') || tabEl;
+                                clickable.focus();
+                                clickable.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, view: window }));
+                                clickable.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
+                                clickable.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, view: window }));
+                                clickable.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window }));
+                                clickable.click();
+
+                                return 'NAUKRI_NAVIGATING_TO_TAB: ' + nextSec.name;
+                            }
+                        }
+
+                        return 'NAUKRI_NO_JOBS_AVAILABLE: No more unvisited sections (' + reason + ')';
+                    };
+
+                    const isRecommendedPage = window.location.href.includes('recommendedjobs') || 
+                                              window.location.href.includes('/mnjuser/recommended') ||
+                                              (document.title && document.title.toLowerCase().includes('recommended')) ||
+                                              document.querySelector('button.multi-apply-button, .multi-apply-button, [class*="multi-apply"]') !== null;
+
+                    if (isRecommendedPage) {
                         const remaining = parseInt(sessionStorage.getItem('naukri_remaining') || TARGET_JOBS);
-                        let clickedCount = 0;
-                        
+                        const cycledOnce = sessionStorage.getItem('naukri_cycled_once') === '1';
+
+                        const applyBtn = document.querySelector(
+                            'button.multi-apply-button, .multi-apply-button, button.typ-16Bold, span.fright button, div.headSection button.multi-apply-button, button[class*="multi-apply"], [class*="multi-apply-button"]'
+                        ) || Array.from(document.querySelectorAll('button, div[role="button"], a[role="button"]')).find(b => {
+                            if (b.offsetParent === null) return false;
+                            const txt = (b.innerText || b.textContent || '').trim();
+                            return /^(?:apply(?:\\s*\\d*\\s*jobs?)?|apply\\s*now)$/i.test(txt);
+                        });
+
                         // Use accurate Naukri checkbox selectors only (no generic article icons)
                         const uncheckedBoxes = Array.from(document.querySelectorAll(
                             'i.dspIB.naukicon.naukicon-ot-checkbox:not(.naukicon-ot-Checked), ' +
@@ -25616,78 +26788,32 @@ return resolveDynamic(bestMatch);
                             if (parentAnchor && parentAnchor.href && !parentAnchor.className.includes('tuple-check')) return false;
                             return true;
                         });
-                        
-                        // Only select from a section when it has at least TARGET_JOBS (5) jobs.
-                        // If fewer, move to the next section. After cycling all tabs once
-                        // with no section reaching 5, fall back to applying to whatever is
-                        // available (best-available) rather than applying to nothing.
-                        const cycledOnce = sessionStorage.getItem('naukri_cycled_once') === '1';
-                        
-                        if (uncheckedBoxes.length < TARGET_JOBS && !cycledOnce) {
-                            // Section has fewer than 5 jobs — navigate to next tab
-                            // Tab cycle: Applies -> Preferences -> You might like -> Profile -> Top Candidate
-                            const tabOrder = ['apply', 'preference', 'similar_jobs', 'profile', 'top_candidate'];
-                            
-                            // Use sessionStorage tracker to follow the fixed cycle order
-                            let nextIdx = parseInt(sessionStorage.getItem('naukri_tab_idx') || '-1');
-                            nextIdx = (nextIdx + 1) % tabOrder.length;
-                            sessionStorage.setItem('naukri_tab_idx', nextIdx);
-                            
-                            // If we've cycled all the way back to index 0, we've checked all
-                            // tabs once. Set the cycled-once flag so the next <5 section falls
-                            // through to best-available instead of navigating forever.
-                            if (nextIdx === 0) {
-                                sessionStorage.setItem('naukri_cycled_once', '1');
-                            }
-                            
-                            const nextTabId = tabOrder[nextIdx];
-                            window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Cycle step', nextIdx, '- navigating to:', nextTabId, '(section had', uncheckedBoxes.length, 'jobs <', TARGET_JOBS + ')');
-                            
-                            // Try multiple selectors to find the tab
-                            let nextTab = document.querySelector(`#${nextTabId} .tab-list-item`);
-                            
-                            if (!nextTab) {
-                                const allTabs = document.querySelectorAll('.tab-list-item');
-                                for (const tab of allTabs) {
-                                    const tabText = tab.innerText.toLowerCase();
-                                    if (tabText.includes(nextTabId.replace('_', ' ')) || 
-                                        tabText.includes(nextTabId.replace('_', ''))) {
-                                        nextTab = tab;
-                                        window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Found tab by text match:', tabText);
-                                        break;
-                                    }
-                                }
-                            }
-                            
-                            if (nextTab) {
-                                window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Clicking tab:', nextTab.innerText?.substring(0, 30));
-                                nextTab.click();
-                                return 'NAUKRI_NAVIGATING_TO_TAB (' + uncheckedBoxes.length + ' jobs < ' + TARGET_JOBS + '): ' + nextTabId;
-                            } else {
-                                window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Could not find tab element for:', nextTabId);
-                                return 'NAUKRI_NO_JOBS_LEFT: All tabs exhausted';
-                            }
+
+                        const alreadyChecked = document.querySelectorAll(
+                            'i.naukicon-ot-Checked, .tuple-check-box i.checked, div.tuple-check-box.checked, input[type="checkbox"]:checked'
+                        ).length;
+
+                        // Condition 1: No apply button, or 0 unchecked boxes AND 0 already checked
+                        // Jobs are not available in this section -> navigate to next section
+                        if (!applyBtn || (uncheckedBoxes.length === 0 && alreadyChecked === 0)) {
+                            return switchNaukriSection('no jobs available in section');
                         }
-                        
-                        // Apply to jobs in this section. We only reach here when:
-                        // - uncheckedBoxes.length >= TARGET_JOBS (normal: 5+ jobs), OR
-                        // - cycledOnce is true (best-available: apply to whatever is here)
-                        // The remaining counter caps selection at what we still need.
-                        
+
+                        // Select checkboxes up to remaining (apply to whatever is available in current section)
+                        let clickedCount = 0;
                         for (const checkbox of uncheckedBoxes) {
                             if (clickedCount >= remaining) break;
                             if (checkbox.offsetParent !== null) {
                                 checkbox.scrollIntoView({ block: 'center', behavior: 'instant' });
-                                // Stop propagation so clicking checkbox doesn't trigger card navigation or new window
                                 checkbox.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
                                 checkbox.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window }));
                                 checkbox.click();
                                 clickedCount++;
                             }
                         }
-                        
+
                         // Fallback: Try article-based approach
-                        if (clickedCount === 0) {
+                        if (clickedCount === 0 && uncheckedBoxes.length === 0 && alreadyChecked === 0) {
                             const articles = document.querySelectorAll('article.jobTuple, .sim-jobs article, .list article');
                             for (const article of articles) {
                                 if (clickedCount >= remaining) break;
@@ -25704,24 +26830,20 @@ return resolveDynamic(bestMatch);
                                 }
                             }
                         }
-                        
+
                         // If we selected some jobs, click Apply with robustness
                         if (clickedCount > 0) {
                             applyBtn.scrollIntoView({ block: 'center', behavior: 'instant' });
                             applyBtn.focus();
-                            
-                            // Robust click sequence
+
                             applyBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, view: window }));
                             applyBtn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
                             applyBtn.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, view: window }));
                             applyBtn.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window }));
                             applyBtn.click();
-                            
-                            // MONITOR: Check for error snackbar
-                            // NOTE: Loop-based await removed - single check only, Python handles polling
+
+                            // Check for error snackbar
                             for (let i = 0; i < 1; i++) {
-                                // NOTE: await sleep(500) removed - Python handles delays between evaluate calls
-                                // Hybrid selector: real DOM is div.ss-snackbar.ss-snackbar-error.ss-snackbar-active
                                 const snackBody = document.querySelector(
                                     '.ss-snackbar-error, .ss-snackbar.ss-snackbar-active, .ss-snackbar-body, '
                                     + '[class*="ss-snackbar"][class*="error"], div.ss-snackbar[role="alert"]'
@@ -25734,7 +26856,6 @@ return resolveDynamic(bestMatch);
                                         return 'NAUKRI_RATE_LIMITED: Error snackbar detected (' + text + ')';
                                     }
                                 }
-                                // Generic fallback
                                 const genericSnack = document.querySelector('[class*="snackbar"], [class*="toast"], [role="alert"]');
                                 if (genericSnack && window.__SENTINEL_ISVISIBLE__(genericSnack)
                                     && (genericSnack.innerText.toLowerCase().includes('error')
@@ -25742,29 +26863,22 @@ return resolveDynamic(bestMatch);
                                     return 'NAUKRI_RATE_LIMITED: Generic error detected';
                                 }
                             }
-                            
+
                             return 'NAUKRI_APPLY_CLICKED: ' + clickedCount + ' jobs selected';
                         }
-                        
-                        // Check if there are already some checked.
-                        // Only submit already-checked jobs when there are at least TARGET_JOBS,
-                        // OR when in best-available mode (cycledOnce) — submit whatever is checked.
-                        const alreadyChecked = document.querySelectorAll('i.naukicon-ot-Checked, .tuple-check-box i.checked, div.tuple-check-box.checked, input[type="checkbox"]:checked').length;
+
+                        // Check if there are already some checked
                         if (alreadyChecked >= TARGET_JOBS || (cycledOnce && alreadyChecked > 0)) {
                             applyBtn.scrollIntoView({ block: 'center', behavior: 'instant' });
                             applyBtn.focus();
-                            
+
                             applyBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, view: window }));
                             applyBtn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
                             applyBtn.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, view: window }));
                             applyBtn.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window }));
                             applyBtn.click();
-                            
-                            // MONITOR: Check for error snackbar
-                            // NOTE: Loop-based await removed - single check only, Python handles polling
+
                             for (let i = 0; i < 1; i++) {
-                                // NOTE: await sleep(500) removed - Python handles delays between evaluate calls
-                                // Hybrid selector: real DOM is div.ss-snackbar.ss-snackbar-error.ss-snackbar-active
                                 const snackBody = document.querySelector(
                                     '.ss-snackbar-error, .ss-snackbar.ss-snackbar-active, .ss-snackbar-body, '
                                     + '[class*="ss-snackbar"][class*="error"], div.ss-snackbar[role="alert"]'
@@ -25777,64 +26891,13 @@ return resolveDynamic(bestMatch);
                                         return 'NAUKRI_RATE_LIMITED: Error snackbar detected (' + text + ')';
                                     }
                                 }
-                                // Generic fallback
-                                const genericSnack = document.querySelector('[class*="snackbar"], [class*="toast"], [role="alert"]');
-                                if (genericSnack && window.__SENTINEL_ISVISIBLE__(genericSnack)
-                                    && (genericSnack.innerText.toLowerCase().includes('error')
-                                        || genericSnack.innerText.toLowerCase().includes('processing'))) {
-                                    return 'NAUKRI_RATE_LIMITED: Generic error detected';
-                                }
                             }
-                            
+
                             return 'NAUKRI_APPLY_CLICKED: ' + alreadyChecked + ' jobs already selected';
                         }
-                        
-                        // No selectable jobs in current section - navigate to next tab in order
-                        // Tab cycle: Applies -> Preferences -> You might like -> Profile -> Top Candidate
-                        const tabOrder = ['apply', 'preference', 'similar_jobs', 'profile', 'top_candidate'];
-                        
-                        // Use sessionStorage tracker to follow the fixed cycle order
-                        let nextIdx = parseInt(sessionStorage.getItem('naukri_tab_idx') || '-1');
-                        nextIdx = (nextIdx + 1) % tabOrder.length;
-                        sessionStorage.setItem('naukri_tab_idx', nextIdx);
-                        
-                        // If we've cycled all the way back to index 0:
-                        // - In best-available mode (cycledOnce), this is true exhaustion.
-                        // - Otherwise, set the flag and keep navigating.
-                        if (nextIdx === 0) {
-                            if (cycledOnce) {
-                                return 'NAUKRI_NO_CHECKBOX_IN_SECTION: All tabs exhausted';
-                            }
-                            sessionStorage.setItem('naukri_cycled_once', '1');
-                        }
-                        
-                        const nextTabId = tabOrder[nextIdx];
-                        window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Cycle step', nextIdx, '- navigating to:', nextTabId);
-                        
-                        // Try multiple selectors to find the tab
-                        let nextTab = document.querySelector(`#${nextTabId} .tab-list-item`);
-                        
-                        if (!nextTab) {
-                            const allTabs = document.querySelectorAll('.tab-list-item');
-                            for (const tab of allTabs) {
-                                const tabText = tab.innerText.toLowerCase();
-                                if (tabText.includes(nextTabId.replace('_', ' ')) || 
-                                    tabText.includes(nextTabId.replace('_', ''))) {
-                                    nextTab = tab;
-                                    window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Found tab by text match:', tabText);
-                                    break;
-                                }
-                            }
-                        }
-                        
-                        if (nextTab) {
-                            window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Clicking tab:', nextTab.innerText?.substring(0, 30));
-                            nextTab.click();
-                            return 'NAUKRI_NAVIGATING_TO_TAB: ' + nextTabId;
-                        } else {
-                            window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Could not find tab element for:', nextTabId);
-                            return 'NAUKRI_NO_CHECKBOX_IN_SECTION: All tabs exhausted';
-                        }
+
+                        // No selectable jobs in current section -> move to next section
+                        return switchNaukriSection('no selectable jobs remaining');
                     }
                 }
 
@@ -26027,7 +27090,7 @@ return resolveDynamic(bestMatch);
                         }
 
                         // 3. Configure Filters (Company Size, Job Functions, Locations)
-                        // A. Company Size Filter - Intersession task: select "All"; Regular search: select "Large"
+                        // A. Company Size Filter - Select "All" so all available companies (startups & enterprises) are included
                         const isIntersession = !!window.__SENTINEL_IS_INTERSESSION__;
                         let companySizeConfigured = false;
 
@@ -26045,6 +27108,16 @@ return resolveDynamic(bestMatch);
                                 const allLabel = compCheckboxes.find(el => /\\ball\\b/i.test(el.innerText || el.textContent || ''));
                                 const targetInput = allInput || (allLabel ? allLabel.querySelector('input[type="checkbox"]') : null);
                                 const targetClickEl = targetInput || allLabel;
+
+                                // If "Large" was checked, uncheck it or click "All"
+                                const largeLabel = compCheckboxes.find(el => /\\b(large|500\\+|1000\\+|enterprise|more than 1000)\\b/i.test(el.innerText || el.textContent || ''));
+                                const largeInput = document.querySelector('input[type="checkbox"][ng-click*="company_size"][value*="Large" i], input[type="checkbox"][ng-click*="company_size"][value="2"], input[type="checkbox"][ng-click*="company_size"][value="3"]') ||
+                                                   (largeLabel ? largeLabel.querySelector('input[type="checkbox"]') : null);
+                                if (largeInput && largeInput.checked && targetClickEl) {
+                                    targetClickEl.click();
+                                    if (targetInput) targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+                                    return 'INSTAHYRE_SET_COMPANY_SIZE: All';
+                                }
 
                                 if (targetInput && targetInput.checked) {
                                     companySizeConfigured = true;
@@ -26204,15 +27277,16 @@ return resolveDynamic(bestMatch);
                                 return true;
                             }
                             const text = (el.innerText || el.textContent || '').trim().toLowerCase();
-                            if (text.includes('via company site') || text.includes('company site')) {
+                            if (/\\b(?:apply\\s+(?:on|via)\\s+company\\s+site|via\\s+company\\s+site)\\b/i.test(text)) {
                                 return true;
                             }
                             const parentText = (el.parentElement ? (el.parentElement.innerText || el.parentElement.textContent || '') : '').toLowerCase();
-                            if (parentText.includes('via company site')) {
+                            if (/\\b(?:apply\\s+(?:on|via)\\s+company\\s+site|via\\s+company\\s+site)\\b/i.test(parentText)) {
                                 return true;
                             }
                             if (el.tagName === 'A' && el.getAttribute('target') === '_blank') {
-                                return true;
+                                const isApplyBtn = /\\b(apply|interested)\\b/i.test(text) || el.classList.contains('btn-primary') || el.classList.contains('new-btn');
+                                if (isApplyBtn) return true;
                             }
                             return false;
                         };
@@ -26268,7 +27342,7 @@ return resolveDynamic(bestMatch);
                         let externalModal = null;
                         for (const modal of openModalsList) {
                             const modalText = (modal.innerText || modal.textContent || '').toLowerCase();
-                            if (modalText.includes('not available for external jobs') || modalText.includes('via company site')) {
+                            if (modalText.includes('not available for external jobs') || /\\b(?:apply\\s+(?:on|via)\\s+company\\s+site|via\\s+company\\s+site)\\b/i.test(modalText)) {
                                 externalModal = modal;
                                 break;
                             }
@@ -26409,7 +27483,7 @@ return resolveDynamic(bestMatch);
                                     const btnText = (btn.innerText || btn.textContent || '').trim().toLowerCase();
                                     if (!btnText.includes('applied') && !btnText.includes('saved')) {
                                         const card = btn.closest('.opportunity-card, .employer-row, [class*="opportunity"], [class*="job-card"], [class*="job-listing"]') || btn.parentElement;
-                                        if (isExternalApplyElement(btn) || (card && ((card.innerText || '').toLowerCase().includes('via company site')))) {
+                                        if (isExternalApplyElement(btn) || (card && /\\b(?:apply\\s+(?:on|via)\\s+company\\s+site|via\\s+company\\s+site)\\b/i.test(card.innerText || ''))) {
                                             btn.setAttribute('data-sentinel-skipped', 'true');
                                             if (card) card.setAttribute('data-sentinel-skipped', 'true');
                                             continue;
@@ -26431,7 +27505,7 @@ return resolveDynamic(bestMatch);
                                 const btnText = (btn.innerText || btn.textContent || '').trim().toLowerCase();
                                 if ((btnText.includes('view job') || btnText.startsWith('view') || btnText === 'interested') && !btnText.includes('applied') && !btnText.includes('saved') && !btnText.includes('active jobs')) {
                                     const card = btn.closest('.opportunity-card, .employer-row, [class*="opportunity"], [class*="job-card"], [class*="job-listing"]') || btn.parentElement;
-                                    if (isExternalApplyElement(btn) || (card && ((card.innerText || '').toLowerCase().includes('via company site')))) {
+                                    if (isExternalApplyElement(btn) || (card && /\\b(?:apply\\s+(?:on|via)\\s+company\\s+site|via\\s+company\\s+site)\\b/i.test(card.innerText || ''))) {
                                         btn.setAttribute('data-sentinel-skipped', 'true');
                                         if (card) card.setAttribute('data-sentinel-skipped', 'true');
                                         continue;

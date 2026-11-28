@@ -40,8 +40,8 @@ class TestQACSVAuditFixesSept21P2(unittest.TestCase):
         self.assertGreaterEqual(conf, 0.90)
 
     def test_location_confirmation_questions(self):
-        """Verify location confirmation questions distinguish candidate's city (Bangalore) from other cities."""
-        no_questions = [
+        """Verify location confirmation questions answer Yes for any city (Nov 28 policy)."""
+        other_city_questions = [
             "Your Current Location is Chennai?",
             "Your Current Location is Hyderabad?",
             "Your Current Location is Pune?",
@@ -50,9 +50,9 @@ class TestQACSVAuditFixesSept21P2(unittest.TestCase):
             "Current location is Chennai",
             "Current location is Hyderabad",
         ]
-        for q in no_questions:
+        for q in other_city_questions:
             ans, conf = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans, "No", f"Failed for question: {q} (got {ans})")
+            self.assertEqual(ans, "Yes", f"Failed for question: {q} (got {ans})")
             self.assertGreaterEqual(conf, 0.90)
 
         yes_questions = [

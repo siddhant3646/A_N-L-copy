@@ -4,19 +4,23 @@ Prompts and Context for Sentinel Agent.
 
 from datetime import datetime, timedelta
 
+_now = datetime.now()
+_today_str = _now.strftime("%b %d, %Y")
+_join_date = _now + timedelta(days=15)
+_join_str = _join_date.strftime("%b %d, %Y")
+_lwd_us = _join_date.strftime("%m/%d/%Y")
 
-
-COMMON_CONTEXT = """
+COMMON_CONTEXT = f"""
 SYSTEM INSTRUCTIONS:
 1. **VISUAL FEEDBACK**: You will receive a static screenshot after every action.
 2. **ACT IMMEDIATELY**: Do not wait for permission. Use tools now.
-3. **CONTEXT**: Date: Jan 01, 2026. Joining: Jan 18, 2026.
+3. **CONTEXT**: Date: {_today_str}. Joining: {_join_str}.
 4. **GOAL**: Complete the assigned task efficiently.
 5. **VALIDATOR FEEDBACK**: If your action is VETOED, do NOT give up. Read the veto message, adjust your parameter (e.g., use `extract` instead of `click`), and try again.
 6. **STRICT FOCUS**: You are only allowed to interact with the target portal (Naukri/LinkedIn). Ignore ALL external ads, blog links, or articles.
 """
 
-NAUKRI_JOB_APPLY_TASK = COMMON_CONTEXT + """
+NAUKRI_JOB_APPLY_TASK = COMMON_CONTEXT + f"""
 NAVIGATE to https://www.naukri.com/mnjuser/recommendedjobs immediately.
 
 VERIFY you are on the site. If stuck on a generic landing page, refresh or re-navigate.
@@ -63,7 +67,7 @@ CORE WORKFLOW (STRICT SEQUENCE):
    - **SCENARIO B (Notice Period & LWD):**
      - IF asked "Are you serving notice period?" (Radio) -> **Select "Yes" or "Serving Notice Period"**.
      - IF asked "Select your Notice Period" (Dropdown) -> **Select "Serving Notice Period"**.
-     - IF asked "Last Working Day" (Date) -> **Input "03/02/2026"**.
+     - IF asked "Last Working Day" (Date) -> **Input "{_lwd_us}"**.
 
    - **SCENARIO C (Tech & Experience):**
      - **Universal Rule:** If asked about specific experience in [Tech Name] (e.g., "Experience in Java?", "Years in React?"):
@@ -87,7 +91,7 @@ DETAILS TO USE:
 - Resume: Use my uploaded resume.
 - Expected Salary: 30 LPA | Current Salary: 23 LPA
 - Notice Period: "Serving Notice Period" (Always select this radio button/option).
-- Last Working Day (LWD): "Feb 3, 2026" (Format as required: 03/02/2026).
+- Last Working Day (LWD): "{_join_str}" (Format as required: {_lwd_us}).
 - Experience: 4.5 Years (54 months total). ALWAYS ENTER "4.5 Years" in experience fields.
 - Location: Bangalore. Preferred: Bangalore, Delhi/NCR, Hyderabad, Remote, Mumbai, Pune, Gurgaon, Noida, Chennai, Kolkata, Ahmedabad.
 - Relocation: Yes. | Immediate Joiner: Yes.
@@ -99,8 +103,8 @@ DETAILS TO USE:
 - I am interested in any relocation.
 """
 
-LINKEDIN_JOB_APPLY_TASK = COMMON_CONTEXT + """
-NAVIGATE to https://www.linkedin.com/jobs/search-results/?currentJobId=4475096962&keywords=%22hiring%22%20AND%20%28%22Java%22%20OR%20%22JAVA%20FULL%20STACK%22%20OR%20%22React.js%22%20OR%20%22Software%20Engineer%22%20OR%20%22Backend%20Developer%22%20OR%20%22JAVA%20Backend%20Developer%22%20OR%20%22JAVA%20AI%20Developer%22%29%20AND%20India&origin=JOB_SEARCH_PAGE_JOB_FILTER&referralSearchId=fh2mUpxEErxKDOF%2Blfnn%2Fg%3D%3D&geoId=102713980&distance=-0.621371&f_TPR=r86400&f_AL=true&f_SAL=f_SA_id_227001%3A277001%24f_SA_id_226001%3A272015 immediately.
+LINKEDIN_JOB_APPLY_TASK = COMMON_CONTEXT + f"""
+NAVIGATE to https://www.linkedin.com/jobs/search-results/?keywords=%22hiring%22%20AND%20%28%22Java%22%20OR%20%22JAVA%20FULL%20STACK%22%20OR%20%22React.js%22%20OR%20%22Software%20Engineer%22%20OR%20%22Backend%20Developer%22%20OR%20%22JAVA%20Backend%20Developer%22%20OR%20%22JAVA%20AI%20Developer%22%29%20AND%20India&origin=JOB_SEARCH_PAGE_JOB_FILTER&geoId=102713980&distance=-0.621371&f_TPR=r86400&f_AL=true&f_SAL=f_SA_id_227001%3A277001%24f_SA_id_226001%3A272015 immediately.
 
 GOAL: Click 'Easy Apply' and submit applications.
 
@@ -111,11 +115,11 @@ DETAILS TO USE:
 - Skills: Java, JavaScript, HTML, CSS, ReactJS, NodeJS, Python, Spring Boot, Hibernate, AWS, SQL, Docker, Kubernetes.
 - Expected Salary: 30,00,000
 - Current Salary: 23,00,000
-- Notice Period: 15 days (Serving Notice). LWD: Feb 03, 2026.
+- Notice Period: 15 days (Serving Notice). LWD: {_join_str}.
 - Experience: 4 (numeric-only field).
 - Location: Current: Bangalore. Preferred: Bangalore, Delhi/NCR, Hyderabad, Remote, Mumbai, Pune, Gurgaon, Noida, Chennai, Kolkata, Ahmedabad.
 - Relocation: Yes.
-- Immediate Joiner: Yes. Can join by Feb 03, 2026.
+- Immediate Joiner: Yes. Can join by {_join_str}.
 - Completed B.Tech in CSE from VIT Bhopal in year 2022, CGPA: 8.51 and if asked in percentage then it is 85.1%
 - Completed HSC/10th in year 2018, CGPA: 8.8 and if asked in percentage then it is 88%
 - Completed SSC/12th in year 2016, Percentage was 70%.

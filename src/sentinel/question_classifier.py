@@ -560,14 +560,30 @@ class QuestionClassifier:
     
     def _get_location_answer(self, question: str) -> str:
         """Get location answer."""
-        if "preferred" in question:
+        question_lower = (question or '').lower()
+        if "preferred" in question_lower:
             return CATEGORY_DEFAULTS[QuestionCategory.LOCATION]["preferred"]
-        elif "relocat" in question or "willing" in question:
+        if "relocat" in question_lower or "willing" in question_lower:
             return "Yes"
-        elif any(city in question for city in ["mumbai", "pune", "hyderabad", "chennai", "delhi", "noida"]):
-            return "No, I am currently based in Bangalore. However, I am willing to relocate."
-        else:
+        # City-presence confirmations ("Are you currently living in
+        # Hyderabad?", "Is your current location Chennai?") answer Yes for any
+        # city — the candidate is 100% open to relocation (Nov 28 policy).
+        city_words = ("bangalore", "bengaluru", "mumbai", "pune", "hyderabad",
+                      "chennai", "delhi", "ncr", "noida", "gurgaon", "gurugram",
+                      "kolkata", "ahmedabad")
+        is_city_confirm = any(w in question_lower for w in (
+            "are you", "is your", "is the", "your current location is",
+            "current location is", "do you",
+        )) and any(c in question_lower for c in city_words)
+        is_where_question = any(w in question_lower for w in (
+            "what city", "which city", "where do you", "where are you",
+            "current city", "current location", "city you",
+        )) and not is_city_confirm
+        if is_where_question:
             return CATEGORY_DEFAULTS[QuestionCategory.LOCATION]["current"]
+        if is_city_confirm:
+            return "Yes"
+        return CATEGORY_DEFAULTS[QuestionCategory.LOCATION]["current"]
     
     def _get_skills_answer(self, question: str, input_type: Optional[InputType] = None) -> str:
         """Get skills/proficiency answer."""

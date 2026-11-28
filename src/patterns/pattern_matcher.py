@@ -333,9 +333,10 @@ class PatternMatcher:
             ai_topics = any(w in ql for w in ('ai agent', 'ai agents', 'agentic', 'llm', 'genai', 'generative ai', 'machine learning', 'ai/ml', 'evals', 'eval tool', 'langchain'))
             return ('3' if ai_topics else '4'), max(score, 0.98)
 
-        # 0j2. Primary base in non-Bangalore city (Candidate is based in Bengaluru)
+        # 0j2. Primary base confirmations answer Yes for any city (Nov 28
+        # policy: candidate is 100% open to relocation)
         if ('primary base' in ql or 'base is' in ql) and any(c in ql for c in ('chennai', 'mumbai', 'pune', 'hyderabad', 'delhi', 'noida', 'gurgaon', 'ahmedabad', 'kolkata')) and not any(w in ql for w in ('relocate', 'willing', 'open to')):
-            return 'No', max(score, 0.98)
+            return 'Yes', max(score, 0.98)
 
         # 0j3. Notice period question containing "years" ("How many years of notice period do you have?")
         if 'notice period' in ql and any(w in ql for w in ('years of notice', 'years notice', 'how many years')):
@@ -629,6 +630,8 @@ class PatternMatcher:
 
         # Employee referral name or relationship
         if ('employee' in ql or 'referral' in ql) and any(w in ql for w in ("name", "who referred", "how you know", "indicate how", "put n/a", "enter n/a", "type n/a", "write n/a", "put na", "enter na", "if not referred", "list their name")):
+            if input_type in ('select', 'radio'):
+                return 'Colleague', max(score, 0.98)
             return 'N/A', max(score, 0.98)
 
         # Deloitte auditor association
@@ -674,8 +677,11 @@ class PatternMatcher:
         if ('sponsorship' in ql or 'visa' in ql) and any(w in ql for w in ('require', 'need', 'now or in the future', 'will you require')):
             return 'No', max(score, 0.98)
 
-        # AI coding tools adoption and impact
-        if 'ai coding tools' in ql or ('coding tools' in ql and any(w in ql for w in ('adopted', 'adoption', 'velocity', 'copilot'))):
+        # AI coding tools adoption and impact (exclude quantity "how many years" queries)
+        if (
+            'ai coding tools' in ql
+            or ('coding tools' in ql and any(w in ql for w in ('adopted', 'adoption', 'velocity', 'copilot')))
+        ) and not re.search(r'\b(?:how\s+many|how\s+much|years?|yrs?|yoe|months?)\b', ql):
             essay = 'I actively drove the adoption of GitHub Copilot and Claude within our backend engineering workflows. By establishing clear prompt engineering guidelines, pair-programming patterns, and automated test generation templates, we increased sprint velocity by over 25% while maintaining strict code quality and test coverage standards.'
             return essay, max(score, 0.98)
 
@@ -786,17 +792,14 @@ class PatternMatcher:
                 return 'No', max(score, 0.98)
             return '0', max(score, 0.98)
 
-        # 1c. Currently living in non-Bangalore city (without relocation clause): Candidate lives in Bangalore
+        # 1c. City presence confirmations ("Are you currently living in
+        # Hyderabad?", "Are you based in Gurgaon?") answer Yes for ANY city —
+        # the candidate is 100% open to relocation (Nov 28 policy).
         is_multipart_summary = bool(re.search(r'\b(ctc|expected ctc|notice period|total years of experience)\b', ql) and ('fintech' in ql or 'domain' in ql or 'high-scale' in ql or 'managerial' in ql))
-        has_reloc = bool(re.search(r'\b(relocat|willing to|open to|ready to|willing|comfortable with)\b', ql))
-        has_multiple_cities = bool(re.search(r'\b(or|/)\b', ql))
-        if not is_multipart_summary and not has_reloc and not ('bangalore' in ql or 'bengaluru' in ql):
+        if not is_multipart_summary and not ('bangalore' in ql or 'bengaluru' in ql):
             is_living_q = any(w in ql for w in ('currently living in', 'currently residing in', 'living in', 'residing in', 'staying in', 'are you currently in', 'currently in', 'currently based in', 'based in', 'live in', 'stay in'))
             if is_living_q and any(c in ql for c in ('gurgaon', 'gurugram', 'hyderabad', 'pune', 'mumbai', 'delhi', 'noida', 'chennai', 'kolkata')):
-                if 'bangalore' in al.lower() and input_type not in ('radio', 'checkbox', 'select'):
-                    return answer, max(score, 0.98)
-                if not has_multiple_cities or input_type in ('radio', 'checkbox', 'select'):
-                    return 'No', max(score, 0.98)
+                return 'Yes', max(score, 0.98)
 
         # 1d. Job location is [City] and work from office. Are you interested?
         if ('job location' in ql or 'work from office' in ql or 'wfo' in ql) and any(w in ql for w in ('are you interested', 'interested in', 'interested?')):
@@ -815,7 +818,8 @@ class PatternMatcher:
 
         # 4. Currency and Unit Detection for Salary / CTC questions
         is_multi_topic = bool(re.search(r'\b(notice|location|fintech|managerial|mentoring|lead modules)\b', ql) and re.search(r'\b(experience|years)\b', ql))
-        is_salary_q = bool(re.search(r'\b(salary|ctc|compensation|pay|package|remuneration|cctc|ectc)\b', ql))
+        is_consent_disclosure = bool(re.search(r'\b(consent|privacy\s+(?:notice|policy)|collect\s+and\s+process|evaluating\s+my\s+application|i\s+give\s+)\b', ql))
+        is_salary_q = bool(re.search(r'\b(salary|ctc|compensation|pay|package|remuneration|cctc|ectc)\b', ql)) and not is_consent_disclosure
         if is_salary_q and not is_multi_topic:
             is_combined_ctc = bool(re.search(r'\b(current|present|cctc|c-ctc)\b', ql) and re.search(r'\b(expected|expectation|ectc|exp ctc|ex-ctc)\b', ql))
             if is_combined_ctc:
@@ -1054,7 +1058,7 @@ class PatternMatcher:
 
         if not is_yes_no and ('notice period' in ql or 'notice' in ql) and al.lower() in ('yes', 'true', '1') \
                 and not is_lwd and not re.search(r'\b(negotia|buy ?out|early release|resign)\w*', ql) \
-                and not any(p in ql for p in ('gdpr', 'privacy', 'legal', 'consent', 'cookie', 'terms')):
+                and not any(p in ql for p in ('gdpr', 'privacy', 'legal', 'consent', 'cookie', 'terms', 'personnel notice', 'admt', 'aedt', 'opt-out', 'opt out', 'h&m', 'h&amp;m', 'nielsen')):
             return '15', max(score, 0.95)
 
         return answer, score

@@ -58,7 +58,8 @@ class TestQACSVFixesOct19(unittest.TestCase):
             self.assertEqual(ans, "Yes", f"Failed on: {q}")
             self.assertGreaterEqual(conf, 0.95)
 
-    def test_05_non_bangalore_residing_without_relocation(self):
+    def test_city_residing_confirmations_answer_yes(self):
+        """Nov 28 policy: city confirmations answer Yes for any city."""
         questions = [
             "Are you in Pune",
             "Are you in Hyderabad",
@@ -67,7 +68,7 @@ class TestQACSVFixesOct19(unittest.TestCase):
         ]
         for q in questions:
             ans, conf = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans, "No", f"Failed on: {q}")
+            self.assertEqual(ans, "Yes", f"Failed on: {q}")
             self.assertGreaterEqual(conf, 0.95)
 
     def test_06_open_for_city_location(self):

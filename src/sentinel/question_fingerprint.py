@@ -33,7 +33,7 @@ STOP_WORDS = {
     'our', 'ours', 'they', 'them', 'their', 'theirs', 'my', 'mine', 'me',
     'you', 'he', 'him', 'his', 'she', 'her', 'hers', 'please', 'enter',
     'mention', 'provide', 'share', 'tell', 'us', 'give', 'select', 'choose',
-    'pick', 'indicate', 'specify', 'state', 'write', 'type', 'put', 'add'
+    'pick', 'indicate', 'specify', 'state', 'write', 'put', 'add'
 }
 
 # Synonym mappings for question normalization
@@ -437,6 +437,9 @@ def create_fingerprint(question: str) -> str:
     # Convert to lowercase
     text = question.lower().strip()
     
+    # Strip imperative 'type' at start (e.g. 'type N/A') while preserving noun 'type' (e.g. 'company type')
+    text = re.sub(r'^(?:please\s+)?type\b', '', text)
+
     # Pre-normalize compound salary abbreviations to avoid 'ex' -> 'experience' collision
     text = re.sub(r'\b(?:ex|exp|expected|ectc)[-\s]+ctc\b|\b(?:exctc|ectc)\b', 'expected salary', text)
     text = re.sub(r'\b(?:cur|current|cctc)[-\s]+ctc\b|\b(?:cctc)\b', 'current salary', text)
@@ -956,6 +959,15 @@ class FingerprintMatcher:
             if neg_pats and any(np in q_clean for np in neg_pats):
                 continue
             cached_words = set(cached_fp.split())
+            # Never cross-match pure "current" salary questions with "expected"/"desired" ones (and vice versa).
+            q_has_curr = 'current' in fp_words
+            q_has_exp = bool(fp_words & {'expected', 'desired', 'expect', 'expecting'})
+            c_has_curr = 'current' in cached_words
+            c_has_exp = bool(cached_words & {'expected', 'desired', 'expect', 'expecting'})
+            if (q_has_curr and not q_has_exp and c_has_exp and not c_has_curr) or (
+                q_has_exp and not q_has_curr and c_has_curr and not c_has_exp
+            ):
+                continue
             common_words = fp_words & cached_words
             
             if len(common_words) > 0:

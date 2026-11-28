@@ -55,31 +55,31 @@ class TestQACSVFixesOct28:
     def test_primary_base_chennai_radio(self, matcher, agent):
         q = "Can you confirm if your primary base is Chennai?"
         ans_m, score_m = matcher.fuzzy_match(q, input_type='radio')
-        assert ans_m == "No"
+        assert ans_m == "Yes"
         assert score_m >= 0.90
 
         ans_a, score_a = agent._fuzzy_match_question(q)
-        assert ans_a == "No"
+        assert ans_a == "Yes"
         assert score_a >= 0.90
 
     def test_is_primary_base_chennai(self, matcher, agent):
         q = "Is your primary base Chennai?"
         ans_m, score_m = matcher.fuzzy_match(q, input_type='radio')
-        assert ans_m == "No"
+        assert ans_m == "Yes"
         assert score_m >= 0.90
 
         ans_a, score_a = agent._fuzzy_match_question(q)
-        assert ans_a == "No"
+        assert ans_a == "Yes"
         assert score_a >= 0.90
 
     def test_residing_in_chennai_verification(self, matcher, agent):
         q = "Are you currently residing in Chennai?"
         ans_m, score_m = matcher.fuzzy_match(q, input_type='radio')
-        assert ans_m == "No"
+        assert ans_m == "Yes"
         assert score_m >= 0.90
 
         ans_a, score_a = agent._fuzzy_match_question(q)
-        assert ans_a == "No"
+        assert ans_a == "Yes"
         assert score_a >= 0.90
 
     def test_notice_period_with_years_phrase_select(self, matcher, agent):

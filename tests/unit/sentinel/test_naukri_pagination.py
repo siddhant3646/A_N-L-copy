@@ -493,3 +493,61 @@ class TestAcademicAndComplianceQA:
 
         ans_spons, _ = agent._fuzzy_match_question("Will you require visa sponsorship now or in the future?")
         assert ans_spons.lower() == 'no'
+
+
+class TestNaukriSectionNavigation:
+    """Tests for dynamic section navigation across recommended jobs tabs:
+    Handpicked for you, Recent activity, Applies, Preferences, You might like, etc."""
+
+    def test_js_code_contains_sections_and_fallback(self, agent):
+        """Verify the scripted fallback includes dynamic section discovery and key section names."""
+        import inspect
+        source = inspect.getsource(agent._handle_scripted_fallback)
+        assert 'Handpicked for you' in source
+        assert 'Recent activity' in source
+        assert 'Applies' in source
+        assert 'Preferences' in source
+        assert 'You might like' in source
+        assert 'getDynamicNaukriSections' in source
+        assert 'switchNaukriSection' in source
+        assert 'NAUKRI_NAVIGATING_TO_TAB' in source
+        assert 'NAUKRI_NO_JOBS_AVAILABLE' in source
+
+    def test_section_matching_patterns(self):
+        """Verify regex patterns match dynamic tab labels from real UI screenshots."""
+        import re
+        sections = [
+            ('handpicked', re.compile(r'handpicked|profile', re.I)),
+            ('recent_activity', re.compile(r'recent\s*activity', re.I)),
+            ('applies', re.compile(r'\bapplies\b', re.I)),
+            ('preferences', re.compile(r'preference', re.I)),
+            ('you_might_like', re.compile(r'you might like|might like|similar', re.I)),
+        ]
+
+        tab_labels = {
+            'handpicked': "Handpicked for you (4)",
+            'recent_activity': "Recent activity (44)",
+            'applies': "Applies (43)",
+            'preferences': "Preferences (45)",
+            'you_might_like': "You might like (69)"
+        }
+
+        for sec_id, pattern in sections:
+            label = tab_labels[sec_id]
+            assert pattern.search(label) is not None, f"Pattern for {sec_id} should match {label}"
+            # Ensure no cross-matching
+            for other_id, other_label in tab_labels.items():
+                if other_id != sec_id:
+                    assert pattern.search(other_label) is None, f"Pattern for {sec_id} should NOT match {other_label}"
+
+    def test_apply_button_never_matches_as_tab(self):
+        """Ensure the Apply button is never misidentified as a section tab."""
+        import re
+        tab_exclude_pattern = re.compile(r'^(apply|apply\s*\d*.*|save|hide|view all|edit|submit|cancel|search.*|naukri.*)$', re.I)
+        assert tab_exclude_pattern.match("Apply") is not None
+        assert tab_exclude_pattern.match("Apply 1 Job") is not None
+        assert tab_exclude_pattern.match("Apply 5 Jobs") is not None
+        assert tab_exclude_pattern.match("Save") is not None
+        assert tab_exclude_pattern.match("Handpicked for you (4)") is None
+        assert tab_exclude_pattern.match("Recent activity (44)") is None
+

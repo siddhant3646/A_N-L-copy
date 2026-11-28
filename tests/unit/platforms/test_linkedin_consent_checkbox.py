@@ -45,3 +45,24 @@ class TestLinkedInConsentCheckbox(unittest.TestCase):
         first_form = src.find("if (hasActiveFormControls) {\n                                return { type: 'form', element: dialog };")
         first_success = src.find("if (isSuccessModal) {\n                                return { type: 'success', element: dialog };")
         self.assertLess(first_form, first_success)
+
+    def test_avaloq_nationality_checkbox_question_matching(self):
+        """Verify Avaloq nationality question matches 'Indian' for checkbox."""
+        q = "In Avaloq we are proud to have colleagues from over 70 different nationalities working with us as Avaloqers. We would love if you would let us know what nationality/nationalities you are by selecting from the list below:*"
+        ans, conf = self.agent._pattern_matcher.fuzzy_match(q, input_type="checkbox")
+        self.assertEqual(ans, "Indian")
+        self.assertGreaterEqual(conf, 0.85)
+
+        # Test python-side fuzzy match
+        py_ans, py_conf = self.agent._fuzzy_match_question(q)
+        self.assertEqual(py_ans, "Indian")
+        self.assertEqual(py_conf, 0.99)
+
+    def test_handle_scripted_fallback_contains_nationality_resolver(self):
+        """Verify JS form handler defines top-level nationality resolver and demonym detection."""
+        import inspect
+        src = inspect.getsource(self.agent._handle_scripted_fallback)
+        self.assertIn("TOP-LEVEL NATIONALITY CHECKBOX RESOLUTION", src)
+        self.assertIn("topIndianCb", src)
+        self.assertIn("isModalNationalityQ", src)
+        self.assertIn("nationalityDemons", src)

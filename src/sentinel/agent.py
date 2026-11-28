@@ -5164,6 +5164,11 @@ class SentinelAgent:
                 result = await self._handle_scripted_fallback()
                 print(f"📜 Script Result: {result}")
 
+                # Reset the silent-quota streak on any non-skip outcome (a real
+                # application step happened, so the Easy Apply fuse is not blown).
+                if result and 'LINKEDIN_JOB_SKIPPED' not in result and 'LINKEDIN_SCROLLED' not in result:
+                    self._linkedin_no_easy_apply_streak = 0
+
                 # Validate form state if a form was filled
                 if result and 'FORM_FILLED' in result:
                     try:
@@ -5885,10 +5890,53 @@ class SentinelAgent:
                         print("⏭️ Skipped to next job in list")
                         await asyncio.sleep(random.uniform(4, 8))  # Wait for job details to load
                     elif 'No Easy Apply' in result:
-                        print("⏭️ Job has no Easy Apply button (closed/expired), moving on...")
+                        # Silent-quota guard: the search URL filters f_AL=true (Easy Apply
+                        # only), so a long streak of "no Easy Apply" skips means the fuse
+                        # dialog is likely being dismissed/missed elsewhere. Probe the
+                        # page for the fuse dialog and pause if found.
+                        if not hasattr(self, '_linkedin_no_easy_apply_streak'):
+                            self._linkedin_no_easy_apply_streak = 0
+                        self._linkedin_no_easy_apply_streak += 1
+                        print(f"⏭️ Job has no Easy Apply button (closed/expired), moving on... (streak {self._linkedin_no_easy_apply_streak})")
+                        if self._linkedin_no_easy_apply_streak >= 12:
+                            try:
+                                fuse_probe = await self._page.evaluate("""() => {
+                                    const isLimitText = (raw) => {
+                                        if (!raw) return false;
+                                        const t = (raw || '').toLowerCase().replace(/[’'`]/g, ' ').replace(/\\s+/g, ' ');
+                                        return t.includes('easy apply limit') ||
+                                               t.includes('easy apply application limit') ||
+                                               t.includes('application limit') ||
+                                               t.includes('daily submissions') ||
+                                               t.includes('we limit daily') ||
+                                               t.includes('reached today') ||
+                                               t.includes('come back tomorrow') ||
+                                               t.includes('continue applying tomorrow') ||
+                                               t.includes('apply tomorrow');
+                                    };
+                                    const dlgSelectors = ['[role="dialog"]', '[role="alertdialog"]', '.artdeco-modal', '[data-test-modal]', '[data-testid="dialog-content"]', '[data-sdui-screen]', 'div[aria-modal="true"]'];
+                                    for (const sel of dlgSelectors) {
+                                        for (const dlg of document.querySelectorAll(sel)) {
+                                            if (!(dlg.offsetWidth || dlg.offsetHeight || dlg.getClientRects().length)) continue;
+                                            const cls = (typeof dlg.className === 'string' ? dlg.className : '').toLowerCase();
+                                            if (cls.includes('msg-overlay') || cls.includes('messaging')) continue;
+                                            if (isLimitText(dlg.innerText)) return true;
+                                        }
+                                    }
+                                    return false;
+                                }""")
+                            except Exception:
+                                fuse_probe = False
+                            if fuse_probe:
+                                self.linkedin_rate_limit_until = datetime.now() + timedelta(hours=3)
+                                print(f"⚠️ Silent Easy Apply limit detected after {self._linkedin_no_easy_apply_streak} skips! Pausing for 3 hours until {self.linkedin_rate_limit_until.strftime('%H:%M')}")
+                                self._linkedin_no_easy_apply_streak = 0
+                                self.state.task_complete = True
+                                break
                         await asyncio.sleep(random.uniform(2, 4))  # Short wait before selecting next
                     else:
                         print("⏭️ Skipped job (already applied or not Easy Apply)")
+                        self._linkedin_no_easy_apply_streak = 0
                     continue
                 
                 # LinkedIn: Job card selected from sidebar — wait for details pane to load
@@ -6052,25 +6100,45 @@ class SentinelAgent:
                         await asyncio.sleep(random.uniform(4, 8))
                         
                         # Check for Easy Apply daily limit dialog or generic rate limit message
+                        # NOTE: the body-text fallback scans VISIBLE DIALOGS only — scanning the
+                        # whole page body caused false pauses when a job description contained
+                        # phrases like "apply by tomorrow".
                         rate_limited = await self._page.evaluate("""() => {
+                            // Mirror of the JS-side looksLikeEasyApplyLimit: apostrophe-insensitive
+                            // so "you've reached today's Easy Apply limit" matches too.
+                            const isLimitText = (raw) => {
+                                if (!raw) return false;
+                                const t = (raw || '').toLowerCase().replace(/[’'`]/g, ' ').replace(/\\s+/g, ' ');
+                                return t.includes('easy apply limit') ||
+                                       t.includes('easy apply application limit') ||
+                                       t.includes('application limit') ||
+                                       t.includes('daily submissions') ||
+                                       t.includes('we limit daily') ||
+                                       t.includes('reached today') ||
+                                       t.includes('come back tomorrow') ||
+                                       t.includes('continue applying tomorrow') ||
+                                       t.includes('apply tomorrow');
+                            };
                             // Primary: check for the specific Easy Apply fuse limit dialog
                             const limitDialog = (
                                 document.querySelector('[data-testid="dialog-content"]') ||
-                                document.querySelector('[data-sdui-screen="com.linkedin.sdui.flagshipnav.jobs.EasyApplyFuseLimitDialogModal"]')
+                                document.querySelector('[data-sdui-screen*="EasyApplyFuse"]') ||
+                                document.querySelector('[data-sdui-screen*="easy-apply-fuse" i]')
                             );
-                            if (limitDialog) {
-                                const dlgText = (limitDialog.innerText || '').toLowerCase();
-                                if (dlgText.includes('easy apply limit') || dlgText.includes('apply tomorrow') || dlgText.includes('continue applying tomorrow')) {
-                                    return true;
+                            if (limitDialog && (limitDialog.offsetWidth || limitDialog.offsetHeight || limitDialog.getClientRects().length)) {
+                                if (isLimitText(limitDialog.innerText)) return true;
+                            }
+                            // Fallback: visible dialog / modal elements only (NOT the whole body)
+                            const dlgSelectors = ['[role="dialog"]', '[role="alertdialog"]', '.artdeco-modal', '[data-test-modal]', '[data-testid="dialog-content"]', '[data-sdui-screen]', 'div[aria-modal="true"]'];
+                            for (const sel of dlgSelectors) {
+                                for (const dlg of document.querySelectorAll(sel)) {
+                                    if (!(dlg.offsetWidth || dlg.offsetHeight || dlg.getClientRects().length)) continue;
+                                    const cls = (typeof dlg.className === 'string' ? dlg.className : '').toLowerCase();
+                                    if (cls.includes('msg-overlay') || cls.includes('messaging')) continue;
+                                    if (isLimitText(dlg.innerText)) return true;
                                 }
                             }
-                            // Fallback: body-text heuristics
-                            const bodyText = document.body.innerText.toLowerCase();
-                            return bodyText.includes('you reached today') ||
-                                   bodyText.includes('easy apply limit') ||
-                                   bodyText.includes('we limit daily submissions') || 
-                                   bodyText.includes('prevent bots') ||
-                                   bodyText.includes('apply tomorrow');
+                            return false;
                         }""")
                         
                         if rate_limited:
@@ -18339,6 +18407,97 @@ return resolveDynamic(bestMatch);
                             return exact ? elText === searchText : elText.includes(searchText);
                         });
                     };
+
+                    // ────────────────────────────────────────────────────────────
+                    // Shared helper: locate the "Continue applying" CTA in a safety
+                    // reminder dialog. VERIFIED 2026: LinkedIn renders this CTA as a
+                    // LINK (<a> / role="link"), not a <button> — so the scan must
+                    // cover buttons, anchors and generic role attributes, matching
+                    // innerText OR aria-label. The last-resort fallback must NEVER
+                    // pick a dismiss/close control (clicking it kills the application
+                    // and loops the agent back into the same safety dialog forever).
+                    // ────────────────────────────────────────────────────────────
+                    const SAFETY_CTA_SELECTOR = 'button, a, span[role="button"], [role="button"], [role="link"]';
+                    const isDestructiveControl = (el) => {
+                        const t = normText((el.innerText || '') + ' ' + (el.getAttribute('aria-label') || ''));
+                        return ['dismiss', 'close', 'not now', 'got it', 'discard', 'skip', 'cancel'].some(w => t.includes(w));
+                    };
+                    const findSafetyContinueCta = (...roots) => {
+                        const scopes = roots.filter(Boolean);
+                        // 1. Explicit data attributes (most reliable). NOTE: this list is
+                        // intentionally WITHOUT [data-easy-apply-next-button] — that attr
+                        // belongs to the Easy Apply form's "Next step" button, never the
+                        // safety dialog's CTA.
+                        for (const sc of scopes) {
+                            let el = null;
+                            try { el = sc.querySelector('[data-test-dialog-primary-btn], [data-control-name="continue_applying"], [data-test-continue-applying-btn]'); } catch (e) {}
+                            if (el && isVisible(el) && !isDestructiveControl(el)) return el;
+                        }
+                        // 2. Text match on buttons/links/role controls (smallest matching element wins)
+                        const ctaText = (el) => {
+                            const t = normText((el.innerText || el.textContent || '') + ' ' + (el.getAttribute('aria-label') || ''));
+                            if (t.includes('next step')) return '';
+                            if (t.includes('continue applying') || t.includes('continue to apply')) return t;
+                            return (t === 'continue') ? t : '';
+                        };
+                        const matches = [];
+                        const seen = new Set();
+                        for (const sc of scopes) {
+                            let els = [];
+                            try { els = queryAllDeep(SAFETY_CTA_SELECTOR, sc); } catch (e) {}
+                            for (const el of els) {
+                                if (seen.has(el) || !isVisible(el) || isDestructiveControl(el)) continue;
+                                seen.add(el);
+                                if (ctaText(el)) matches.push(el);
+                            }
+                        }
+                        if (matches.length) {
+                            matches.sort((a, b) => ((a.innerText || a.textContent || '').length - (b.innerText || b.textContent || '').length));
+                            return matches[0];
+                        }
+                        // 3. Primary-styled control that is not destructive
+                        for (const sc of scopes) {
+                            let els = [];
+                            try { els = queryAllDeep('.artdeco-button--primary', sc); } catch (e) {}
+                            for (const el of els) {
+                                if (isVisible(el) && !isDestructiveControl(el)) return el;
+                            }
+                        }
+                        return null;
+                    };
+                    const clickSafetyContinueCta = (btn) => {
+                        btn.scrollIntoView({block: 'center'});
+                        btn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
+                        btn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
+                        btn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
+                        btn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
+                        btn.click();
+                    };
+
+                    // ────────────────────────────────────────────────────────────
+                    // Shared helper: detect the Easy Apply daily-limit (fuse) dialog.
+                    // Real 2026 variants observed in the wild:
+                    //   "You've reached today's Easy Apply limit."
+                    //   "You've reached the Easy Apply application limit for today."
+                    //   "We limit daily submissions ... Save this job and continue applying tomorrow."
+                    // Apostrophes are stripped so "you've" matches too (the old
+                    // 'you reached today' check silently missed "you've reached ...").
+                    // ────────────────────────────────────────────────────────────
+                    const looksLikeEasyApplyLimit = (text) => {
+                        if (!text) return false;
+                        const t = normText(String(text)).replace(/[’'`]/g, '');
+                        return (
+                            t.includes('easy apply limit') ||
+                            t.includes('easy apply application limit') ||
+                            t.includes('application limit') ||
+                            t.includes('daily submissions') ||
+                            t.includes('we limit daily') ||
+                            t.includes('reached today') ||
+                            t.includes('come back tomorrow') ||
+                            t.includes('continue applying tomorrow') ||
+                            t.includes('apply tomorrow')
+                        );
+                    };
                     
                     // Helper: Find Easy Apply button on job details page
                     const findEasyApplyButton = () => {
@@ -18430,29 +18589,12 @@ return resolveDynamic(bestMatch);
                             );
 
                             if (isSafetyReminder) {
-                                window.__SENTINEL_DEBUG__&&console.log('SAFETY GUARD (form handler): Modal is a safety reminder popup. Looking for "Continue applying" button...');
-                                const btns = Array.from(queryAllDeep('button, span[role="button"]', modal));
-                                const allBtns = dialogAncestor ? btns.concat(Array.from(queryAllDeep('button, span[role="button"]', dialogAncestor))) : btns;
+                                window.__SENTINEL_DEBUG__&&console.log('SAFETY GUARD (form handler): Modal is a safety reminder popup. Looking for "Continue applying" CTA (button OR link)...');
                                 const rootContainer = dialogAncestor || modal;
-                                const continueBtn = (
-                                    rootContainer.querySelector('[data-test-dialog-primary-btn], [data-control-name="continue_applying"], [data-test-continue-applying-btn], [data-easy-apply-next-button]') ||
-                                    rootContainer.querySelector('.artdeco-button--primary') ||
-                                    findByText('button', 'continue applying', false, rootContainer) ||
-                                    findByText('button', 'continue', false, rootContainer) ||
-                                    allBtns.find(b => {
-                                        const t = normText(b.innerText || b.getAttribute('aria-label'));
-                                        return t.includes('continue applying') || t === 'continue';
-                                    }) ||
-                                    allBtns[allBtns.length - 1]
-                                );
+                                const continueBtn = findSafetyContinueCta(rootContainer, modal);
                                 if (continueBtn) {
                                     window.__SENTINEL_DEBUG__&&console.log('SAFETY GUARD: Clicking "Continue applying":', normText(continueBtn.innerText || continueBtn.getAttribute('aria-label')));
-                                    continueBtn.scrollIntoView({block: 'center'});
-                                    continueBtn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
-                                    continueBtn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-                                    continueBtn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
-                                    continueBtn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-                                    continueBtn.click();
+                                    clickSafetyContinueCta(continueBtn);
                                     return 'LINKEDIN_SAFETY_MODAL_CONTINUE_CLICKED';
                                 }
                                 window.__SENTINEL_DEBUG__&&console.log('SAFETY GUARD: Safety modal detected but no "Continue applying" button found.');
@@ -24206,41 +24348,35 @@ return resolveDynamic(bestMatch);
                     // ──────────────────────────────────────────────────
                     {
                         const safetyKeywords = ['safety reminder', 'job search safety', 'research the company', 'report suspicious', 'review job post'];
-                        const allBtns = queryAllDeep('button, span[role="button"]');
+                        const safetyDialogSel = '[role="dialog"], [role="alertdialog"], .artdeco-modal, [class*="modal"], [data-test-modal], [data-sdui-screen]';
+                        const allBtns = queryAllDeep(SAFETY_CTA_SELECTOR);
                         let scanned = 0;
                         for (const btn of allBtns) {
                             scanned++;
-                            const txt = (btn.innerText || '').toLowerCase().trim();
-                            // Match "Continue applying" button directly
-                            if (txt.includes('continue applying') && isVisible(btn)) {
-                                window.__SENTINEL_DEBUG__&&console.log('FIRST-PASS SAFETY INTERCEPT: Found "Continue applying" button, clicking...');
-                                btn.scrollIntoView({block: 'center'});
-                                btn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
-                                btn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-                                btn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
-                                btn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-                                btn.click();
+                            if (!isVisible(btn) || isDestructiveControl(btn)) continue;
+                            // Match on innerText OR aria-label — the CTA is rendered as a
+                            // link (<a>/role="link") in the current LinkedIn DOM.
+                            const txt = normText((btn.innerText || '') + ' ' + (btn.getAttribute('aria-label') || ''));
+                            // Match "Continue applying" CTA directly (button OR link)
+                            if ((txt.includes('continue applying') || txt.includes('continue to apply')) && isVisible(btn)) {
+                                window.__SENTINEL_DEBUG__&&console.log('FIRST-PASS SAFETY INTERCEPT: Found "Continue applying" CTA, clicking...');
+                                clickSafetyContinueCta(btn);
                                 return 'LINKEDIN_SAFETY_MODAL_CONTINUE_CLICKED';
                             }
-                            // Also match any button inside a safety dialog context
+                            // Also match any control inside a safety dialog context
                             if (isVisible(btn)) {
-                                const dialogAncestor = btn.closest('[role="dialog"], .artdeco-modal, [class*="modal"]');
+                                const dialogAncestor = btn.closest(safetyDialogSel);
                                 if (dialogAncestor) {
-                                    const dialogText = (dialogAncestor.innerText || '').toLowerCase();
+                                    const dialogText = normText(dialogAncestor.innerText || '');
                                     if (safetyKeywords.some(kw => dialogText.includes(kw)) && txt.includes('continue')) {
-                                        window.__SENTINEL_DEBUG__&&console.log('FIRST-PASS SAFETY INTERCEPT: Found continue button inside safety dialog, clicking...');
-                                        btn.scrollIntoView({block: 'center'});
-                                        btn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
-                                        btn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-                                        btn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
-                                        btn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-                                        btn.click();
+                                        window.__SENTINEL_DEBUG__&&console.log('FIRST-PASS SAFETY INTERCEPT: Found continue CTA inside safety dialog, clicking...');
+                                        clickSafetyContinueCta(btn);
                                         return 'LINKEDIN_SAFETY_MODAL_CONTINUE_CLICKED';
                                     }
                                 }
                             }
                         }
-                        window.__SENTINEL_DEBUG__&&console.log('FIRST-PASS SAFETY INTERCEPT: Scanned', scanned, 'buttons, no "Continue applying" found.');
+                        window.__SENTINEL_DEBUG__&&console.log('FIRST-PASS SAFETY INTERCEPT: Scanned', scanned, 'controls, no "Continue applying" found.');
                     }
 
                     // Helper: Check if LinkedIn Easy Apply modal is visible (heuristic-based)
@@ -24475,7 +24611,7 @@ return resolveDynamic(bestMatch);
                         // PRIORITY 1: Scan all visible dialogs for safety/success/limit modals
                         // This runs BEFORE the Easy Apply heuristic to prevent the componentkey
                         // heuristic from misclassifying a safety modal as a form modal.
-                        const dialogs = queryAllDeep('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [class*="modal-container"], [class*="modal"], [data-test-modal], div[aria-modal="true"]');
+                        const dialogs = queryAllDeep('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [class*="modal-container"], [class*="modal"], [data-test-modal], div[aria-modal="true"], [data-sdui-screen]');
                         for (const dialog of dialogs) {
                             if (!isVisible(dialog)) continue;
                             if (isMessagingOverlay(dialog)) continue;
@@ -24495,10 +24631,13 @@ return resolveDynamic(bestMatch);
                             if (isSafetyModal) {
                                 return { type: 'safety', element: dialog };
                             }
-                            // Easy Apply daily limit
-                            if (dialog.querySelector('[data-testid="dialog-content"]') ||
-                                text.includes('easy apply limit') || text.includes('you reached today') ||
-                                (text.includes('apply tomorrow') && text.includes('limit'))) {
+                            // Easy Apply daily limit (fuse dialog). looksLikeEasyApplyLimit
+                            // covers the 2026 wording variants; root-level data-testid /
+                            // data-sdui-screen attrs are checked with matches() because
+                            // querySelector only searches descendants.
+                            if (looksLikeEasyApplyLimit(text) ||
+                                (dialog.matches && dialog.matches('[data-testid="dialog-content"], [data-sdui-screen*="EasyApplyFuse"], [data-sdui-screen*="easy-apply-fuse"]')) ||
+                                dialog.querySelector('[data-testid="dialog-content"]')) {
                                 return { type: 'easy_apply_limit', element: dialog };
                             }
 
@@ -24585,7 +24724,7 @@ return resolveDynamic(bestMatch);
                     // even if checkModals() would misclassify them as 'form'.
                     // ──────────────────────────────────────────────────
                     {
-                        const allVisibleDialogs = queryAllDeep('.artdeco-modal, [role="dialog"], [class*="modal"]');
+                        const allVisibleDialogs = queryAllDeep('.artdeco-modal, [role="dialog"], [role="alertdialog"], [class*="modal"], [data-sdui-screen]');
                         for (const d of allVisibleDialogs) {
                             if (!isVisible(d) || isMessagingOverlay(d)) continue;
                             const dText = normText(d.innerText || d.textContent);
@@ -24662,11 +24801,13 @@ return resolveDynamic(bestMatch);
                             }
 
                             // Easy Apply limit check on any visible dialog
-                            if (dText.includes('easy apply limit') || dText.includes('you reached today') ||
-                                (dText.includes('apply tomorrow') && dText.includes('limit'))) {
+                            if (looksLikeEasyApplyLimit(dText)) {
                                 window.__SENTINEL_DEBUG__&&console.log('LINKEDIN: Easy Apply limit popup detected via dialog scan. Clicking Got it...');
-                                const btns = Array.from(queryAllDeep('button', d));
-                                const gotItBtn = btns.find(b => normText(b.innerText) === 'got it') || btns[btns.length - 1];
+                                const btns = Array.from(queryAllDeep('button, [role="button"], [role="link"]', d));
+                                const gotItBtn = btns.find(b => {
+                                    const t = normText((b.innerText || '') + ' ' + (b.getAttribute('aria-label') || ''));
+                                    return t === 'got it' || t.includes('got it');
+                                }) || btns.find(b => !isDestructiveControl(b));
                                 if (gotItBtn) {
                                     gotItBtn.scrollIntoView({block: 'center'});
                                     gotItBtn.click();
@@ -24684,27 +24825,12 @@ return resolveDynamic(bestMatch);
 
                             if (isSafetyReminder) {
                                 window.__SENTINEL_DEBUG__&&console.log('LINKEDIN: Safety reminder popup detected via intercept (pre-checkModals).');
-                                // Find "Continue applying" button inside this element (data-test -> .artdeco-button--primary -> normalized text match -> last button)
-                                const btns = Array.from(queryAllDeep('button, span[role="button"]', d));
-                                const continueBtn = (
-                                    d.querySelector('[data-test-dialog-primary-btn], [data-control-name="continue_applying"], [data-test-continue-applying-btn], [data-easy-apply-next-button]') ||
-                                    d.querySelector('.artdeco-button--primary') ||
-                                    findByText('button', 'continue applying', false, d) ||
-                                    findByText('button', 'continue', false, d) ||
-                                    btns.find(b => {
-                                        const t = normText(b.innerText || b.getAttribute('aria-label'));
-                                        return t.includes('continue applying') || t === 'continue';
-                                    }) ||
-                                    btns[btns.length - 1]
-                                );
+                                // Shared CTA finder covers links, buttons and role controls;
+                                // its fallback never picks a dismiss/close control.
+                                const continueBtn = findSafetyContinueCta(d);
                                 if (continueBtn) {
                                     window.__SENTINEL_DEBUG__&&console.log('LINKEDIN: Clicking "Continue applying" (intercept path):', normText(continueBtn.innerText || continueBtn.getAttribute('aria-label')));
-                                    continueBtn.scrollIntoView({block: 'center'});
-                                    continueBtn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
-                                    continueBtn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-                                    continueBtn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
-                                    continueBtn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-                                    continueBtn.click();
+                                    clickSafetyContinueCta(continueBtn);
                                     return 'LINKEDIN_SAFETY_MODAL_CONTINUE_CLICKED';
                                 }
                             }
@@ -24778,7 +24904,7 @@ return resolveDynamic(bestMatch);
                             const gotItBtn = findByText('button', 'got it', true) ||
                                             findByText('button', 'got it') ||
                                             modal.element.querySelector('[data-testid="dialog-content"] button') ||
-                                            modal.element.querySelector('[data-sdui-screen*="EasyApplyFuse"] button') ||
+                                            modal.element.querySelector('[data-sdui-screen*="EasyApplyFuse"] button, [data-sdui-screen*="EasyApplyFuse"] [role="button"]') ||
                                             modal.element.querySelector('button');
                             if (gotItBtn) {
                                 gotItBtn.scrollIntoView({block: 'center'});
@@ -24792,27 +24918,12 @@ return resolveDynamic(bestMatch);
                         }
                         
                         if (modal.type === 'safety') {
-                            // Find primary "Continue applying" (data-test -> .artdeco-button--primary -> normalized text match -> last button)
-                            const btns = Array.from(queryAllDeep('button, span[role="button"]', modal.element));
-                            const continueBtn = (
-                                modal.element.querySelector('[data-test-dialog-primary-btn], [data-control-name="continue_applying"], [data-test-continue-applying-btn], [data-easy-apply-next-button]') ||
-                                modal.element.querySelector('.artdeco-button--primary') ||
-                                findByText('button', 'continue applying', false, modal.element) ||
-                                findByText('button', 'continue', false, modal.element) ||
-                                btns.find(b => {
-                                    const t = normText(b.innerText || b.getAttribute('aria-label'));
-                                    return t.includes('continue applying') || t === 'continue';
-                                }) ||
-                                btns[btns.length - 1]
-                            );
+                            // Shared CTA finder covers links (<a>/role="link"), buttons and
+                            // role controls; its fallback never picks a dismiss/close control.
+                            const continueBtn = findSafetyContinueCta(modal.element);
                             if (continueBtn) {
                                 window.__SENTINEL_DEBUG__&&console.log('LINKEDIN: Clicking "Continue applying" on safety reminder popup:', normText(continueBtn.innerText || continueBtn.getAttribute('aria-label')));
-                                continueBtn.scrollIntoView({block: 'center'});
-                                continueBtn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
-                                continueBtn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-                                continueBtn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
-                                continueBtn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-                                continueBtn.click();
+                                clickSafetyContinueCta(continueBtn);
                                 return 'LINKEDIN_SAFETY_MODAL_CONTINUE_CLICKED';
                             }
                         }
@@ -24823,17 +24934,23 @@ return resolveDynamic(bestMatch);
                     }
 
                     // INTERCEPT 1: Easy Apply daily limit dialog (catches cases checkModals() may miss)
-                    // Matches both the data-testid selector and the SDUI screen attribute
+                    // Matches both the data-testid selector and the SDUI screen attribute.
+                    // Note: document.querySelector only matches the attr on the element itself;
+                    // checkModals handles dialogs that carry the attr on an ancestor.
                     const easyApplyLimitDlg = (
                         document.querySelector('[data-testid="dialog-content"]') ||
-                        document.querySelector('[data-sdui-screen="com.linkedin.sdui.flagshipnav.jobs.EasyApplyFuseLimitDialogModal"]')
+                        document.querySelector('[data-sdui-screen*="EasyApplyFuse"]') ||
+                        document.querySelector('[data-sdui-screen*="easy-apply-fuse" i]')
                     );
                     if (easyApplyLimitDlg && isVisible(easyApplyLimitDlg)) {
                         const dlgText = (easyApplyLimitDlg.innerText || '').toLowerCase();
-                        if (dlgText.includes('easy apply limit') || dlgText.includes('you reached today') || dlgText.includes('apply tomorrow')) {
+                        if (looksLikeEasyApplyLimit(dlgText)) {
                             window.__SENTINEL_DEBUG__&&console.log('LINKEDIN: Easy Apply limit dialog detected via intercept. Clicking Got it...');
-                            const btns = Array.from(easyApplyLimitDlg.querySelectorAll('button'));
-                            const gotItBtn = btns.find(b => (b.innerText || '').trim().toLowerCase() === 'got it') || btns[btns.length - 1];
+                            const btns = Array.from(easyApplyLimitDlg.querySelectorAll('button, [role="button"], [role="link"]'));
+                            const gotItBtn = btns.find(b => {
+                                const t = normText((b.innerText || '') + ' ' + (b.getAttribute('aria-label') || ''));
+                                return t === 'got it' || t.includes('got it');
+                            }) || btns.find(b => !isDestructiveControl(b));
                             if (gotItBtn) {
                                 gotItBtn.scrollIntoView({block: 'center'});
                                 gotItBtn.click();

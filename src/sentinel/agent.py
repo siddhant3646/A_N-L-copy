@@ -72,7 +72,7 @@ SKILL_EXPERIENCE_YEARS = {
     "postgresql": 4.5, "postgres": 4.5, "mysql": 4.5, "oracle sql": 4.5,
     "sql server": 4.5, "ms sql server": 4.5, "sql": 4.5, "nosql": 4.5,
     "mongodb": 4.5, "elasticsearch": 4.5, "database": 4.5, "databases": 4.5,
-    "relational database": 4.5, "relational databases": 4.5,
+    "relational database": 4.5, "relational databases": 4.5, "rdbms": 4.5,
     "data modeling": 4.5, "data model": 4.5,
     "event driven": 4.5, "event-driven": 4.5,
     # Frontend / full stack
@@ -137,7 +137,12 @@ SKILL_EXPERIENCE_YEARS = {
     "classical ml": 4.5, "model serving": 4.5, "mlops": 4.5,
     "mlflow": 4.5, "kubeflow": 4.5, "databricks": 4.5, "sagemaker": 4.5,
     "ipaas": 4.5, "fintech": 2.0, "payments systems": 2.0, "payments": 2.0,
-    "sap": 0.0, "oracle": 0.0, "mainframe": 4.5, "mainframes": 4.5, "cobol": 4.5,
+    # Bare "oracle" = the RDBMS (candidate's stack: Oracle SQL / Oracle SQL
+    # Developer). qa_results.csv 2026-11-27: the RDBMS years question answered
+    # '0' because the bare-oracle zero override hijacked the JS skill pick.
+    # The Oracle ERP/Fusion/EBS application suite stays zero via
+    # ZERO_EXPERIENCE_OVERRIDES (longest-match-wins keeps it specific).
+    "sap": 0.0, "oracle": 4.5, "mainframe": 4.5, "mainframes": 4.5, "cobol": 4.5,
     "embedded c": 4.5, "embedded c++": 4.5, "embedded cpp": 4.5, "rtos": 4.5,
     "device drivers": 4.5, "device driver": 4.5, "product design": 0.0, "product designer": 0.0,
     "senior embedded software engineer": 4.5, "embedded software engineer": 4.5,
@@ -192,7 +197,13 @@ ZERO_EXPERIENCE_OVERRIDES = (
     "delivery management", "program management", "hedis",
     "price elasticity", "promotion model", "cpg", "fmcg", "pharma",
     "healthcare", "health care", "jd edwards", "jde", "dft", "physical design",
-    "sap", "oracle", "wms", "rgm", "mmm",
+    "sap", "wms", "rgm", "mmm",
+    # Oracle enterprise-application suite (ERP/Fusion/EBS/Financials/HCM/
+    # Siebel) — never touched by the candidate. Multi-word phrases beat the
+    # bare "oracle" RDBMS entry (now 4.5) via longest-match-wins in every
+    # matcher, and their words stay "known" for the unknown-tech guard.
+    "oracle erp", "oracle fusion", "oracle ebs", "oracle apps",
+    "oracle financials", "oracle hcm", "oracle siebel",
     "product design", "product designer",
     "market mix", "medical coding", "workday", "workday consultant",
     "workday technical consultant", "workday integration consultant",
@@ -995,7 +1006,7 @@ class SentinelAgent:
             has_alternative = True
         # Example lists ("RDBMS databases such as SQL, PostgreSQL, Oracle") are
         # existential: answer with the strongest listed skill instead of letting
-        # a zero-year domain override ("oracle") drag the answer to 0.
+        # a zero-year domain override ("sap", "jd edwards") drag the answer to 0.
         if re.search(r'\b(?:such\s+as|including|e\.?g\.|etc\.?)\b', question_lower) or re.search(r'\([^)]*,[^)]*\)', question_lower):
             return max(specific, key=lambda item: item[1])
         if has_alternative:
@@ -1335,7 +1346,7 @@ class SentinelAgent:
 
         # Example lists ("relational databases such as MySQL and Oracle") are
         # existential: hands-on with ANY listed example → Yes, even when a
-        # sibling example is a zero-year domain override ("oracle").
+        # sibling example is a zero-year domain override ("sap", "jd edwards").
         if re.search(r'\b(?:such\s+as|including|e\.?g\.)\b', q):
             return 'Yes' if any(years > 0 for _, years in specific_matches) else 'No'
 

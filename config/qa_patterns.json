@@ -1324010,6 +1324010,72 @@
     "textarea": "Yes",
     "number": "1"
    }
+  },
+  "rdbms_combined_databases": {
+   "patterns": [
+    "how many years of experience do you have working with rdbms (sql server, oracle, mysql, postgresql, etc.)?",
+    "how many years of experience do you have working with rdbms sql server oracle mysql postgresql etc",
+    "how many years of experience do you have working with rdbms",
+    "rdbms (sql server, oracle, mysql, postgresql, etc.)",
+    "years of experience working with rdbms",
+    "how many years of experience do you have with rdbms",
+    "experience working with relational database management systems rdbms",
+    "relational database management system rdbms experience"
+   ],
+   "category": "experience",
+   "default": "4.5 Years",
+   "priority": 13,
+   "negative_patterns": [
+    "oracle erp",
+    "oracle fusion",
+    "oracle ebs",
+    "oracle siebel",
+    "oracle financials"
+   ],
+   "platform_overrides": {
+    "linkedin": "4"
+   },
+   "input_type_defaults": {
+    "text": "4.5 Years",
+    "textarea": "4.5 Years",
+    "radio": "4.5",
+    "select": "4.5 Years",
+    "number": "4.5",
+    "checkbox": "Yes"
+   },
+   "note": "RDBMS umbrella years question (qa_results.csv 2026-11-27: answered '0' when the bare-'oracle' zero override hijacked the JS skill pick; Oracle RDBMS is in the candidate's stack, Oracle ERP suite stays zero). Defense-in-depth for Python/Naukri paths - the JS skill pre-check resolves this at the constant level."
+  },
+  "oracle_database_experience_yesno": {
+   "patterns": [
+    "do you have experience working with oracle database",
+    "do you have experience with oracle database",
+    "do you have any experience with oracle database",
+    "have you worked with oracle database",
+    "experience working with oracle database",
+    "do you have experience with oracle",
+    "do you have hands on experience with oracle"
+   ],
+   "category": "yes_no",
+   "default": "Yes",
+   "priority": 12,
+   "negative_patterns": [
+    "oracle erp",
+    "oracle fusion",
+    "oracle ebs",
+    "oracle siebel",
+    "oracle financials"
+   ],
+   "platform_overrides": {
+    "linkedin": "Yes"
+   },
+   "input_type_defaults": {
+    "radio": "Yes",
+    "select": "Yes",
+    "checkbox": "Yes",
+    "text": "Yes",
+    "textarea": "Yes, hands-on experience with Oracle SQL and Oracle SQL Developer in production environments"
+   },
+   "note": "Bare-Oracle questions mean the RDBMS, which is in the candidate's stack (resume: Oracle SQL, Oracle SQL Developer) -> Yes. Oracle ERP-suite questions answer No via the skill-map zero overrides."
   }
  },
  "categories": {

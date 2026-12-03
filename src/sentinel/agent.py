@@ -317,6 +317,13 @@ class SentinelAgent:
     MAX_STEPS_LINKEDIN = 120  # LinkedIn tasks get more steps
     MAX_STEPS_DEFAULT = 120   # All other tasks (Naukri, etc.)
     MEMORY_CLEANUP_INTERVAL = 50  # Refresh context every N steps
+
+    # After this many consecutive "No jobs found (Legacy)" results — the
+    # injected JS could not find ANY job-results sidebar, i.e. the page has no
+    # job list (a bare /jobs/view/<id>/ page or LinkedIn's full-page
+    # "Something went wrong" error) — the LinkedIn loop re-navigates to the
+    # search URL instead of spinning on a dead page until the step cap.
+    LINKEDIN_NO_JOB_LIST_RECOVERY_LIMIT = 3
     SCREENSHOT_DIR = os.path.expanduser("~/Desktop/sentinel_errors")
     UNKNOWN_QUESTIONS_LOG = os.path.expanduser("~/Desktop/sentinel_errors/unknown_questions.log")
     ALL_QUESTIONS_LOG = os.path.expanduser("~/Desktop/sentinel_errors/all_questions.log")
@@ -398,6 +405,8 @@ class SentinelAgent:
         self._linkedin_skipped_job_ids = set()  # Persistent set of skipped LinkedIn job IDs
         self._linkedin_skipped_job_titles = set()  # Persistent set of skipped LinkedIn job titles
         self._linkedin_no_jobs_scroll_count = 0  # Track consecutive 'No jobs found' scrolls for pagination
+        self._linkedin_no_job_list_streak = 0  # Consecutive 'No jobs found (Legacy)' results (no sidebar at all)
+        self._linkedin_no_job_list_recoveries = 0  # Search-URL re-navigations after the job list vanished
         self._naukri_no_progress_count = 0  # Track consecutive chatbot completions with no count progress
         self._naukri_no_progress_max = 3  # Max no-progress rounds before stopping the task
         self._naukri_no_chatbot_count = 0  # Track consecutive turns without chatbot
@@ -656,6 +665,8 @@ class SentinelAgent:
         self._instahyre_inbox_no_conv_count = 0
         self._linkedin_stuck_count = 0
         self._linkedin_no_jobs_scroll_count = 0
+        self._linkedin_no_job_list_streak = 0
+        self._linkedin_no_job_list_recoveries = 0
         self._naukri_no_progress_count = 0
         self._naukri_no_chatbot_count = 0
         self._naukri_last_batch_size = 0
@@ -5344,6 +5355,12 @@ class SentinelAgent:
                     continue
                 self._script_error_count = 0
                 
+                # A non-(Legacy) outcome means a job list is (still) present —
+                # break the "no job list" streak used by the stale-page recovery
+                # so only *consecutive* no-sidebar results count toward it.
+                if not self._linkedin_no_job_list_result(result):
+                    self._linkedin_no_job_list_streak = 0
+                
                 # Handle results
                 if result == 'TASK_COMPLETE': 
                     print("🎉 Task Completed Successfully!")
@@ -5893,6 +5910,21 @@ class SentinelAgent:
                 # LinkedIn: Scrolled for more jobs
                 if 'LINKEDIN_SCROLLED' in result:
                     print(f"📜 {result}")
+                    
+                    # The injected JS found NO job sidebar at all: the page has no
+                    # job list (a standalone /jobs/view page or LinkedIn's
+                    # full-page "Something went wrong" error). Pagination cannot
+                    # help there — after a short streak, re-navigate to the
+                    # search results instead of spinning to the step cap.
+                    if self._linkedin_no_job_list_result(result):
+                        self._linkedin_no_job_list_streak += 1
+                        if (self._linkedin_no_job_list_streak >= 2
+                                and self._linkedin_no_job_list_recoveries < self.LINKEDIN_NO_JOB_LIST_RECOVERY_LIMIT):
+                            print(f"   🧭 No job list for {self._linkedin_no_job_list_streak} consecutive checks "
+                                  f"(recovery {self._linkedin_no_job_list_recoveries + 1}/{self.LINKEDIN_NO_JOB_LIST_RECOVERY_LIMIT})")
+                            if await self._recover_linkedin_no_job_list():
+                                self._linkedin_no_job_list_streak = 0
+                                continue
                     
                     # Track consecutive 'No jobs found' / 'All candidates skipped' scrolls for pagination
                     if 'No jobs found' in result or 'All candidates skipped' in result:
@@ -15934,6 +15966,75 @@ class SentinelAgent:
         except Exception as e:
             print(f"⚠️ _close_linkedin_modal error: {e}")
             return False
+
+    @staticmethod
+    def _linkedin_no_job_list_result(result: str) -> bool:
+        """True when the injected JS reported it could not find ANY job-results
+        sidebar.
+
+        That is the ``No jobs found (Legacy)`` result: the sidebar detection
+        (selectors + geometry) failed, so the current page carries no job list —
+        e.g. a bare ``/jobs/view/<id>/`` page or LinkedIn's full-page error
+        ("Something went wrong"). The pagination fallback can never succeed
+        there, which is why this needs its own recovery path.
+        """
+        return isinstance(result, str) and 'No jobs found (Legacy)' in result
+
+    @staticmethod
+    def _linkedin_url_is_job_list_page(url: str) -> bool:
+        """True when ``url`` is a LinkedIn page that renders the job list.
+
+        Job search/results/collections pages carry the list; a standalone
+        ``/jobs/view/<id>/`` page (what Playwright lands on for direct Easy
+        Apply) does not.
+        """
+        if not url:
+            return False
+        try:
+            from urllib.parse import urlparse
+            parsed = urlparse(url)
+            host = parsed.hostname or ""
+            path = parsed.path or ""
+        except Exception:
+            host = ""
+            path = url
+        if 'linkedin.com' not in host:
+            return False
+        if re.search(r'/jobs/view/\d+', path):
+            return False
+        return bool(re.search(r'/jobs/(search|search-results|collections)', path))
+
+    async def _recover_linkedin_no_job_list(self) -> bool:
+        """Re-navigate to the LinkedIn search results when the job list vanished.
+
+        After a submit the loop can end up on a standalone ``/jobs/view/<id>/``
+        page — sometimes LinkedIn's full-page "Something went wrong" — which has
+        no sidebar. Re-navigating restores a fresh list instead of spinning
+        ``No jobs found (Legacy)`` until the step cap.
+
+        Returns True when a navigation was performed.
+        """
+        if not self._page:
+            return False
+        try:
+            current_url = self._page.url or ""
+        except Exception:
+            current_url = ""
+        # A genuine search-results page that simply scrolled to its end must keep
+        # using the pagination path — never reload it here.
+        if self._linkedin_url_is_job_list_page(current_url):
+            return False
+        search_url = self._get_linkedin_search_url()
+        print("🧭 LinkedIn job list missing (stale job view / error page) — re-navigating to search results...")
+        try:
+            await self._page.goto(search_url, timeout=30000)
+        except Exception as e:
+            print(f"   ⚠️ LinkedIn recovery navigation failed: {e}")
+            return False
+        await asyncio.sleep(random.uniform(4, 7))
+        self._linkedin_no_jobs_scroll_count = 0
+        self._linkedin_no_job_list_recoveries = getattr(self, '_linkedin_no_job_list_recoveries', 0) + 1
+        return True
 
     def _linkedin_page_job_id(self) -> str:
         """Best-effort resolution of the LinkedIn job id currently in the URL.

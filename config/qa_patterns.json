@@ -2851,7 +2851,6 @@
         "salary",
         "virtual interview",
         "when are you available for",
-        "offer",
         "offers in hand",
         "any offers in hand"
       ]
@@ -6264,6 +6263,22 @@
         "size of your organization",
         "size of your current organization",
         "size of your previous organization",
+        "size of your last organization",
+        "size of your last company",
+        "size of your previous company",
+        "size of your current company",
+        "what was the size of your last organization",
+        "what was the size of your previous organization",
+        "what is the size of your current organization",
+        "how many employees in your last organization",
+        "how many employees did your last organization have",
+        "how many employees does your current organization have",
+        "last organization size",
+        "previous organization size",
+        "current organization size",
+        "last company size",
+        "previous company size",
+        "current company size",
         "company size",
         "organization size",
         "number of employees in your organization",
@@ -6272,7 +6287,7 @@
       ],
       "category": "employment",
       "default": "1000+ employees",
-      "priority": 12,
+      "priority": 14,
       "input_type_defaults": {
         "radio": "1000+ employees",
         "select": "1000+ employees",
@@ -92491,6 +92506,38 @@
         "in lakhs",
         "(in lpa",
         "(lpa)"
+      ]
+    },
+    "heard_about_company_before_applying": {
+      "patterns": [
+        "have you ever heard about",
+        "have you heard about",
+        "did you hear about",
+        "have you heard of us before",
+        "have you heard about us before",
+        "heard about us before applying",
+        "heard about the company before applying"
+      ],
+      "category": "yes_no",
+      "default": "Yes",
+      "input_type_defaults": {
+        "radio": "Yes",
+        "checkbox": "Yes",
+        "select": "Yes",
+        "text": "Yes",
+        "textarea": "Yes",
+        "number": "1"
+      },
+      "priority": 18,
+      "negative_patterns": [
+        "where did you hear",
+        "how did you hear",
+        "how did you learn",
+        "where did you learn",
+        "where did you find",
+        "how did you find",
+        "referral",
+        "source"
       ]
     },
     "current_ctc_in_lacs": {

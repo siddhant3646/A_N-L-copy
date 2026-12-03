@@ -175,6 +175,16 @@ class PatternMatcher:
             lwd_formatted = lwd_date.strftime('%d %b %Y')
             if re.search(r'serving\s*notice\s*period\?\s*\(yes/no\)|yes:\s*last\s*working', ql):
                 return f"Yes: {lwd_formatted}", max(score, 0.98)
+            # Pure LWD field ("Last Working Day if serving Notice Period",
+            # "LWD", "Last working date ...") wants the date only. Collapse an
+            # upstream composite answer (e.g. the notice_period_and_lwd fingerprint
+            # "15 Days, LWD: ...") to the bare date, otherwise a date control gets
+            # the notice-period duration prefix. Regression from the 2026-12-03
+            # qa_patterns.json rewrite; test_hirist_lwd_fuzzy_match. The
+            # ``'lwd:'`` guard leaves raw markers (__DYNAMIC_LWD__) and plain
+            # dates untouched so ISO/numeric date derivation still works.
+            if ql.strip().startswith(('last working day', 'last working date', 'lwd')) and 'lwd:' in al.lower():
+                return lwd_formatted, max(score, 0.98)
             # Multi-part notice period and LWD inquiry (e.g. "What is your current notice period / If serving notice period, mention your last working day")
             if not ql.strip().startswith(('last working day', 'last working date', 'lwd')) and ('notice' in ql or 'np' in ql) and any(w in ql for w in ('if serving', 'if on notice', 'if currently', 'mention your last working', 'kindly mention')):
                 if input_type in ('text', 'textarea', None):

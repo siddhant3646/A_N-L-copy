@@ -169,13 +169,13 @@ class TestQADeepAuditNov26(unittest.TestCase):
         self.assertRegex(ans_lwd_cb, r"\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}")
 
         ans_m_sel, _ = self.matcher.fuzzy_match("Please select your total additional months of experience:", input_type="select")
-        self.assertEqual(ans_m_sel, "2 months")
+        self.assertEqual(ans_m_sel, "6 months")
         ans_m_num, _ = self.matcher.fuzzy_match("Please select your total additional months of experience:", input_type="number")
-        self.assertEqual(ans_m_num, "2")
+        self.assertEqual(ans_m_num, "6")
 
         with open("config/qa_patterns.json") as f:
             pats = json.load(f)["patterns"]
-        self.assertEqual(pats["additional_months"]["input_type_defaults"]["select"], "2 months")
+        self.assertEqual(pats["additional_months"]["input_type_defaults"]["select"], "6 months")
         self.assertEqual(pats["exp_full_stack_select"]["default"], "4.5 Years")
 
     def test_linkedin_discrete_years_truncates_not_rounds(self):

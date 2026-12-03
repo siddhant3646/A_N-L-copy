@@ -69,7 +69,8 @@ class NumericRangeMatcher:
     def extract_range(cls, option_text: str) -> Optional[Tuple[float, float, str]]:
         if not option_text:
             return None
-        text = option_text.lower().strip()
+        # Normalize decimal commas (e.g., "1-3,5 years", "3,5-5") before range parsing without altering "1,000" / "23,00,000"
+        text = re.sub(r'(\d),(\d)(?!\d|,\d)', r'\1.\2', option_text.lower().strip())
         
         for pattern, range_type in cls.RANGE_PATTERNS:
             match = re.search(pattern, text, re.IGNORECASE)
@@ -169,7 +170,7 @@ class InputAwareResolver:
         'intermediate': ['intermediate', 'mid', 'medium', 'average', '4', '5', '6',
                          '4 out of 10', '5 out of 10', '6 out of 10',
                          '4/10', '5/10', '6/10'],
-        'advanced': ['advanced', 'expert', 'senior', 'high', '7', '8', '9', '10',
+        'advanced': ['advanced', 'expert', 'senior', 'high', 'design and build', 'production ready', 'architect', '7', '8', '9', '10',
                      '7 out of 10', '8 out of 10', '9 out of 10', '10 out of 10',
                      '7/10', '8/10', '9/10', '10/10'],
     }
@@ -298,7 +299,37 @@ class InputAwareResolver:
                 )
             # Compliance & Past Employment Guard
             if bool(re.search(r'\b(worked (?:with|at|for|in)|employed by|ex-employee|prior employee|worked previously|ever worked)\b', ql)):
-                if not any(comp in ql for comp in ['everbridge', 'fiserv']) and not any(tk in ql for tk in ['java', 'spring', 'python', 'react', 'aws', 'docker', 'kafka', 'kubernetes', 'node', 'sql', 'microservices', 'redis', 'cloud', 'frontend', 'backend', 'fullstack']):
+                _tech_allow = (
+                    'java', 'spring', 'python', 'react', 'aws', 'docker', 'kafka', 'kubernetes', 'node',
+                    'sql', 'microservices', 'redis', 'cloud', 'frontend', 'backend', 'fullstack', 'full-stack',
+                    'llm', 'llms', 'rag', 'large language', 'splunk', 'observability', 'opentelemetry',
+                    'prometheus', 'grafana', 'opensearch', 'elasticsearch', 'genai', 'gen ai', 'mcp',
+                    'langchain', 'langgraph', 'agentic', 'openai', 'anthropic', 'claude', 'copilot',
+                    'databricks', 'snowflake', 'spark', 'etl', 'airflow', 'terraform', 'ansible',
+                    'ci/cd', 'cicd', 'devops', 'linux', 'graphql', 'grpc', 'trpc', 'rest', 'api', 'apis',
+                    'postgres', 'postgresql', 'mysql', 'mongodb', 'typescript', 'javascript', 'angular',
+                    'golang', 'c++', 'git', 'github', 'gitlab', 'bitbucket', 'maven', 'gradle', 'jenkins',
+                    'oauth', 'saml', 'sso', 'rbac', 'keycloak', 'distributed', 'system design',
+                    'pipeline', 'pipelines', 'framework', 'database', 'architecture', 'production',
+                )
+                _employer_compliance_kw = (
+                    'company', 'employer', 'subsidiar', 'affiliat', 'contractor', 'in the past',
+                    'previously', 'former', 'nielsen', 'deloitte', 'okta', 'western digital', 'wd',
+                    'agoda', 'adani', 'ltm', 'ltmindtree', 'infoedge', 'info edge', 'visa', 'navan',
+                    'reed', 'vendor', 'client', 'microsoft', 'linkedin', 'with us', 'us before',
+                    'organization', 'organisation', 'firm',
+                )
+                _worked_with_only = (
+                    'worked with' in ql
+                    and not bool(re.search(r'\b(worked (?:at|for|in)|employed by|ex-employee|prior employee|worked previously|ever worked)\b', ql))
+                )
+                _ans_is_yes = answer.lower().strip() in ('yes', 'y', 'true')
+                _has_employer_kw = any(ek in ql for ek in _employer_compliance_kw)
+                if (
+                    not any(comp in ql for comp in ['everbridge', 'fiserv'])
+                    and not any(tk in ql for tk in _tech_allow)
+                    and not (_worked_with_only and _ans_is_yes and not _has_employer_kw)
+                ):
                     return MatchResult(
                         matched_option=has_no_opt,
                         confidence=0.98,
@@ -312,6 +343,32 @@ class InputAwareResolver:
                     confidence=0.98,
                     match_type='compliance_negative_boolean',
                     original_answer=answer
+                )
+
+        # Checkbox state options (Checked/Unchecked): an affirmative answer means the
+        # box should be checked (e.g. LinkedIn "I currently work here", "I agree ...").
+        _checked_opt = next(
+            (o for o in options if o.label.lower().strip() in ('checked', 'check', 'tick', 'ticked', 'selected')),
+            None,
+        )
+        _unchecked_opt = next(
+            (o for o in options if o.label.lower().strip() in ('unchecked', 'uncheck', 'not checked', 'deselect', 'deselected')),
+            None,
+        )
+        if _checked_opt is not None and _unchecked_opt is not None:
+            if answer_lower in ('yes', 'y', 'true', 'checked', 'check', 'tick', 'on', '1', '1.0'):
+                return MatchResult(
+                    matched_option=_checked_opt,
+                    confidence=0.97,
+                    match_type='checkbox_checked',
+                    original_answer=answer,
+                )
+            if answer_lower in ('no', 'n', 'false', 'unchecked', 'off', '0', '0.0'):
+                return MatchResult(
+                    matched_option=_unchecked_opt,
+                    confidence=0.97,
+                    match_type='checkbox_unchecked',
+                    original_answer=answer,
                 )
 
         # Career / Education gap option matching
@@ -396,16 +453,22 @@ class InputAwareResolver:
                 )
 
         if ',' in answer or ';' in answer:
+            def _norm_city_item(val: str) -> str:
+                return 'bangalore' if val == 'bengaluru' else val
+
             ans_items = [re.sub(r'[^a-z0-9+#.]+', ' ', it.lower()).strip() for it in re.split(r'[,;]\s*', answer)]
-            for opt in options:
-                clean_opt = re.sub(r'[^a-z0-9+#.]+', ' ', opt.label.lower()).strip()
-                if clean_opt and clean_opt in ans_items:
-                    return MatchResult(
-                        matched_option=opt,
-                        confidence=0.98,
-                        match_type='list_item_match',
-                        original_answer=answer
-                    )
+            ans_items = [it for it in ans_items if it]
+            for item in ans_items:
+                item_norm = _norm_city_item(item)
+                for opt in options:
+                    clean_opt = re.sub(r'[^a-z0-9+#.]+', ' ', opt.label.lower()).strip()
+                    if clean_opt and _norm_city_item(clean_opt) == item_norm:
+                        return MatchResult(
+                            matched_option=opt,
+                            confidence=0.98,
+                            match_type='list_item_match',
+                            original_answer=answer
+                        )
 
         # Zero experience / none matching (e.g. answer is "0" or "0 Years" for team management)
         if answer_lower in ('0', '0 years', '0 yrs', '0.0', 'none', 'no experience') or (answer.strip() == '0'):
@@ -421,6 +484,33 @@ class InputAwareResolver:
                     )
 
         answer_num = self._extract_number(answer)
+
+        # Threshold screening: "How many years ... (Looking for 7+)" presented with
+        # Yes/No controls must compare the candidate's numeric answer to the asked bar.
+        # Without this, any positive number (4.5) is treated as "Yes" and wrongly
+        # claims a 7+ year bar is satisfied.
+        if has_yes_opt and has_no_opt and answer_num is not None and ql and re.search(r'\b(years?|yrs?|yoe|experience)\b', ql):
+            _bars = [float(m.group(1)) for m in re.finditer(r'(\d{1,2}(?:\.\d)?)\s*\+', ql)]
+            _bars += [
+                float(m.group(1))
+                for m in re.finditer(
+                    r'(?:looking for|at least|minimum|min\.?|more than|over)\s*(\d{1,2}(?:\.\d)?)\s*\+?\s*(?:years?|yrs?|yoe)\b',
+                    ql,
+                )
+            ]
+            if _bars:
+                try:
+                    _val = float(answer_num)
+                except (TypeError, ValueError):
+                    _val = None
+                if _val is not None:
+                    return MatchResult(
+                        matched_option=has_yes_opt if _val >= max(_bars) else has_no_opt,
+                        confidence=0.95,
+                        match_type='threshold_boolean',
+                        original_answer=answer,
+                    )
+
         if answer_num:
             raw_val = float(answer_num)
             is_exp_context = (
@@ -579,7 +669,8 @@ class InputAwareResolver:
     def _extract_number(self, text: str) -> Optional[str]:
         if not text:
             return None
-        match = re.search(r'(\d+\.?\d*)', text.replace(',', ''))
+        normalized = re.sub(r'(\d),(\d)(?!\d|,\d)', r'\1.\2', text)
+        match = re.search(r'(\d+\.?\d*)', normalized.replace(',', ''))
         return match.group(1) if match else None
     
     def _is_synonym_match(self, answer: str, option: str) -> bool:

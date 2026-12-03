@@ -643,7 +643,11 @@ class QuestionClassifier:
             'llamaindex', 'ollama', 'huggingface', 'pytorch', 'tensorflow', 'springboot', 'spring',
             'hibernate', 'fastapi', 'django', 'flask', 'express', 'nextjs', 'vuejs', 'graphql',
             'rest', 'microservices', 'postgresql', 'mysql', 'mongodb', 'elasticsearch', 'api', 'apis',
-            'frontend', 'backend', 'fullstack', 'full-stack', 'ci/cd', 'cicd', 'cloud'
+            'frontend', 'backend', 'fullstack', 'full-stack', 'ci/cd', 'cicd', 'cloud',
+            'llm', 'llms', 'rag', 'large language', 'genai', 'gen ai', 'mcp', 'splunk', 'datadog',
+            'new relic', 'observability', 'opentelemetry', 'prometheus', 'grafana', 'opensearch',
+            'kibana', 'databricks', 'snowflake', 'etl', 'airflow', 'terraform', 'ansible', 'grpc',
+            'trpc', 'oauth', 'saml', 'sso', 'rbac', 'keycloak', 'agentic', 'pipeline', 'pipelines'
         }
         has_tech = False
         for tk in tech_keywords:
@@ -878,7 +882,11 @@ class QuestionClassifier:
             "no worries",
             "change your input",
             "optional",
-            "not required"
+            "not required",
+            "thank you for your response",
+            "thank you for your responses",
+            "your response has been recorded",
+            "responses have been recorded"
         ]
         
         question_lower = question.lower()

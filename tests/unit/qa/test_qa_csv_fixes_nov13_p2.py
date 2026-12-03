@@ -116,12 +116,12 @@ class TestQACSVFixesNov13Part2(unittest.TestCase):
         ]
         for q in questions:
             ans_m, _ = self.matcher.fuzzy_match(q, input_type="select")
-            self.assertEqual(ans_m, "2 months", f"Matcher select failed for: {q}")
+            self.assertEqual(ans_m, "6 months", f"Matcher select failed for: {q}")
             ans_m_num, _ = self.matcher.fuzzy_match(q, input_type="number")
-            self.assertEqual(ans_m_num, "2", f"Matcher number failed for: {q}")
+            self.assertEqual(ans_m_num, "6", f"Matcher number failed for: {q}")
 
             ans_a, _ = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans_a, "2", f"Agent failed for: {q}")
+            self.assertEqual(ans_a, "6", f"Agent failed for: {q}")
 
     def test_lowball_offered_ctc_comfort(self):
         questions = [

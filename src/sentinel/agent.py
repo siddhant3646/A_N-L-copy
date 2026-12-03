@@ -392,6 +392,9 @@ class SentinelAgent:
         self._processed_questionnaires = set()  # Track processed Instahyre questionnaire URLs
         self._instahyre_inbox_no_conv_count = 0
         self._linkedin_stuck_count = 0  # Track consecutive LINKEDIN_FORM_STUCK in outer loop
+        self._linkedin_suppress_duplicate_success = False  # Guard against recounting lingering success modal
+        self._linkedin_last_counted_job_id = ""  # Job ID of the last counted LinkedIn success (dedupe recount)
+        self._linkedin_active_job_id = ""  # Best-effort job ID of the job currently being applied to
         self._linkedin_skipped_job_ids = set()  # Persistent set of skipped LinkedIn job IDs
         self._linkedin_skipped_job_titles = set()  # Persistent set of skipped LinkedIn job titles
         self._linkedin_no_jobs_scroll_count = 0  # Track consecutive 'No jobs found' scrolls for pagination
@@ -659,6 +662,9 @@ class SentinelAgent:
         self._linkedin_scroll_attempted = False
         self._current_platform = "default"
         self.linkedin_applications = 0
+        self._linkedin_suppress_duplicate_success = False
+        self._linkedin_last_counted_job_id = ""
+        self._linkedin_active_job_id = ""
         self.linkedin_rate_limit_until = None
         self.naukri_rate_limit_until = None
         self._instahyre_skills = None
@@ -1054,6 +1060,14 @@ class SentinelAgent:
         if not (quantity or experience_phrase):
             return False
 
+        # Self-rating questions ("Rate your production experience with Docker...")
+        # are proficiency ratings, not year counts.
+        if not quantity and re.search(
+            r'\b(?:rate\s+(?:your|yourself)|self[- ]?rat|rating|on\s+a\s+scale|proficiency\s+(?:level|with|in))\b',
+            q,
+        ):
+            return False
+
         # Requirement statements such as "Experience developing and consuming
         # RESTful APIs." are Yes/No gates, not years questions. Only prose
         # questions that explicitly ask for an amount count here.
@@ -1362,7 +1376,7 @@ class SentinelAgent:
         self._current_platform = self._detect_platform()
         
         question_lower = question.lower().strip()
-        if not question_lower:
+        if not question_lower or not question_lower.strip():
             return None, 0.0
         question_negated = self._detect_negation(question_lower)
         best_match = None
@@ -1371,7 +1385,11 @@ class SentinelAgent:
         # ==========================================
         # PHASE 0: Skip Patterns (highest priority)
         # ==========================================
-        skip_patterns = ['skip this question', 'try again', 'restart conversation', 'no worries', 'change your input']
+        skip_patterns = [
+            'skip this question', 'try again', 'restart conversation', 'no worries', 'change your input',
+            'thank you for your response', 'thank you for your responses',
+            'your response has been recorded', 'responses have been recorded',
+        ]
         if any(skip in question_lower for skip in skip_patterns):
             return '', 1.0  # Return empty string to trigger skip
 
@@ -1724,7 +1742,10 @@ class SentinelAgent:
             ]) and not any(w in question_lower for w in ['us hours', 'timezone', 'time zone', 'shift', 'overlap']):
                 return 'No', 0.99
             if not any(sw in question_lower for sw in ['support', 'o-1', 'tn']) and ('sponsorship' in question_lower or 'visa sponsorship' in question_lower or 'employment visa' in question_lower or 'h-1b' in question_lower or 'h1b' in question_lower):
-                return 'Not applicable', 0.99
+                # Yes/No control: answering "require sponsorship?" with "Not applicable"
+                # is not a selectable option and gets mis-logged. Candidate never needs
+                # sponsorship, so the truthful answer is "No" (mirrors visa_sponsorship_status).
+                return 'No', 0.99
 
         # Production-grade application description
         if 'production-grade application' in question_lower or 'production grade application' in question_lower or ('production' in question_lower and 'application you built' in question_lower):
@@ -2121,6 +2142,13 @@ class SentinelAgent:
         # Country currently based
         if any(w in question_lower for w in ('country/region are you currently based', 'country are you currently based', 'which country/region')):
             return 'India', 0.98
+
+        # LinkedIn / Microsoft ex-employee corporate email or last date of employment -> N/A
+        if (
+            ('linkedin or microsoft' in question_lower or 'microsoft or linkedin' in question_lower or 'user@linkedin' in question_lower or 'user@microsoft' in question_lower)
+            and any(w in question_lower for w in ('full email', 'email address', 'last date of employment', 'if applicable', 'previously worked'))
+        ):
+            return 'N/A', 0.99
 
         # LinkedIn profile link
         if any(w in question_lower for w in ('linkedin link', 'linkedin profile', 'linkedin url', 'linkedin profile link', 'linkedin profile url')) or question_lower.strip() in ['linkedin', 'linkedin profile']:
@@ -2596,7 +2624,14 @@ class SentinelAgent:
             return 'Yes', 0.98
 
         # Interview & Walk-in Availability (F2F, offline drive, Saturday)
-        if any(kw in question_lower for kw in ['face to face interview', 'f2f interview', 'in-person interview', 'walk-in interview', 'walk-in drive', 'offline drive']):
+        # NOTE: only answer Yes when it is a pure Yes/No availability question. If the
+        # prompt also asks the candidate to *state a time slot* ("mention your available
+        # time for Saturday (9-5 PM)"), defer so interview_time_slot_specific wins.
+        _asks_interview_time = any(w in question_lower for w in [
+            'mention your available time', 'available time for', 'time slot for interview',
+            'mention the time slot', 'preferred time slot', 'what time', 'give us a time slot',
+        ])
+        if any(kw in question_lower for kw in ['face to face interview', 'f2f interview', 'in-person interview', 'walk-in interview', 'walk-in drive', 'offline drive']) and not _asks_interview_time:
             return 'Yes', 0.98
 
         # Legal age requirement (18+)
@@ -2616,7 +2651,9 @@ class SentinelAgent:
             ]):
                 return 'Not Applicable', 0.98
             if not any(sw in question_lower for sw in ['support', 'o-1', 'tn']) and ('sponsorship' in question_lower or 'visa sponsorship' in question_lower or 'employment visa' in question_lower or 'h-1b' in question_lower or 'h1b' in question_lower):
-                return 'Not applicable', 0.98
+                # Mirror the earlier block: "require sponsorship?" on a Yes/No control
+                # must answer "No", never "Not applicable".
+                return 'No', 0.98
 
         # Proof of identity and eligibility without sponsorship (Indian citizen in India)
         if ('without sponsorship' in question_lower or 'without any sponsorship' in question_lower) and any(
@@ -2693,11 +2730,11 @@ class SentinelAgent:
             return 'Java & Spring Boot is my primary backend stack, supplemented with Python and Node.js. I have 4+ years designing high-throughput REST APIs, Kafka event streaming, and PostgreSQL/Redis data pipelines.', 0.98
 
         # Cloud platforms hands-on experience
-        if ('cloud platform' in question_lower or 'cloud platforms' in question_lower or 'cloud providers' in question_lower) and any(w in question_lower for w in ['hands-on', 'hands on', 'experience', 'worked with', 'proficient', 'which']):
+        if ('cloud platform' in question_lower or 'cloud platforms' in question_lower or 'cloud providers' in question_lower) and any(w in question_lower for w in ['hands-on', 'hands on', 'experience', 'worked with', 'proficient', 'which']) and not any(r in question_lower for r in ('rate your', 'rate yourself', 'self-rating', 'self rating')):
             return 'AWS (EC2, S3, RDS, Lambda, ECS, CloudWatch, SQS/SNS, IAM), with containerization using Docker and Kubernetes (EKS).', 0.98
 
         # Docker / Kubernetes in production
-        if ('docker' in question_lower or 'kubernetes' in question_lower or 'containerization' in question_lower or 'iac' in question_lower) and ('production' in question_lower or 'owned' in question_lower or 'deploy' in question_lower or 'orchestrat' in question_lower):
+        if ('docker' in question_lower or 'kubernetes' in question_lower or 'containerization' in question_lower or 'iac' in question_lower) and ('production' in question_lower or 'owned' in question_lower or 'deploy' in question_lower or 'orchestrat' in question_lower) and not any(r in question_lower for r in ('rate your', 'rate yourself', 'self-rating', 'self rating')):
             return 'Yes, hands-on experience authoring multi-stage Dockerfiles, Helm charts, and managing Kubernetes deployments on AWS with automated CI/CD pipelines.', 0.98
 
         # Role fit rating (e.g., "Rate your fit for this role (1 10)...")
@@ -2721,6 +2758,19 @@ class SentinelAgent:
             if self._current_platform in ('linkedin', 'linkedin_form'):
                 return '4', 0.98
             return '4.5 Years', 0.98
+
+        # Foreign currency (GBP / EUR / USD) compensation guard before relocation intercept
+        _is_salary_comp_kw = any(w in question_lower for w in ('salary', 'ctc', 'compensation', 'pay', 'package', 'remuneration'))
+        if _is_salary_comp_kw and not any(w in question_lower for w in ('experience', 'years', 'how many')):
+            _is_curr_sal = any(w in question_lower for w in ('current', 'present', 'cctc'))
+            if bool(re.search(r'\b(gbp|pounds?|uk\s+pounds?|sterling)\b', question_lower) or '£' in question_lower):
+                if 'monthly' in question_lower or 'per month' in question_lower:
+                    return ('4500' if _is_curr_sal else '6250'), 0.98
+                return ('55000' if _is_curr_sal else '75000'), 0.98
+            if bool(re.search(r'\b(eur|euros?)\b', question_lower) or '€' in question_lower):
+                if 'monthly' in question_lower or 'per month' in question_lower:
+                    return ('5400' if _is_curr_sal else '7100'), 0.98
+                return ('65000' if _is_curr_sal else '85000'), 0.98
 
         # Relocation questions
         if ('willing to relocate' in question_lower or question_lower.startswith('relocate') or question_lower == 'relocation') and not any(city in question_lower for city in ['mumbai', 'pune', 'chennai', 'hyderabad', 'delhi', 'noida', 'gurgaon']):
@@ -2802,8 +2852,11 @@ class SentinelAgent:
         is_conceptual_tech = any(kw in question_lower for kw in ['design', 'explain', 'approach', 'how does', 'what steps', 'trade-off', 'tradeoffs', 'stabilize', 'implementing', 'architecture'])
 
         # Rating/Proficiency questions (1-10 scale) - CHECK BEFORE EXPERIENCE
-        rating_keywords = ['self rating', 'self-rating', 'rating in', 'rate proficiency', 'rate yourself', 'rate your', 'on a scale', '1-10', '1 to 10', 'proficiency in', 'out of 10', 'out of 5', 'scale of 10', 'scale of 5']
-        is_rating_question = any(kw in question_lower for kw in rating_keywords) and not is_conceptual_tech
+        explicit_rating_keywords = ['self rating', 'self-rating', 'rating in', 'rate proficiency', 'rate yourself', 'rate your', 'on a scale', '1-10', '1 to 10', 'out of 10', 'out of 5', 'scale of 10', 'scale of 5']
+        is_rating_question = (
+            any(kw in question_lower for kw in explicit_rating_keywords)
+            or ('proficiency in' in question_lower and not is_conceptual_tech)
+        ) and not any(w in question_lower for w in ('how many years', 'years of experience', 'yoe'))
         
         # Preferred position questions
         position_keywords = ['preferred position', 'frontend/backend', 'frontend or backend', 'preferred role', 'which role']
@@ -2827,6 +2880,7 @@ class SentinelAgent:
         is_tech_question = (
             any(kw in question_lower for kw in tech_stack_keywords) and
             not is_conceptual_tech and
+            not is_rating_question and
             not any(w in question_lower for w in ['describe', 'fixed a complex', 'bug', 'debugging', 'complex issue', 'time you fixed'])
         )
         is_python_lib_question = any(kw in question_lower for kw in python_lib_keywords)
@@ -2905,13 +2959,15 @@ class SentinelAgent:
                               'how proficient are you', 'your expertise in', 'your proficiency in']
         is_expertise_question = any(kw in question_lower for kw in expertise_keywords)
         
-        # Rating scale short ("Rate your experience (1-5)") - without "on a scale"
-        rating_scale_short_keywords = ['rate your experience', 'rate your proficiency', 'rate your skills',
-                                       'rate your communication', 'rate your stakeholder', 'proficiency (1-5)',
+        # Rating scale short (only explicit 1-5 / out of 5 / scale of 5 prompts — never 1-10 or generic "rate your experience")
+        rating_scale_short_keywords = ['proficiency (1-5)',
                                        'rate yourself (1-5)', 'rate yourself (on scale of 5)', 'rate yourself on scale of 5',
-                                       'scale of 5', 'on scale of 5', '(scale of 5)', '(on scale of 5)', 'out of 5', '/5',
+                                       'scale of 5', 'on scale of 5', '(scale of 5)', '(on scale of 5)', 'out of 5',
                                        '(1-5)', '1 to 5', '1-5']
-        is_rating_scale_short = any(kw in question_lower for kw in rating_scale_short_keywords)
+        # Bare "/5" denotes a 1-5 rating scale, but must NOT match character-counter
+        # suffixes like "0 /500" on Hirist textareas (those ask for CTC/experience).
+        _has_slash_5 = bool(re.search(r'(?<!\d)/5(?!\d)', question_lower))
+        is_rating_scale_short = (any(kw in question_lower for kw in rating_scale_short_keywords) or _has_slash_5) and not any(w in question_lower for w in ('how many years', 'years of experience', 'yoe'))
         
         # Last Working Date in specific format ("dd-mmm-yy format")
         lwd_format_keywords = ['last working date in dd-mmm', 'lwd in dd-mmm', 'last working date format']
@@ -3108,11 +3164,16 @@ class SentinelAgent:
         if is_project_count:
             return '5', 0.98
 
+        # Cloud Infrastructure provider selector (distinct from numeric rating)
+        if 'cloud infrastructure' in question_lower and 'major cloud provider' in question_lower and 'rate your proficiency' in question_lower:
+            return 'AWS', 0.98
+
         # Backend technologies worked with hands-on
         if (
             ('backend' in question_lower or 'back-end' in question_lower or 'back end' in question_lower)
             and any(w in question_lower for w in ('technologies', 'technology', 'tools', 'languages', 'stack', 'frameworks'))
             and any(w in question_lower for w in ('worked', 'hands-on', 'hands on', 'experience', 'used', 'proficient', 'list'))
+            and not is_rating_question
             and not is_asking_quantity
         ):
             return 'Java, Spring Boot, Node.js, Python, PostgreSQL, MongoDB, Kafka, Redis, AWS, Microservices, REST APIs', 0.98
@@ -3168,10 +3229,19 @@ class SentinelAgent:
             return 'Permanent', 0.98
 
         # Total CTC / Annual Salary with Fixed+Variable mentioned (MUST be before Fixed vs Variable breakup)
-        if any(kw in question_lower for kw in ['total ctc', 'total annual ctc', 'total salary', 'total annual salary', 'total fixed + variable', 'total fixed+variable', 'fixed+variable', 'fixed + variable']) and ('total' in question_lower or 'overall' in question_lower or 'ctc' in question_lower) and not any(b in question_lower for b in ['breakup', 'break up', 'break-up', 'split', 'component']):
+        if (
+            any(kw in question_lower for kw in [
+                'total ctc', 'total annual ctc', 'total salary', 'total annual salary',
+                'total compensation', 'gross total', 'total yearly gross',
+                'base plus variable', 'base plus any variable',
+                'total fixed + variable', 'total fixed+variable', 'fixed+variable', 'fixed + variable',
+            ])
+            and ('total' in question_lower or 'overall' in question_lower or 'ctc' in question_lower or 'base plus' in question_lower)
+            and not any(b in question_lower for b in ['breakup', 'break up', 'break-up', 'split', 'component'])
+        ):
             if any(w in question_lower for w in ['expected', 'expect', 'ectc', 'desired']) or bool(re.search(r'\bexp(?:\.|\s+)?ctc\b', question_lower)):
-                return ('3000000' if any(w in question_lower for w in ['inr', 'rupee', 'annual']) else '30 LPA'), 0.98
-            return ('2300000' if any(w in question_lower for w in ['inr', 'rupee', 'annual']) else '23 LPA'), 0.98
+                return ('3000000' if any(w in question_lower for w in ['inr', 'rupee', 'annual', 'yearly', 'gross total']) else '30 LPA'), 0.98
+            return ('2300000' if any(w in question_lower for w in ['inr', 'rupee', 'annual', 'yearly', 'gross total']) else '23 LPA'), 0.98
 
         # Fixed vs Variable breakup
         if (('fixed' in question_lower and 'variable' in question_lower) or 'breakup of current compensation' in question_lower or 'fixed salary' in question_lower or 'current variable component' in question_lower) and not any(neg in question_lower for neg in ['no variable', 'without variable', 'excluding variable', 'zero variable', 'all fixed']):
@@ -3187,7 +3257,7 @@ class SentinelAgent:
             return '5', 0.95
 
         if is_rating_question:
-            if any(w in question_lower for w in ['1-5', '1 to 5', 'out of 5', 'scale of 5', '(1-5)', '/5']):
+            if any(w in question_lower for w in ['1-5', '1 to 5', 'out of 5', 'scale of 5', '(1-5)']) or re.search(r'(?<!\d)/5(?!\d)', question_lower):
                 return '5', 0.95
             return '9', 0.95
         
@@ -3274,8 +3344,12 @@ class SentinelAgent:
         if 'commuting' in question_lower or 'commute' in question_lower or 'commutable' in question_lower:
             return 'Yes', 0.95
 
-        # Relocation questions (simple yes/no)
-        if ('relocat' in question_lower or 'relocation' in question_lower) and not is_location_specific:
+        # Relocation questions (simple yes/no — never hijack salary/compensation or foreign currency questions)
+        if (
+            ('relocat' in question_lower or 'relocation' in question_lower)
+            and not is_location_specific
+            and not any(w in question_lower for w in ('salary', 'ctc', 'compensation', 'pay', 'package', 'remuneration', 'gbp', 'eur', 'usd', 'lpa', '£', '€', '$'))
+        ):
             return 'Yes', 0.95
 
         # Leadership questions.  Year-count phrasings ("How many years of formal
@@ -3360,22 +3434,35 @@ class SentinelAgent:
                 return 'Current CTC: 23 LPA, Expected CTC: 30 LPA', 0.98
 
             # Total CTC / Annual Salary with Fixed+Variable mentioned
-            if any(kw in question_lower for kw in ['total ctc', 'total annual ctc', 'total salary', 'total annual salary', 'total fixed + variable', 'total fixed+variable', 'fixed+variable', 'fixed + variable']) and ('total' in question_lower or 'overall' in question_lower or 'ctc' in question_lower):
+            if any(kw in question_lower for kw in [
+                'total ctc', 'total annual ctc', 'total salary', 'total annual salary',
+                'total compensation', 'gross total', 'total yearly gross',
+                'base plus variable', 'base plus any variable',
+                'total fixed + variable', 'total fixed+variable', 'fixed+variable', 'fixed + variable',
+            ]) and ('total' in question_lower or 'overall' in question_lower or 'ctc' in question_lower or 'base plus' in question_lower):
                 if any(w in question_lower for w in ['expected', 'expect', 'ectc', 'desired']) or bool(re.search(r'\bexp(?:\.|\s+)?ctc\b', question_lower)):
-                    return ('3000000' if any(w in question_lower for w in ['inr', 'rupee', 'annual']) else '30 LPA'), 0.98
-                return ('2300000' if any(w in question_lower for w in ['inr', 'rupee', 'annual']) else '23 LPA'), 0.98
+                    return ('3000000' if any(w in question_lower for w in ['inr', 'rupee', 'annual', 'yearly', 'gross total']) else '30 LPA'), 0.98
+                return ('2300000' if any(w in question_lower for w in ['inr', 'rupee', 'annual', 'yearly', 'gross total']) else '23 LPA'), 0.98
 
             # Fixed vs Variable salary breakup
             if (('fixed' in question_lower and 'variable' in question_lower) or 'breakup of current compensation' in question_lower or 'fixed salary' in question_lower or 'current variable component' in question_lower or 'breakups of fixed' in question_lower or 'details of current ctc' in question_lower or ('breakup' in question_lower and 'ctc' in question_lower) or ('including fixed' in question_lower and 'variable' in question_lower)) and not any(neg in question_lower for neg in ['no variable', 'without variable', 'excluding variable', 'zero variable', 'all fixed']):
                 return 'Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)', 0.98
-            if any(w in question_lower for w in ['variable compensation', 'variable pay', 'unvested options', 'rsu value', 'stock rsu', 'bonus component', 'annual variable bonus', 'unvested stock']):
+            if any(w in question_lower for w in ['variable compensation', 'variable pay', 'unvested options', 'rsu value', 'stock rsu', 'bonus component', 'annual variable bonus', 'unvested stock']) and not any(tot in question_lower for tot in ['expected', 'total compensation', 'gross total', 'base plus']):
                 if any(w in question_lower for w in ['details', 'explain', 'describe', 'frequency', 'recieving', 'receiving', 'please provide']):
                     return 'No variable pay, 100% fixed salary (23 LPA Fixed)', 0.98
                 return '0', 0.98
 
-            # Check for USD / Dollar salary questions
-            is_usd = bool(re.search(r'\b(usd|dollars?|\$)\b', question_lower))
+            # Check for GBP / EUR / USD salary questions
             is_expected = ('expected' in question_lower or 'expect' in question_lower or 'expectation' in question_lower or 'expectations' in question_lower or 'desired' in question_lower or 'ectc' in question_lower or 'ex-ctc' in question_lower or 'ex ctc' in question_lower or 'exctc' in question_lower or bool(re.search(r'\b(?:ex|exp|expected|ectc)(?:\.|\s+|-)?ctc\b', question_lower)))
+            if bool(re.search(r'\b(gbp|pounds?|uk\s+pounds?|sterling)\b', question_lower) or '£' in question_lower):
+                if 'monthly' in question_lower or 'per month' in question_lower:
+                    return ('6250' if is_expected else '4500'), 0.98
+                return ('75000' if is_expected else '55000'), 0.98
+            if bool(re.search(r'\b(eur|euros?)\b', question_lower) or '€' in question_lower):
+                if 'monthly' in question_lower or 'per month' in question_lower:
+                    return ('7100' if is_expected else '5400'), 0.98
+                return ('85000' if is_expected else '65000'), 0.98
+            is_usd = bool(re.search(r'\b(usd|dollars?|\$)\b', question_lower))
             if is_usd:
                 if 'monthly' in question_lower or 'per month' in question_lower:
                     return ('5000' if is_expected else '3500'), 0.98
@@ -3437,7 +3524,7 @@ class SentinelAgent:
 
         if is_experience_question:
             if 'additional month' in question_lower or 'remaining month' in question_lower or 'extra month' in question_lower:
-                return '2', 0.98
+                return '6', 0.98
             if 'month' in question_lower:
                 # Use PatternMatcher instead of KNOWN_QA_PATTERNS
                 answer, confidence = self._pattern_matcher.fuzzy_match("months of experience")
@@ -5332,6 +5419,10 @@ class SentinelAgent:
                         await self._close_linkedin_modal()
                         await self._select_next_job_card()
                         continue
+                    print(f"⏳ LinkedIn modal transitioning ({self._linkedin_outer_transition_count}/3), waiting...")
+                    await asyncio.sleep(2.0)
+                    continue
+                self._linkedin_outer_transition_count = 0
                 if 'LINKEDIN_FORM_FILLING_CUSTOM_DROPDOWN' in str(result):
                     self._linkedin_custom_dropdown_count = getattr(self, '_linkedin_custom_dropdown_count', 0) + 1
                     print(f"⏳ LinkedIn custom dropdown handling ({self._linkedin_custom_dropdown_count}/3)...")
@@ -5390,8 +5481,11 @@ class SentinelAgent:
                 
                 # LinkedIn: Success modal was closed, need to navigate to next job
                 if 'LINKEDIN_SUCCESS_MODAL_CLOSED' in result:
-                    self.linkedin_applications += 1
-                    self.metrics['applications_submitted'] = self.linkedin_applications
+                    if not self._count_linkedin_success(source='outer_success_modal'):
+                        print("ℹ️ Success modal finish already counted; ensuring modal closed before next job...")
+                        await self._close_linkedin_modal()
+                        await asyncio.sleep(random.uniform(1.5, 2.5))
+                        continue
                     print(f"🎉 Success modal dismissed. Total submitted: {self.linkedin_applications}")
                     
                     if 'LinkedIn' in self._task_description and self.linkedin_applications >= 5:
@@ -5435,10 +5529,12 @@ class SentinelAgent:
                                             '.jobs-search-results-list__list-item--active [data-job-id]') ||
                                             document.querySelector('[aria-current="true"] [data-job-id]') ||
                                             document.querySelector('.job-card-list__list-item--active [data-job-id]') ||
-                                            document.querySelector('.active [data-job-id]');
+                                            document.querySelector('.active [data-job-id]') ||
+                                            document.querySelector('[aria-current="true"][componentkey^="job-card-component-ref-"], [aria-current="page"][componentkey^="job-card-component-ref-"]');
                                         if (activeCard) {
                                             currentJobId = activeCard.getAttribute('data-job-id') ||
-                                                           activeCard.getAttribute('data-occludable-job-id');
+                                                           activeCard.getAttribute('data-occludable-job-id') ||
+                                                           (activeCard.getAttribute('componentkey') || '').replace(/^job-card-component-ref-/, '') || null;
                                         }
                                     }
                                     if (currentJobId) {
@@ -5925,7 +6021,7 @@ class SentinelAgent:
                                                t.includes('continue applying tomorrow') ||
                                                t.includes('apply tomorrow');
                                     };
-                                    const dlgSelectors = ['[role="dialog"]', '[role="alertdialog"]', '.artdeco-modal', '[data-test-modal]', '[data-testid="dialog-content"]', '[data-sdui-screen]', 'div[aria-modal="true"]'];
+                                    const dlgSelectors = ['[role="dialog"]', '[role="alertdialog"]', '.artdeco-modal', '[data-test-modal]', 'dialog', '[data-testid="dialog"]', '[data-testid="dialog-content"]', '[data-sdui-screen]', 'div[aria-modal="true"]'];
                                     for (const sel of dlgSelectors) {
                                         for (const dlg of document.querySelectorAll(sel)) {
                                             if (!(dlg.offsetWidth || dlg.offsetHeight || dlg.getClientRects().length)) continue;
@@ -5952,6 +6048,7 @@ class SentinelAgent:
                 
                 # LinkedIn: Job card selected from sidebar — wait for details pane to load
                 if 'LINKEDIN_JOB_SELECTED' in result:
+                    self._linkedin_suppress_duplicate_success = False
                     print(f"📋 Selected job from list, waiting for details to load...")
                     # Infinite loop guard: if we get JOB_SELECTED repeatedly without any other
                     # result in between, the JS is stuck re-selecting the same job.
@@ -6010,6 +6107,7 @@ class SentinelAgent:
                 
                 # LinkedIn: Step continued in outer loop (when modal is handled outside autopilot)
                 if 'LINKEDIN_FORM_STEP_CONTINUED' in result:
+                    self._linkedin_suppress_duplicate_success = False
                     self._linkedin_outer_step_count = getattr(self, '_linkedin_outer_step_count', 0) + 1
                     print(f"➡️ LinkedIn form step continued in outer loop ({self._linkedin_outer_step_count}/5)")
                     if self._linkedin_outer_step_count >= 5:
@@ -6030,6 +6128,7 @@ class SentinelAgent:
 
                 # LinkedIn Autopilot — triggered by APPLY_CLICKED_LINKEDIN (legacy) or LINKEDIN_EASY_APPLY_CLICKED (JS)
                 if 'APPLY_CLICKED_LINKEDIN' in result or 'LINKEDIN_EASY_APPLY_CLICKED' in result:
+                    self._linkedin_suppress_duplicate_success = False
                     # STRICT CHECK: If we've already submitted 5 applications, mark task complete
                     if self.linkedin_applications >= 5:
                         print(f"✅ LinkedIn limit reached ({self.linkedin_applications}/5). Task complete.")
@@ -6140,7 +6239,7 @@ class SentinelAgent:
                                 if (isLimitText(limitDialog.innerText)) return true;
                             }
                             // Fallback: visible dialog / modal elements only (NOT the whole body)
-                            const dlgSelectors = ['[role="dialog"]', '[role="alertdialog"]', '.artdeco-modal', '[data-test-modal]', '[data-testid="dialog-content"]', '[data-sdui-screen]', 'div[aria-modal="true"]'];
+                            const dlgSelectors = ['[role="dialog"]', '[role="alertdialog"]', '.artdeco-modal', '[data-test-modal]', 'dialog', '[data-testid="dialog"]', '[data-testid="dialog-content"]', '[data-sdui-screen]', 'div[aria-modal="true"]'];
                             for (const sel of dlgSelectors) {
                                 for (const dlg of document.querySelectorAll(sel)) {
                                     if (!(dlg.offsetWidth || dlg.offsetHeight || dlg.getClientRects().length)) continue;
@@ -6526,42 +6625,10 @@ class SentinelAgent:
                         last_result = next_result
                         
                         if 'LINKEDIN_SUCCESS' in next_result:
-                            self.linkedin_applications += 1
-                            self.metrics['applications_submitted'] = self.linkedin_applications
+                            self._count_linkedin_success(source='autopilot_success')
                             print(f"🎉 LinkedIn Application {self.linkedin_applications}/5 Submitted!")
                             submit_attempt_count = 0  # Reset on success
-                            
-                            # Clean up DOM modals and record applied job ID to prevent re-selection/stale detection
-                            try:
-                                await self._page.evaluate("""() => {
-                                    if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
-                                    const urlParams = new URLSearchParams(window.location.search);
-                                    let currentJobId = urlParams.get('currentJobId');
-                                    if (!currentJobId) {
-                                        const activeCard = document.querySelector(
-                                            '.jobs-search-results-list__list-item--active [data-job-id], [aria-current="true"] [data-job-id], .job-card-list__list-item--active [data-job-id], .active [data-job-id]'
-                                        );
-                                        if (activeCard) {
-                                            currentJobId = activeCard.getAttribute('data-job-id') || activeCard.getAttribute('data-occludable-job-id');
-                                        }
-                                    }
-                                    if (currentJobId) {
-                                        window.__skippedJobIds.add(currentJobId);
-                                    }
-                                    // Dismiss any lingering success/done dialog gracefully via its button rather than removing DOM nodes
-                                    const successBtns = Array.from(document.querySelectorAll('button')).filter(b => {
-                                        const t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
-                                        return t === 'done' || t === 'dismiss' || t === 'close';
-                                    });
-                                    for (const b of successBtns) {
-                                        const parentDialog = b.closest('.artdeco-modal, [role="dialog"], [class*="modal"]');
-                                        if (parentDialog && !(parentDialog.className || '').includes('msg-')) {
-                                            try { b.click(); } catch(e) {}
-                                        }
-                                    }
-                                }""")
-                            except Exception:
-                                pass
+                            await self._cleanup_linkedin_post_submit_dialog()
 
                             if self.linkedin_applications >= 5:
                                 print("✅ LinkedIn target (5 applications) reached. Task complete!")
@@ -6573,43 +6640,11 @@ class SentinelAgent:
                             break
                         # Fallback: if we clicked submit and the modal closed (signaled by modal disappearance or waiting for modal)
                         elif (submit_attempt_count > 0 or submit_clicked) and ('LINKEDIN_WAITING_FOR_MODAL' in next_result or 'LINKEDIN_EASY_APPLY_CLICKED' in next_result or 'LINKEDIN_JOB_SELECTED' in next_result or 'LINKEDIN_SCROLLED' in next_result or 'LINKEDIN_MODAL_CLOSED' in next_result):
-                            self.linkedin_applications += 1
-                            self.metrics['applications_submitted'] = self.linkedin_applications
+                            self._count_linkedin_success(source='autopilot_modal_closed')
                             print(f"🎉 LinkedIn Application {self.linkedin_applications}/5 Submitted (modal closed after submit)!")
                             submit_attempt_count = 0
                             submit_clicked = False
-                            
-                            # Clean up DOM modals and record applied job ID to prevent re-selection/stale detection
-                            try:
-                                await self._page.evaluate("""() => {
-                                    if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
-                                    const urlParams = new URLSearchParams(window.location.search);
-                                    let currentJobId = urlParams.get('currentJobId');
-                                    if (!currentJobId) {
-                                        const activeCard = document.querySelector(
-                                            '.jobs-search-results-list__list-item--active [data-job-id], [aria-current="true"] [data-job-id], .job-card-list__list-item--active [data-job-id], .active [data-job-id]'
-                                        );
-                                        if (activeCard) {
-                                            currentJobId = activeCard.getAttribute('data-job-id') || activeCard.getAttribute('data-occludable-job-id');
-                                        }
-                                    }
-                                    if (currentJobId) {
-                                        window.__skippedJobIds.add(currentJobId);
-                                    }
-                                    // Dismiss any lingering success/done dialog gracefully via its button rather than removing DOM nodes
-                                    const successBtns = Array.from(document.querySelectorAll('button')).filter(b => {
-                                        const t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
-                                        return t === 'done' || t === 'dismiss' || t === 'close';
-                                    });
-                                    for (const b of successBtns) {
-                                        const parentDialog = b.closest('.artdeco-modal, [role="dialog"], [class*="modal"]');
-                                        if (parentDialog && !(parentDialog.className || '').includes('msg-')) {
-                                            try { b.click(); } catch(e) {}
-                                        }
-                                    }
-                                }""")
-                            except Exception:
-                                pass
+                            await self._cleanup_linkedin_post_submit_dialog()
 
                             if self.linkedin_applications >= 5:
                                 print("✅ LinkedIn target (5 applications) reached. Task complete!")
@@ -6734,8 +6769,7 @@ class SentinelAgent:
                                 except Exception:
                                     pass
                                 if is_success:
-                                    self.linkedin_applications += 1
-                                    self.metrics['applications_submitted'] = self.linkedin_applications
+                                    self._count_linkedin_success(source='autopilot_success_page')
                                     print(f"🎉 LinkedIn Application {self.linkedin_applications}/5 Submitted (detected on success page after submit)!")
                                     submit_attempt_count = 0
                                     submit_clicked = False
@@ -6750,8 +6784,7 @@ class SentinelAgent:
                             print(f"⚠️ Form stuck (button not found or validation issue) ({form_stuck_count}/4). Waiting for re-render...")
                             if form_stuck_count >= 4:
                                 if submit_clicked:
-                                    self.linkedin_applications += 1
-                                    self.metrics['applications_submitted'] = self.linkedin_applications
+                                    self._count_linkedin_success(source='autopilot_stuck_cleanup')
                                     print(f"🎉 LinkedIn Application {self.linkedin_applications}/5 Submitted (counted on stuck cleanup after submit click)!")
                                     submit_attempt_count = 0
                                     submit_clicked = False
@@ -6837,43 +6870,11 @@ class SentinelAgent:
                             continue
                         elif 'LINKEDIN_EASY_APPLY_CLICKED' in next_result or 'LINKEDIN_WAITING_FOR_MODAL' in next_result:
                             if submit_attempt_count > 0 or submit_clicked:
-                                self.linkedin_applications += 1
-                                self.metrics['applications_submitted'] = self.linkedin_applications
+                                self._count_linkedin_success(source='autopilot_waiting_modal')
                                 print(f"🎉 LinkedIn Application {self.linkedin_applications}/5 Submitted (modal closed after submit)!")
                                 submit_attempt_count = 0
                                 submit_clicked = False
-                                
-                                # Clean up DOM modals and record applied job ID to prevent re-selection/stale detection
-                                try:
-                                    await self._page.evaluate("""() => {
-                                        if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
-                                        const urlParams = new URLSearchParams(window.location.search);
-                                        let currentJobId = urlParams.get('currentJobId');
-                                        if (!currentJobId) {
-                                            const activeCard = document.querySelector(
-                                                '.jobs-search-results-list__list-item--active [data-job-id], [aria-current="true"] [data-job-id], .job-card-list__list-item--active [data-job-id], .active [data-job-id]'
-                                            );
-                                            if (activeCard) {
-                                                currentJobId = activeCard.getAttribute('data-job-id') || activeCard.getAttribute('data-occludable-job-id');
-                                            }
-                                        }
-                                        if (currentJobId) {
-                                            window.__skippedJobIds.add(currentJobId);
-                                        }
-                                        // Dismiss any lingering success/done dialog gracefully via its button rather than removing DOM nodes
-                                        const successBtns = Array.from(document.querySelectorAll('button')).filter(b => {
-                                            const t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
-                                            return t === 'done' || t === 'dismiss' || t === 'close';
-                                        });
-                                        for (const b of successBtns) {
-                                            const parentDialog = b.closest('.artdeco-modal, [role="dialog"], [class*="modal"]');
-                                            if (parentDialog && !(parentDialog.className || '').includes('msg-')) {
-                                                try { b.click(); } catch(e) {}
-                                            }
-                                        }
-                                    }""")
-                                except Exception:
-                                    pass
+                                await self._cleanup_linkedin_post_submit_dialog()
 
                                 if self.linkedin_applications >= 5:
                                     print("✅ LinkedIn target (5 applications) reached. Task complete!")
@@ -9567,10 +9568,11 @@ class SentinelAgent:
             except Exception:
                 pass
 
-        try:
-            await apply_page.bring_to_front()
-        except Exception:
-            pass
+        if not getattr(getattr(self, 'browser', None), 'background_mode', False):
+            try:
+                await apply_page.bring_to_front()
+            except Exception:
+                pass
         # Apply the same stealth patches to the SmartApply tab so the
         # reCAPTCHA Enterprise check that gates the Submit button sees a
         # consistent, non-automated browser.
@@ -12923,7 +12925,13 @@ class SentinelAgent:
                     if (/(?:tcs|infosys|wipro|cognizant).*registered.*mail|registered.*(?:tcs|infosys|wipro).*mail/i.test(qNormalized)) {{
                         return 'No';
                     }}
-                    if (/(?:email|mail)\s*(?:id|address)?(?:\s+please|\s*\?)?|please\s+(?:enter|share|mention)\s+(?:your\s+)?(?:email|mail)|enter\s*(?:your\s*)?email/i.test(qNormalized) && !/registered/i.test(qNormalized)) {{
+                    if (/(?:linkedin\s+or\s+microsoft|microsoft\s+or\s+linkedin|user@linkedin|user@microsoft)/i.test(qNormalized) && /(?:full\s*email|email\s*address|last\s*date\s*of\s*employment|if\s*applicable|previously\s*worked)/i.test(qNormalized)) {{
+                        return 'N/A';
+                    }}
+                    if (/\blinkedin\b/i.test(qNormalized) && /(?:last\s*date\s*of\s*employment|full\s*email)/i.test(qNormalized)) {{
+                        return 'N/A';
+                    }}
+                    if (/(?:email|mail)\s*(?:id|address)?(?:\s+please|\s*\?)?|please\s+(?:enter|share|mention)\s+(?:your\s+)?(?:email|mail)|enter\s*(?:your\s*)?email/i.test(qNormalized) && !/registered|linkedin\s+or\s+microsoft|microsoft\s+or\s+linkedin|user@linkedin|user@microsoft/i.test(qNormalized)) {{
                         return 'siddhant3646@gmail.com';
                     }}
                     if (/(?:(?:mobile|phone)\s*(?:number|no|details)?|\bcontact\b\s*(?:number|no|details)?)(?:\s+please|\s*\?)?|please\s+(?:enter|share|mention)\s+(?:your\s+)?(?:mobile|phone|\bcontact\b)|enter\s*(?:your\s*)?(?:mobile|phone)/i.test(qNormalized) && !/experience|years|how many|country\s*code|phone\s*code|dial/i.test(qNormalized)) {{
@@ -12944,7 +12952,7 @@ class SentinelAgent:
                     if (/without\s+(?:any\s+)?(?:visa\s+)?sponsorship/i.test(qNormalized) && /(?:eligible|authorized|work|permit)/i.test(qNormalized)) {{
                         return 'Yes';
                     }}
-                    if (/(?:ever\s+been|previously|currently)\s+employed\s+(?:with|at|by)|(?:ever\s+)?worked\s+(?:for|with|at)|associate\s*\/\s*subsidiary\s+company|(?:previous|former|ex)\s*employee|worked\s+(?:as\s+a\s+)?(?:full\s*time\s+)?employee\s+(?:with|at|for)|worked\s+with\s+info\s*edge|employee\s+with\s+info\s*edge/i.test(qNormalized) && !/everbridge/i.test(qNormalized) && !/\b(?:java|python|react|node|angular|typescript|javascript|spring|aws|azure|gcp|docker|kubernetes|kafka|redis|sql|postgres|mysql|mongo|c\+\+|c#|git|ci\/cd|linux|rest|api|apis|microservices|ai|llm|genai|desktop|keycloak|rbac|abac|saml|oauth|scim|cloudformation|hibernate|jpa|tools?|technologies?|frameworks?|languages?|systems?|projects?)\b/i.test(qNormalized)) {{
+                    if ((/(?:ever\s+been|previously|currently)\s+employed\s+(?:with|at|by)|(?:ever\s+)?worked\s+(?:for|at)|associate\s*\/\s*subsidiary\s+company|(?:previous|former|ex)\s*employee|worked\s+(?:as\s+a\s+)?(?:full\s*time\s+)?employee\s+(?:with|at|for)|worked\s+with\s+(?:us\b|info\s*edge|our\s+company|our\s+client|the\s+company|agoda|deloitte|nielsen|okta|visa|navan|reed|microsoft|linkedin)|employee\s+with\s+info\s*edge/i.test(qNormalized)) && !/everbridge/i.test(qNormalized) && !/\b(?:java|python|react|node|angular|typescript|javascript|spring|aws|azure|gcp|docker|kubernetes|kafka|redis|sql|postgres|postgresql|mysql|mongo|mongodb|c\+\+|c#|git|ci\/cd|cicd|linux|rest|api|apis|microservices|ai|llm|llms|rag|large\s+language|genai|langchain|langgraph|agentic|mcp|openai|anthropic|claude|copilot|splunk|observability|opentelemetry|prometheus|grafana|opensearch|elasticsearch|databricks|snowflake|spark|etl|airflow|terraform|ansible|devops|graphql|grpc|trpc|golang|maven|gradle|jenkins|desktop|keycloak|rbac|abac|saml|oauth|sso|scim|cloudformation|hibernate|jpa|system\s+design|tools?|technologies?|frameworks?|languages?|systems?|projects?|pipelines?|databases?|architectures?)\b/i.test(qNormalized)) {{
                         return (detectedType === 'text' && /employee\s*id.*enter\s*na/i.test(qNormalized)) ? 'NA' : 'No';
                     }}
                     if (/employee\s*(?:code|id)|share.*employee\s*(?:code|id)|if\s*yes.*employee/i.test(qNormalized)) {{
@@ -12974,9 +12982,54 @@ class SentinelAgent:
                     if ((/\b(?:product\s*design(?:er)?|technical\s+project\s+manager|group\s+manager|delivery\s+management|program\s+management|hedis)\b/i.test(qNormalized) || (/\bscrum\s+master\b/i.test(qNormalized) && !/certif|csm|psm|agile|ceremon/i.test(qNormalized))) && /experience|years|how many/i.test(qNormalized)) {{
                         return (detectedType === 'radio' || detectedType === 'number') ? '0' : '0 Years';
                     }}
+                    if (/thank\s+you\s+for\s+your\s+responses?|your\s+responses?\s+(?:have|has)\s+been\s+recorded/i.test(qNormalized)) {{
+                        return '';
+                    }}
+                    const nkIsAgeQ = /\b(?:18\s*(?:years?\s*(?:old|of\s+age)|or\s+older|\+)|at\s+least\s+18|legal\s+age)\b/i.test(qNormalized);
+                    if (nkIsAgeQ) {{
+                        return 'Yes';
+                    }}
+                    const nkEvalExpGate = () => {{
+                        if (nkIsAgeQ) return null;
+                        if (/ctc|salary|compensation|lpa|notice\s*period|last\s*working/i.test(qNormalized)) return null;
+                        const reqs = [];
+                        let m;
+                        const rangeRe = /(\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\b/g;
+                        while ((m = rangeRe.exec(qNormalized)) !== null) {{
+                            reqs.push({{kind: 'range', lo: parseFloat(m[1]), hi: parseFloat(m[2])}});
+                        }}
+                        const minPatterns = [
+                            /(?:at\s+least|minimum(?:\s+of)?|min\.?|more\s+than|over|above|greater\s+than)\s*(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)/g,
+                            /(\d+(?:\.\d+)?)\s*(?:\+|\bplus\b)\s*(?:years?|yrs?)/g,
+                            /(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\s*(?:\+|plus|or\s+more|or\s+above|and\s+above)/g
+                        ];
+                        minPatterns.forEach(re => {{
+                            while ((m = re.exec(qNormalized)) !== null) {{
+                                reqs.push({{kind: 'min', lo: parseFloat(m[1]), hi: Infinity}});
+                            }}
+                        }});
+                        const maxRe = /(?:less\s+than|fewer\s+than|under|below)\s*(\d+(?:\.\d+)?)\s*(?:years?|yrs?)/g;
+                        while ((m = maxRe.exec(qNormalized)) !== null) {{
+                            reqs.push({{kind: 'max', lo: 0, hi: parseFloat(m[1])}});
+                        }}
+                        if (!reqs.length) return null;
+                        const asksQuantity = /^(?:how\s+many|how\s+much|what\s+is\s+your|whats\s+your|what's\s+your|number\s+of\s+years|total\s+years|enter\s+your|mention\s+your|specify\s+your)/.test(qNormalized.trim());
+                        if (asksQuantity && !/(?:eligible|qualify|agree|acceptable|confirm)/.test(qNormalized)) return null;
+                        const gateContext = /(?:do\s+you|have\s+you|are\s+you|can\s+you|will\s+you|you\s+have|you\s+possess|we\s+are\s+looking|candidates?\s+with|looking\s+for|required|requirement|only|eligible|qualify)/.test(qNormalized) || qNormalized.trim().endsWith('?');
+                        const hasRange = reqs.some(r => r.kind === 'range');
+                        if (!gateContext && !(hasRange && /experience/.test(qNormalized))) return null;
+                        for (const r of reqs) {{
+                            if (r.kind === 'range' && !(4.5 >= r.lo && 4.5 <= r.hi)) return 'No';
+                            if (r.kind === 'min' && 4.5 < r.lo) return 'No';
+                            if (r.kind === 'max' && 4.5 >= r.hi) return 'No';
+                        }}
+                        return 'Yes';
+                    }};
+                    const nkExpGateAns = nkEvalExpGate();
+                    if (nkExpGateAns) return nkExpGateAns;
 
                     // PRE-CHECK 1: Rating scale questions (e.g. "Rate your understanding ... out of 10")
-                    const isRatingScaleQ = /out of 10|scale of 10|1 to 10|1-10|out of 5|scale of 5|1 to 5|1-5|rate your (understanding|ability|knowledge|skill|proficiency)|rate yourself/i.test(qNormalized);
+                    const isRatingScaleQ = /out of 10|scale of 10|1 to 10|1-10|out of 5|scale of 5|1 to 5|1-5|rate\s+your(?:\s+[^\n]{{0,50}})?\s+(?:understanding|ability|knowledge|skill|proficiency)|rate\s+yourself/i.test(qNormalized) && !/cloud\s+provider|major\s+cloud/i.test(qNormalized);
                     if (isRatingScaleQ && !/years|how many years/i.test(qNormalized)) {{
                         const isAiTopicQ = /ai agent|agentic|llm|genai|generative ai|machine learning|ai\/ml|evals|eval tool|langchain/i.test(qNormalized);
                         // Explicit 0-5 scales must not fall through to the 1-10 default of 9.
@@ -13120,6 +13173,7 @@ class SentinelAgent:
                                 && !/services\s+used|technologies\s+used/.test(qNormalized)
                                 && !/(?:which|what)\b[^?]{{0,80}}(?:services|technologies|tools|skills|frameworks|databases|platforms|languages|products|systems)\b/.test(qNormalized)
                                 && (skillQuantity || /(?:exp|expr|experience)/.test(qNormalized))
+                                && !(!skillQuantity && /(?:rate\s+(?:your|yourself)|self[- ]?rat|rating|on\s+a\s+scale|proficiency\s+(?:level|with|in))/.test(qNormalized))
                                 && !isCompoundSkillQ
                                 && !/describe|explain|briefly|elaborate|list/.test(qNormalized)
                                 && !/^(?:do|does|have|has|are|is|can|will|would|did|should)\b/.test(qNormalized.trim());
@@ -13646,7 +13700,7 @@ class SentinelAgent:
                     else if (/employee\s*(?:code|id)/i.test(qLower)) defaultVal = 'NA';
                     else if (/(?:residing|current|preferred)\s*location|location\b|city\b/i.test(qLower)) defaultVal = 'Bengaluru';
                     else if (/preferred\s*(?:first\s*)?name/i.test(qLower)) defaultVal = 'Siddhant';
-                    else if (/(?:email|mail)\s*(?:id|address)?/i.test(qLower) && !/registered/i.test(qLower)) defaultVal = 'siddhant3646@gmail.com';
+                    else if (/(?:email|mail)\s*(?:id|address)?/i.test(qLower) && !/registered|linkedin\s+or\s+microsoft|microsoft\s+or\s+linkedin|user@linkedin|user@microsoft/i.test(qLower)) defaultVal = 'siddhant3646@gmail.com';
                     else if (/(?:mobile|phone|contact)\s*(?:number|no)?/i.test(qLower) && !/experience|years|how many/i.test(qLower)) defaultVal = '7905828880';
                     else if (/notice\s*(?:period|days)|serving\s*notice/i.test(qLower)) defaultVal = '15 Days';
                     answer = fuzzyMatch(qText, chatLayer) || defaultVal;
@@ -13729,7 +13783,7 @@ class SentinelAgent:
                         
                         if (!answer || answer === '1' || isNumericResult || (!hasYesOrNo && !isException)) {{
                             // Check negative indicators for No vs Yes
-                            const isTechnicalQ = qLower.includes('testing') || qLower.includes('pipeline') || qLower.includes('quality gate') || qLower.includes('ci/cd') || qLower.includes('cicd');
+                            const isTechnicalQ = qLower.includes('testing') || qLower.includes('pipeline') || qLower.includes('quality gate') || qLower.includes('ci/cd') || qLower.includes('cicd') || /\b(?:splunk|observability|opentelemetry|prometheus|grafana|llm|llms|rag|large\s+language|genai|langchain|docker|kubernetes|aws|python|java|react|kafka|redis|postgres|mysql|mongo|microservice|rest\s*api|graphql|grpc|terraform|ansible)\b/i.test(qLower);
                             const negativeIndicators = ['sponsorship', 'visa', 'referral', 'referred',
                                 'career break', 'career gap', 'break in career', 'employment gap', 'gap in employment', 'period of unemployment',
                                 'conflict of interest', 'relative', 'family member', 'criminal', 'felony',
@@ -13756,14 +13810,16 @@ class SentinelAgent:
                     }}
                 }}
                 
-                // Special handling for Naukri salary questions - use full INR values
+                // Special handling for Naukri salary questions - use full INR / foreign currency values
                 const isNaukri = window.location.hostname.includes('naukri');
-                const isVariableQuestion = /\b(variable|bonus|rsu|option|stock|equity|esop|unvested)\b/i.test(qText.toLowerCase());
-                const isHoldingOfferQ = /holding\s*(?:any\s*)?offer|offer\s*in\s*hand|any\s*offer\b|counter\s*offer|competing\s*offer/i.test(qText.toLowerCase());
-                const isLowballOfferQ = /(?:comfortable|okay|ok|agree).*(?:offered\s*ctc|max(?:imum)?\s*ctc|budget).*(?:up\s*to|upto|below|less\s*than)|(?:offered\s*ctc|offered\s*salary)\s*(?:of\s*)?up\s*to/i.test(qText.toLowerCase());
-                const isSalaryQuestion = (qText.toLowerCase().includes('salary') ||
-                    qText.toLowerCase().includes('ctc') ||
-                    qText.toLowerCase().includes('compensation') ||
+                const qLowVar = qText.toLowerCase();
+                const isTotalCompQ = /(?:total\s+(?:yearly\s+|annual\s+)?(?:gross\s+)?(?:compensation|ctc|salary|package|remuneration)|gross\s+total\s+(?:annual\s+)?compensation|(?:base|fixed)\s*(?:\+|\band\b|\bplus\b)\s*(?:any\s+)?variable)/i.test(qLowVar);
+                const isVariableQuestion = /\b(variable|bonus|rsu|option|stock|equity|esop|unvested)\b/i.test(qLowVar) && !isTotalCompQ && !/no\s+variable|without\s+variable|excluding\s+variable|zero\s+variable/i.test(qLowVar);
+                const isHoldingOfferQ = /holding\s*(?:any\s*)?offer|offer\s*in\s*hand|any\s*offer\b|counter\s*offer|competing\s*offer/i.test(qLowVar);
+                const isLowballOfferQ = /(?:comfortable|okay|ok|agree).*(?:offered\s*ctc|max(?:imum)?\s*ctc|budget).*(?:up\s*to|upto|below|less\s*than)|(?:offered\s*ctc|offered\s*salary)\s*(?:of\s*)?up\s*to/i.test(qLowVar);
+                const isSalaryQuestion = (qLowVar.includes('salary') ||
+                    qLowVar.includes('ctc') ||
+                    qLowVar.includes('compensation') ||
                     /\bpay\b|\bpackage\b|\bpayslip\b/i.test(qText)) &&
                     !/experience|years|how many/i.test(qText) &&
                     !isVariableQuestion &&
@@ -13775,14 +13831,20 @@ class SentinelAgent:
                 }} else if (isNaukri && isVariableQuestion) {{
                     answer = '0';
                 }} else if (isNaukri && isSalaryQuestion) {{
-                    const qLowerSalary = qText.toLowerCase();
+                    const qLowerSalary = qLowVar;
                     const isCompoundCtc = (qLowerSalary.includes('current') && qLowerSalary.includes('expected')) ||
                         qLowerSalary.includes('current and expected') || qLowerSalary.includes('current & expected');
                     const isCurrentSalary = qLowerSalary.includes('current') ||
                         qLowerSalary.includes('cctc') ||
                         qLowerSalary.includes('present');
-                    // Use full INR values for Naukri unless lacs/lakhs/lpa is requested
-                    if (isCompoundCtc) {{
+                    // Respect foreign currencies before INR defaults
+                    if (/\bgbp\b|\bpounds?\b|£/i.test(qLowerSalary)) {{
+                        answer = /monthly|per month/i.test(qLowerSalary) ? (isCurrentSalary ? '4500' : '6250') : (isCurrentSalary ? '55000' : '75000');
+                    }} else if (/\beur\b|\beuros?\b|€/i.test(qLowerSalary)) {{
+                        answer = /monthly|per month/i.test(qLowerSalary) ? (isCurrentSalary ? '5400' : '7100') : (isCurrentSalary ? '65000' : '85000');
+                    }} else if (/\busd\b|\bdollars?\b|\$/i.test(qLowerSalary)) {{
+                        answer = /monthly|per month/i.test(qLowerSalary) ? (isCurrentSalary ? '3500' : '5000') : (isCurrentSalary ? '40000' : '60000');
+                    }} else if (isCompoundCtc) {{
                         answer = 'Current: 2300000, Expected: 3000000';
                     }} else if (/in lacs|in lakhs|lacs per annum|lakhs per annum|in lpa|in lac|in lakh/i.test(qLowerSalary)) {{
                         answer = isCurrentSalary ? '23' : '30';
@@ -14076,10 +14138,13 @@ class SentinelAgent:
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Answer:', answer, '| Numeric:', answerNumeric, '| ExpVal:', expVal);
                     
                     // Pre-scan: if candidate experience is ~4.5, check if any radio has min >= 4 or covers 4.5 with max > 4
+                    const nkNormNum = (s) => (s || '').replace(/(\d),(\d)(?!\d|,\d)/g, '$1.$2').replace(/,/g, '');
+                    const nkHasYesRadio = Array.from(radios).some(r => /\byes\b|\btrue\b/i.test((getRadioLabel(r) || r.value || r.id || '').toLowerCase()));
+                    const nkHasNoRadio = Array.from(radios).some(r => /\bno\b|\bfalse\b/i.test((getRadioLabel(r) || r.value || r.id || '').toLowerCase()));
                     let hasBracketCovering4_2 = false;
                     if (expVal !== null && expVal >= 3.5 && expVal <= 5.5) {{
                         for (const r of radios) {{
-                            const lbl = (getRadioLabel(r) || '').toLowerCase().trim();
+                            const lbl = nkNormNum((getRadioLabel(r) || '').toLowerCase().trim());
                             const rm = lbl.match(/(\d+(?:\.\d+)?)\s*(?:lpa|lakhs?|lac|cr|years?|yrs?|months?|days?)?\s*(?:[-–—]|\bto\b|\s+)\s*(?:rs\.?|inr)?\s*(\d+(?:\.\d+)?)/i);
                             const mm = lbl.match(/(?:more\s+than|over|above|>|^\s*>\s*)\s*(\d+(?:\.\d+)?)/i) || lbl.match(/(\d+(?:\.\d+)?)\s*(?:\+|or\s+more|and\s+above|or\s+above)/i);
                             if (rm) {{
@@ -14099,7 +14164,12 @@ class SentinelAgent:
 
                     const scoreRadio = (label, radioEl) => {{
                         const cleanLabel = (label || '').toLowerCase().trim();
+                        const cleanLabelNorm = nkNormNum(cleanLabel);
                         const val = (radioEl.value || radioEl.id || '').toLowerCase().trim();
+                        const isFrontendOpt = /front[- ]?end|\bui\b|web\s*dev|javascript/i.test(qLower);
+                        const skillStackBonus = (isFrontendOpt && /\breact/i.test(cleanLabel))
+                            ? 12
+                            : ((/\b(?:react(?:js)?|java|spring|python|node\.?js|aws|kafka|microservices)\b/i.test(cleanLabel) && !/\bangular/i.test(cleanLabel) && !/\b(no experience|none|0 years|0 yrs|fresher)\b/i.test(cleanLabel)) ? 6 : 0);
                         
                         // Employment status & Notice period options matching (e.g. 30 Days of Notice)
                         const isEmpStatusQ = /current\s*employment\s*status|employment\s*status/i.test(qLower);
@@ -14136,6 +14206,10 @@ class SentinelAgent:
                         if (isLabelNo && isAnsNo) return 95;
                         if (isLabelYes && isAnsNo) return 0;
                         if (isLabelNo && isAnsYes) return 0;
+                        if (nkHasYesRadio && nkHasNoRadio && answerNumeric !== null && answerNumeric > 0 && !isAnsNo && !isTeamLeadQ && !/\d+\s*(?:[-–—]|\bto\b)\s*\d+/.test(cleanLabel)) {{
+                            if (isLabelYes) return 90;
+                            if (isLabelNo) return 0;
+                        }}
                         
                         // Dedicated Notice Period scoring for Naukri chatbot
                         const isNoticeQ = /notice\s*period|join\s*in|how\s*soon|joining/i.test(qLower);
@@ -14182,7 +14256,7 @@ class SentinelAgent:
                                 return 0;
                             }}
                             // 1. Direct range format: "X-Y", "X to Y", "X – Y", "X Y" (e.g. "3-5", "3 5", "4-5", "5-7", "7-9", "2-4 yrs")
-                            const rangeMatch = cleanLabel.match(/(\d+(?:\.\d+)?)\s*(?:lpa|lakhs?|lac|cr|years?|yrs?|months?|days?)?\s*(?:[-–]|\bto\b|\s+)\s*(?:rs\.?|inr)?\s*(\d+(?:\.\d+)?)/i);
+                            const rangeMatch = cleanLabelNorm.match(/(\d+(?:\.\d+)?)\s*(?:lpa|lakhs?|lac|cr|years?|yrs?|months?|days?)?\s*(?:[-–]|\bto\b|\s+)\s*(?:rs\.?|inr)?\s*(\d+(?:\.\d+)?)/i);
                             if (rangeMatch) {{
                                 const rMin = parseFloat(rangeMatch[1]);
                                 const rMax = parseFloat(rangeMatch[2]);
@@ -14197,20 +14271,20 @@ class SentinelAgent:
 
                                 if (testVal >= rMin && testVal <= rMax) {{
                                     const minBonus = (rMin === 4 || Math.floor(testVal) === rMin) ? 10 : 0;
-                                    return Math.max(88, 100 + minBonus - (rMax - rMin) - Math.abs(testVal - rMin));
+                                    return Math.min(115, Math.max(88, 100 + minBonus - (rMax - rMin) - Math.abs(testVal - rMin)) + skillStackBonus);
                                 }}
 
                                 if (testVal > rMax && !hasBracketCovering4_2) {{
                                     const diff = testVal - rMax;
                                     if (diff <= 2.0) {{
-                                        return Math.max(70, 92 - diff * 8);
+                                        return Math.min(115, Math.max(70, 92 - diff * 8) + skillStackBonus);
                                     }}
                                 }}
                                 return 0;
                             }}
                             
                             // 2. Upper bound: "< X", "Less than X", "Under X", "Below X" (e.g. "< 5", "Less than 5")
-                            const lessMatch = cleanLabel.match(/(?:less\s+than|under|fewer\s+than|below|<|^<\s*)\s*(\d+(?:\.\d+)?)/i);
+                            const lessMatch = cleanLabelNorm.match(/(?:less\s+than|under|fewer\s+than|below|<|^<\s*)\s*(\d+(?:\.\d+)?)/i);
                             if (lessMatch) {{
                                 const bound = parseFloat(lessMatch[1]);
                                 const testVal = (expVal >= 100000 && bound <= 150) ? (expVal / 100000) : expVal;
@@ -14218,19 +14292,19 @@ class SentinelAgent:
                                     return 0; // Candidate with 4.5 years strictly exceeds "< 4" or "<= 4"
                                 }}
                                 if (testVal < bound) {{
-                                    return Math.max(75, 88 - (bound - testVal));
+                                    return Math.max(75, 88 - (bound - testVal)) + skillStackBonus;
                                 }}
                                 return 0;
                             }}
                             
                             // 3. Lower bound: "> X", "More than X", "Above X", "Over X", "X+" (e.g. "> 5", "5+", "4+", "> 3")
-                            const moreMatch = cleanLabel.match(/(?:more\s+than|over|above|>|^\s*>\s*)\s*(\d+(?:\.\d+)?)/i) || cleanLabel.match(/(\d+(?:\.\d+)?)\s*(?:\+|or\s+more|and\s+above|or\s+above)/i);
+                            const moreMatch = cleanLabelNorm.match(/(?:more\s+than|over|above|>|^\s*>\s*)\s*(\d+(?:\.\d+)?)/i) || cleanLabelNorm.match(/(\d+(?:\.\d+)?)\s*(?:\+|or\s+more|and\s+above|or\s+above)/i);
                             if (moreMatch) {{
                                 const bound = parseFloat(moreMatch[1]);
                                 const testVal = (expVal >= 100000 && bound <= 150) ? (expVal / 100000) : expVal;
                                 if (testVal >= bound) {{
                                     const minBonus = (bound === 4) ? 10 : 0;
-                                    return Math.max(75, 95 + minBonus - (testVal - bound) * 2);
+                                    return Math.min(115, Math.max(75, 95 + minBonus - (testVal - bound) * 2) + skillStackBonus);
                                 }}
                                 return 0;
                             }}
@@ -14298,13 +14372,14 @@ class SentinelAgent:
                                 }}
                             }}
                             const ratingMatch = answerLower.match(/^(\d+(?:\.\d+)?)(?:\s*\/\s*(5|10))?$/);
-                            if (ratingMatch && /^(?:beginner|basic|novice|intermediate|proficient|competent|advanced|expert)$/.test(cleanLabel)) {{
+                            if (ratingMatch && (ratingMatch[2] || (parseFloat(ratingMatch[1]) !== 4 && parseFloat(ratingMatch[1]) !== 4.5))) {{
                                 const rawR = parseFloat(ratingMatch[1]);
                                 const norm10 = ratingMatch[2] === '5' ? rawR * 2 : rawR;
-                                if (norm10 >= 8 && /^(?:expert|advanced)$/.test(cleanLabel)) return 88;
-                                if (norm10 >= 5 && norm10 < 8 && /^(?:intermediate|proficient|competent)$/.test(cleanLabel)) return 88;
-                                if (norm10 < 5 && /^(?:beginner|basic|novice)$/.test(cleanLabel)) return 88;
+                                if (norm10 >= 8 && /\b(?:expert|advanced|design\s+and\s+build|production\s+ready|architect|lead)\b/.test(cleanLabel)) return 88;
+                                if (norm10 >= 5 && norm10 < 8 && /\b(?:intermediate|proficient|competent)\b/.test(cleanLabel)) return 88;
+                                if (norm10 < 5 && /\b(?:beginner|basic|novice)\b/.test(cleanLabel)) return 88;
                             }}
+                            if (skillStackBonus > 0) return 70 + skillStackBonus;
                         }}
                         
                         return 0;
@@ -14680,7 +14755,7 @@ class SentinelAgent:
                             let hasHigherCb = false;
                             if (answerNum >= 3.5 && answerNum <= 5.5) {{
                                 for (const info of cbInfos) {{
-                                    const lbl = info.lblLower;
+                                    const lbl = info.lblLower.replace(/(\d),(\d)(?!\d|,\d)/g, '$1.$2').replace(/,/g, '');
                                     const rm = lbl.match(/(\d+(?:\.\d+)?)\s*(?:[-–—]|\bto\b)\s*(\d+(?:\.\d+)?)/i);
                                     const mm = lbl.match(/(?:>|more\s+than|over|above|\+)\s*(\d+(?:\.\d+)?)/i) || lbl.match(/(\d+(?:\.\d+)?)\s*\+/i);
                                     if (rm) {{
@@ -14698,7 +14773,7 @@ class SentinelAgent:
                             
                             for (const info of cbInfos) {{
                                 if (info.lblLower.includes('skip') || isNegativeOption(info.lblLower)) continue;
-                                const lbl = info.lblLower;
+                                const lbl = info.lblLower.replace(/(\d),(\d)(?!\d|,\d)/g, '$1.$2').replace(/,/g, '');
                                 const rangeM = lbl.match(/(\d+(?:\.\d+)?)\s*(?:[-–—]|\bto\b)\s*(\d+(?:\.\d+)?)/i);
                                 const lessM = lbl.match(/(?:<|less\s+than|under|fewer\s+than|below|up\s+to)\s*(\d+(?:\.\d+)?)/i);
                                 const moreM = lbl.match(/(?:>|more\s+than|over|above|\+)\s*(\d+(?:\.\d+)?)/i) || lbl.match(/(\d+(?:\.\d+)?)\s*\+/i);
@@ -15443,7 +15518,7 @@ class SentinelAgent:
         try:
             # Check if there is an Easy Apply modal and a file input
             has_file_input = await page.evaluate("""() => {
-                const modal = document.querySelector('.jobs-easy-apply-modal, [data-test-modal], [role="dialog"]');
+                const modal = document.querySelector('.jobs-easy-apply-modal, [data-test-modal], [role="dialog"], [role="alertdialog"], div[aria-modal="true"], dialog, [data-testid="dialog"]');
                 if (!modal) return false;
                 // Check if already has a selected/uploaded resume
                 const existingDoc = modal.querySelector(
@@ -15471,6 +15546,8 @@ class SentinelAgent:
             file_input_selector = (
                 '.jobs-easy-apply-modal input[type="file"], '
                 '.jobs-document-upload-redesign__container input[type="file"], '
+                'dialog input[type="file"], '
+                '[data-testid="dialog"] input[type="file"], '
                 'input[type="file"]'
             )
             
@@ -15484,7 +15561,7 @@ class SentinelAgent:
 
             print("   📄 [Stage 3] Dispatching change/input events on file input.")
             await page.evaluate("""() => {
-                const modal = document.querySelector('.jobs-easy-apply-modal, [data-test-modal], [role="dialog"]');
+                const modal = document.querySelector('.jobs-easy-apply-modal, [data-test-modal], [role="dialog"], [role="alertdialog"], div[aria-modal="true"], dialog, [data-testid="dialog"]');
                 const fileInp = modal ? modal.querySelector('input[type="file"]') : document.querySelector('input[type="file"]');
                 if (fileInp) {
                     fileInp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -15496,7 +15573,7 @@ class SentinelAgent:
             # Stage 4: Verification
             resume_basename = os.path.basename(self.resume_file_path)
             verified = await page.evaluate("""(resumeBaseName) => {
-                const modal = document.querySelector('.jobs-easy-apply-modal, [data-test-modal], [role="dialog"]');
+                const modal = document.querySelector('.jobs-easy-apply-modal, [data-test-modal], [role="dialog"], [role="alertdialog"], div[aria-modal="true"], dialog, [data-testid="dialog"]');
                 if (!modal) return false;
                 const fileInp = modal.querySelector('input[type="file"]');
                 if (fileInp && fileInp.files && fileInp.files.length > 0) return true;
@@ -15531,37 +15608,47 @@ class SentinelAgent:
                     if (!el) return false;
                     const cls = (typeof el.className === 'string' ? el.className : (el.getAttribute && el.getAttribute('class')) || '').toLowerCase();
                     return cls.includes('msg-overlay') || cls.includes('msg-convo') || cls.includes('msg-form') || cls.includes('messaging') ||
-                           (el.closest && el.closest('.msg-overlay-container, .msg-overlay-list-bubble, [class*="msg-overlay"]') !== null);
+                           (el.closest && el.closest('.msg-overlay-container, .msg-overlay-list-bubble, .msg-overlay-conversation-bubble, [class*="msg-overlay"]') !== null);
                 };
+                const isJobListEl = (el) => !!(el && el.closest && el.closest('.jobs-search-results-list, .job-card-container, .scaffold-layout__list, [componentkey^="job-card-"]'));
+                const isVis = (el) => !!(el && (el.offsetParent !== null || el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0));
+                const modalSelector = '.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [class*="easy-apply-modal"], [data-test-modal], div[aria-modal="true"], dialog, [data-testid="dialog"]';
                 
                 // 1. Check for standard modal / dialog elements
-                const modals = Array.from(document.querySelectorAll('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [class*="easy-apply-modal"], [data-test-modal], div[aria-modal="true"], dialog'));
+                const modals = Array.from(document.querySelectorAll(modalSelector));
                 for (const m of modals) {
                     if (!m) continue;
-                    if (isMsg(m)) continue;
-                    if (m.offsetWidth > 0 || m.offsetHeight > 0 || m.getClientRects().length > 0) return true;
+                    if (isMsg(m) || m.getAttribute('data-sentinel-success-handled') === '1') continue;
+                    if (isVis(m)) return true;
                 }
                 
-                // 2. Check for "Apply to [Company]" header
+                // 2. Check for "Apply to [Company]" header outside background job cards/details
                 const headers = Array.from(document.querySelectorAll('h1, h2, h3, header, [data-test-modal-header], div'));
                 const hasApplyHeader = headers.some(el => {
-                    if (isMsg(el)) return false;
+                    if (isMsg(el) || isJobListEl(el)) return false;
+                    if (el.closest && el.closest('[data-sdui-screen*="SemanticJobDetails"]')) return false;
                     const t = (el.innerText || '').trim().toLowerCase();
-                    return (t.startsWith('apply to ') || t === 'apply to') && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0);
+                    return (t.startsWith('apply to ') || t === 'apply to') && isVis(el);
                 });
                 if (hasApplyHeader) return true;
                 
                 // 3. Check for Easy Apply specific form elements / containers
                 const formEl = document.querySelector('.jobs-easy-apply-content, .jobs-document-upload-redesign, .jobs-easy-apply-form-section, .jobs-easy-apply-modal__content, [data-test-form-builder-select-form-component]');
-                if (formEl && (formEl.offsetWidth > 0 || formEl.offsetHeight > 0 || formEl.getClientRects().length > 0)) return true;
+                if (formEl && isVis(formEl)) return true;
                 
                 // 4. Check for Easy Apply action buttons (Next, Review, Submit)
                 const actionBtn = document.querySelector('button[data-easy-apply-next-button], button[data-live-test-easy-apply-next-button], button[data-live-test-easy-apply-review-button], button[aria-label*="next step" i], button[aria-label*="Review your application" i], button[aria-label*="Submit application" i]');
-                if (actionBtn && (actionBtn.offsetParent !== null || actionBtn.offsetWidth > 0 || actionBtn.offsetHeight > 0)) return true;
+                if (actionBtn && isVis(actionBtn)) return true;
                 
-                // 5. Check for modal close / dismiss button outside messaging
-                const closeBtn = document.querySelector('button[aria-label*="Dismiss" i], button[aria-label*="dismiss" i], button[data-test-modal-close-btn], .artdeco-modal__dismiss');
-                if (closeBtn && !isMsg(closeBtn) && (closeBtn.offsetParent !== null || closeBtn.offsetWidth > 0 || closeBtn.offsetHeight > 0)) return true;
+                // 5. Check for modal close / dismiss button strictly inside a modal/overlay (never job-card Dismiss buttons)
+                const closeBtns = document.querySelectorAll('button[aria-label*="Dismiss" i], button[aria-label*="dismiss" i], button[data-test-modal-close-btn], .artdeco-modal__dismiss');
+                for (const closeBtn of closeBtns) {
+                    if (!isVis(closeBtn) || isMsg(closeBtn) || isJobListEl(closeBtn)) continue;
+                    const aria = (closeBtn.getAttribute('aria-label') || '').trim().toLowerCase();
+                    const insideDialog = !!(closeBtn.closest && closeBtn.closest(modalSelector));
+                    if (!insideDialog && aria.endsWith(' job') && !closeBtn.matches('[data-test-modal-close-btn], .artdeco-modal__dismiss')) continue;
+                    if (insideDialog || closeBtn.matches('[data-test-modal-close-btn], .artdeco-modal__dismiss')) return true;
+                }
                 
                 return false;
             }""")
@@ -15586,6 +15673,58 @@ class SentinelAgent:
             print(f"   ⚠️ Stuck modal QA audit warning: {e}")
             return 0
 
+    async def _cleanup_linkedin_post_submit_dialog(self) -> None:
+        """Record the active submitted job ID and close/remove any lingering SDUI success dialog."""
+        if not self._page:
+            return
+        try:
+            await self._page.evaluate("""() => {
+                if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
+                const urlParams = new URLSearchParams(window.location.search);
+                let currentJobId = urlParams.get('currentJobId');
+                if (!currentJobId) {
+                    const pathMatch = (window.location.pathname || '').match(/\\/jobs\\/view\\/(\\d+)/);
+                    if (pathMatch) currentJobId = pathMatch[1];
+                }
+                if (!currentJobId) {
+                    const activeCard = document.querySelector(
+                        '.jobs-search-results-list__list-item--active [data-job-id], ' +
+                        '[aria-current="true"] [data-job-id], ' +
+                        '.job-card-list__list-item--active [data-job-id], ' +
+                        '.active [data-job-id], ' +
+                        '[aria-current="true"][componentkey^="job-card-component-ref-"], ' +
+                        '[aria-current="page"][componentkey^="job-card-component-ref-"]'
+                    );
+                    if (activeCard) {
+                        currentJobId = activeCard.getAttribute('data-job-id') ||
+                                       activeCard.getAttribute('data-occludable-job-id') ||
+                                       (activeCard.getAttribute('componentkey') || '').replace(/^job-card-component-ref-/, '') || null;
+                    }
+                }
+                if (currentJobId) {
+                    window.__skippedJobIds.add(currentJobId);
+                }
+                const successBtns = Array.from(document.querySelectorAll('button')).filter(b => {
+                    const t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
+                    return t === 'done' || t === 'dismiss' || t === 'close';
+                });
+                for (const b of successBtns) {
+                    if (b.closest('.jobs-search-results-list, .job-card-container, [componentkey^="job-card-"]')) continue;
+                    const parentDialog = b.closest('.artdeco-modal, [role="dialog"], [role="alertdialog"], dialog, [data-testid="dialog"], [class*="modal"]');
+                    if (parentDialog && !(parentDialog.className || '').includes('msg-')) {
+                        try {
+                            parentDialog.setAttribute('data-sentinel-success-handled', '1');
+                            b.click();
+                            if (typeof parentDialog.close === 'function') parentDialog.close();
+                            if (parentDialog.parentNode) parentDialog.remove();
+                        } catch(e) {}
+                    }
+                }
+                document.querySelectorAll('.artdeco-modal-overlay').forEach(o => { try { o.remove(); } catch(e) {} });
+            }""")
+        except Exception:
+            pass
+
     async def _close_linkedin_modal(self) -> bool:
         """
         Close the LinkedIn Easy Apply modal with a two-step close:
@@ -15607,9 +15746,11 @@ class SentinelAgent:
 
             # Step 0: Check if this is a post-submit success card ("Application submitted" / "Done")
             step0 = await self._page.evaluate("""() => {
-                const modals = Array.from(document.querySelectorAll('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [data-test-modal]'));
+                const isMsg = (el) => !!(el && (((typeof el.className === 'string' ? el.className : '').toLowerCase().includes('msg-')) || (el.closest && el.closest('.msg-overlay-container, .msg-overlay-list-bubble, .msg-overlay-conversation-bubble'))));
+                const isVis = (el) => !!(el && (el.offsetParent !== null || el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0));
+                const modals = Array.from(document.querySelectorAll('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [data-test-modal], div[aria-modal="true"], dialog, [data-testid="dialog"]'));
                 for (const m of modals) {
-                    if (!m || (m.offsetParent === null && m.offsetWidth === 0 && m.offsetHeight === 0)) continue;
+                    if (!m || !isVis(m) || isMsg(m)) continue;
                     const text = (m.innerText || '').toLowerCase();
                     if (text.includes('application submitted') || text.includes('application was sent') || text.includes('your application was sent') || text.includes('application sent')) {
                         const btns = Array.from(m.querySelectorAll('button'));
@@ -15618,7 +15759,10 @@ class SentinelAgent:
                             return t === 'done' || t.includes('done') || t === 'dismiss' || t === 'close';
                         }) || m.querySelector('button');
                         if (doneBtn) {
+                            m.setAttribute('data-sentinel-success-handled', '1');
                             doneBtn.click();
+                            try { if (typeof m.close === 'function') m.close(); } catch (e) {}
+                            setTimeout(() => { try { if (m.parentNode) m.remove(); } catch (e) {} }, 150);
                             return 'DONE_CLICKED';
                         }
                     }
@@ -15632,8 +15776,10 @@ class SentinelAgent:
             else:
                 self._last_modal_closed_was_success = False
 
-            # Step 1: Click the dismiss/close (X) button with full pointer/mouse dispatch
+            # Step 1: Click the dismiss/close (X) button strictly inside open non-messaging modals
             step1 = await self._page.evaluate("""() => {
+                const isMsg = (el) => !!(el && (((typeof el.className === 'string' ? el.className : '').toLowerCase().includes('msg-')) || (el.closest && el.closest('.msg-overlay-container, .msg-overlay-list-bubble, .msg-overlay-conversation-bubble'))));
+                const isVis = (el) => !!(el && (el.offsetParent !== null || el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0));
                 const dispatchFullClick = (btn) => {
                     try {
                         btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
@@ -15643,6 +15789,21 @@ class SentinelAgent:
                     } catch (e) {}
                     btn.click();
                 };
+                const openDialogs = Array.from(document.querySelectorAll('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [data-test-modal], div[aria-modal="true"], dialog, [data-testid="dialog"]'))
+                    .filter(m => isVis(m) && !isMsg(m));
+
+                // If a Discard confirmation modal is already visible, do not click Dismiss (X),
+                // because clicking (X) on "Save this application?" cancels Discard and keeps Easy Apply open.
+                const hasVisibleDiscard = openDialogs.some(d =>
+                    Array.from(d.querySelectorAll('button')).some(b => {
+                        const t = (b.innerText || b.textContent || '').trim().toLowerCase();
+                        return isVis(b) && (t === 'discard' || t === 'discard application' || t.includes('discard application'));
+                    })
+                );
+                if (hasVisibleDiscard) {
+                    return 'DISCARD_ALREADY_OPEN';
+                }
+
                 const closeSelectors = [
                     'button[aria-label*="Dismiss" i]',
                     'button[aria-label*="dismiss" i]',
@@ -15654,11 +15815,16 @@ class SentinelAgent:
                     '.artdeco-button--circle[aria-label]',
                     'button[aria-label*="Discard" i]'
                 ];
-                for (let sel of closeSelectors) {
-                    const btn = document.querySelector(sel);
-                    if (btn && (btn.offsetParent !== null || btn.offsetWidth > 0)) {
-                        dispatchFullClick(btn);
-                        return 'CLICKED';
+                for (let i = openDialogs.length - 1; i >= 0; i--) {
+                    const dlg = openDialogs[i];
+                    for (const sel of closeSelectors) {
+                        for (const btn of dlg.querySelectorAll(sel)) {
+                            if (btn.closest('.jobs-search-results-list, .job-card-container, [componentkey^="job-card-"]')) continue;
+                            if (isVis(btn)) {
+                                dispatchFullClick(btn);
+                                return 'CLICKED';
+                            }
+                        }
                     }
                 }
                 return 'NO_CLOSE_BTN';
@@ -15666,10 +15832,13 @@ class SentinelAgent:
             if step1 == 'NO_CLOSE_BTN':
                 # Maybe already closed, or a Discard dialog is already open
                 pass
-            await asyncio.sleep(1)
+            if step1 != 'DISCARD_ALREADY_OPEN':
+                await asyncio.sleep(1)
             
             # Step 2: Click the "Discard application" confirmation button (appears after step 1)
             step2 = await self._page.evaluate("""() => {
+                const isMsg = (el) => !!(el && (((typeof el.className === 'string' ? el.className : '').toLowerCase().includes('msg-')) || (el.closest && el.closest('.msg-overlay-container, .msg-overlay-list-bubble, .msg-overlay-conversation-bubble'))));
+                const isVis = (el) => !!(el && (el.offsetParent !== null || el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0));
                 const dispatchFullClick = (btn) => {
                     try {
                         btn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
@@ -15679,6 +15848,8 @@ class SentinelAgent:
                     } catch (e) {}
                     btn.click();
                 };
+                const openDialogs = Array.from(document.querySelectorAll('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [data-test-modal], div[aria-modal="true"], dialog, [data-testid="dialog"]'))
+                    .filter(m => isVis(m) && !isMsg(m));
                 const discardSelectors = [
                     'button[data-control-name="discard_application_confirm_btn"]',
                     'button[data-test-dialog-secondary-btn]',
@@ -15686,29 +15857,32 @@ class SentinelAgent:
                     'button[data-live-test-easy-apply-discard-button]',
                     'button[data-test-easy-apply-discard-button]'
                 ];
-                for (const sel of discardSelectors) {
-                    const btn = document.querySelector(sel);
-                    if (btn && (btn.offsetParent !== null || btn.offsetWidth > 0)) {
-                        dispatchFullClick(btn);
-                        return 'DISCARDED';
+                for (let i = openDialogs.length - 1; i >= 0; i--) {
+                    const dlg = openDialogs[i];
+                    for (const sel of discardSelectors) {
+                        const btn = dlg.querySelector(sel);
+                        const btnTxt = btn ? (btn.innerText || btn.textContent || '').trim().toLowerCase() : '';
+                        if (btn && isVis(btn) && !btnTxt.includes('save') && !btnTxt.includes('cancel')) {
+                            dispatchFullClick(btn);
+                            return 'DISCARDED';
+                        }
                     }
-                }
-                const buttons = document.querySelectorAll('button');
-                for (const btn of buttons) {
-                    const text = (btn.innerText || btn.textContent || '').trim().toLowerCase();
-                    if ((text === 'discard' || text === 'discard application' || text.includes('discard application')) && (btn.offsetParent !== null || btn.offsetWidth > 0)) {
-                        dispatchFullClick(btn);
-                        return 'DISCARDED';
+                    for (const btn of dlg.querySelectorAll('button')) {
+                        const text = (btn.innerText || btn.textContent || '').trim().toLowerCase();
+                        if ((text === 'discard' || text === 'discard application' || text.includes('discard application')) && isVis(btn)) {
+                            dispatchFullClick(btn);
+                            return 'DISCARDED';
+                        }
                     }
                 }
                 return 'NO_DISCARD_BTN';
             }""")
             await asyncio.sleep(1)
             
-            # Step 2.5: Clean up stale componentkey elements to prevent false modal detection
+            # Step 2.5: Clean up stale componentkey elements ONLY inside open dialogs (never sidebar job cards)
             try:
                 await self._page.evaluate("""() => {
-                    const el = document.querySelector('[componentkey]');
+                    const el = document.querySelector('dialog [componentkey], [data-testid="dialog"] [componentkey], [role="dialog"] [componentkey], .artdeco-modal [componentkey]');
                     if (el && !el.querySelector('svg[role="progressbar"]')) {
                         el.removeAttribute('componentkey');
                     }
@@ -15718,13 +15892,14 @@ class SentinelAgent:
             
             # Step 3: Verify modal is actually closed using modern LinkedIn selectors
             modal_still_open = await self._page.evaluate("""() => {
-                const modals = Array.from(document.querySelectorAll('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [data-test-modal]'));
+                const isMsg = (el) => !!(el && (((typeof el.className === 'string' ? el.className : '').toLowerCase().includes('msg-')) || (el.closest && el.closest('.msg-overlay-container, .msg-overlay-list-bubble, .msg-overlay-conversation-bubble'))));
+                const isVis = (el) => !!(el && (el.offsetParent !== null || el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0));
+                const modals = Array.from(document.querySelectorAll('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [data-test-modal], div[aria-modal="true"], dialog, [data-testid="dialog"]'));
                 const activeModal = modals.find(m => {
-                    if (m.offsetParent === null && m.offsetWidth === 0 && m.offsetHeight === 0) return false;
-                    if (m.classList.contains('msg-overlay-conversation-bubble') || m.closest('.msg-overlay-list-bubble')) return false;
+                    if (!isVis(m) || isMsg(m) || m.getAttribute('data-sentinel-success-handled') === '1') return false;
                     const text = (m.innerText || '').toLowerCase();
-                    if (text.includes('easy apply') || text.includes('discard') || text.includes('application')) return true;
-                    return m.classList.contains('artdeco-modal') || m.classList.contains('jobs-easy-apply-modal');
+                    if (text.includes('easy apply') || text.includes('discard') || text.includes('save this application') || text.includes('application') || text.includes('apply to')) return true;
+                    return m.classList.contains('artdeco-modal') || m.classList.contains('jobs-easy-apply-modal') || m.hasAttribute('data-test-modal') || (m.tagName === 'DIALOG' && m.hasAttribute('open')) || m.getAttribute('data-testid') === 'dialog';
                 });
                 return !!activeModal;
             }""")
@@ -15735,9 +15910,11 @@ class SentinelAgent:
 
             # Step 4: Force-cleanup if modal still visible after clicks
             await self._page.evaluate("""() => {
-                const modals = document.querySelectorAll('.artdeco-modal, .artdeco-modal-overlay, .jobs-easy-apply-modal, [data-test-modal]');
+                const isMsg = (el) => !!(el && (((typeof el.className === 'string' ? el.className : '').toLowerCase().includes('msg-')) || (el.closest && el.closest('.msg-overlay-container, .msg-overlay-list-bubble, .msg-overlay-conversation-bubble'))));
+                const modals = document.querySelectorAll('.artdeco-modal, .artdeco-modal-overlay, .jobs-easy-apply-modal, [data-test-modal], [role="dialog"], [role="alertdialog"], div[aria-modal="true"], dialog, [data-testid="dialog"]');
                 modals.forEach(m => {
-                    if (!m.classList.contains('msg-overlay-conversation-bubble') && !m.closest('.msg-overlay-list-bubble')) {
+                    if (!isMsg(m)) {
+                        try { if (typeof m.close === 'function') m.close(); } catch (e) {}
                         m.remove();
                     }
                 });
@@ -15749,6 +15926,68 @@ class SentinelAgent:
         except Exception as e:
             print(f"⚠️ _close_linkedin_modal error: {e}")
             return False
+
+    def _linkedin_page_job_id(self) -> str:
+        """Best-effort resolution of the LinkedIn job id currently in the URL.
+
+        Handles both the search-results page (`?currentJobId=<id>`) and the
+        standalone job view page (`/jobs/view/<id>/...`). The latter is what
+        Playwright usually lands on for direct Easy Apply, and its job id is
+        NOT exposed as a `currentJobId` query param — which is why the
+        applied-job skip list used to miss it.
+        """
+        try:
+            url = self._page.url if self._page else ""
+        except Exception:
+            url = ""
+        if not url:
+            return ""
+        try:
+            from urllib.parse import urlparse, parse_qs
+            parsed = urlparse(url)
+            cid = (parse_qs(parsed.query).get('currentJobId') or [''])[0]
+            if cid:
+                return str(cid).split(':')[-1].strip()
+        except Exception:
+            pass
+        m = re.search(r'/jobs/view/(\d+)', url)
+        return m.group(1) if m else ""
+
+    def _count_linkedin_success(self, source: str = "") -> bool:
+        """Increment the LinkedIn application counter at most once per job.
+
+        After a real submit, LinkedIn can keep surfacing the post-submit success
+        screen across subsequent loop iterations (the active-job highlight is
+        gone, but the success card/DOM lingers and gets re-detected). Counting by
+        resolved job id makes the counter robust to those repeats — a stale
+        success for an already-counted job is ignored instead of inflating the
+        total. Returns True when a genuinely new application was counted.
+        """
+        job_id = self._linkedin_page_job_id()
+        if job_id:
+            self._linkedin_active_job_id = job_id
+        last_id = getattr(self, '_linkedin_last_counted_job_id', '') or ""
+        if job_id and last_id:
+            # Identity comes from the LIVE url only — never from a cached id,
+            # so moving to a new job can't be suppressed by a stale one.
+            already_counted = (job_id == last_id)
+        elif job_id:
+            already_counted = False
+        else:
+            # Without a usable job id, fall back to the boolean guard so a
+            # single success screen still can't be counted twice in a row.
+            already_counted = bool(getattr(self, '_linkedin_suppress_duplicate_success', False))
+
+        if already_counted:
+            print(f"ℹ️ Ignoring duplicate LinkedIn success for job {job_id or 'unknown'} (source: {source or 'n/a'}).")
+            return False
+
+        self.linkedin_applications += 1
+        self._linkedin_suppress_duplicate_success = True
+        if job_id:
+            self._linkedin_last_counted_job_id = job_id
+        self.metrics['applications_submitted'] = self.linkedin_applications
+        return True
 
     async def _select_next_job_card(self) -> str:
         """
@@ -15779,13 +16018,18 @@ class SentinelAgent:
                 const currentUrlParams = new URLSearchParams(window.location.search);
                 let activeJobId = currentUrlParams.get('currentJobId');
                 if (!activeJobId) {
+                    const pathMatch = (window.location.pathname || '').match(/\\/jobs\\/view\\/(\\d+)/);
+                    if (pathMatch) activeJobId = pathMatch[1];
+                }
+                if (!activeJobId) {
                     const activeCard = document.querySelector('.jobs-search-results-list__list-item--active [data-job-id]') ||
                                       document.querySelector('[aria-current="true"] [data-job-id]') ||
                                       document.querySelector('.job-card-list__list-item--active [data-job-id]') ||
                                       document.querySelector('.active [data-job-id]') ||
-                                      document.querySelector('[data-occludable-job-id].jobs-search-results-list__list-item--active');
+                                      document.querySelector('[data-occludable-job-id].jobs-search-results-list__list-item--active') ||
+                                      document.querySelector('[aria-current="true"][componentkey^="job-card-component-ref-"], [aria-current="page"][componentkey^="job-card-component-ref-"]');
                     if (activeCard) {
-                        activeJobId = activeCard.getAttribute('data-job-id') || activeCard.getAttribute('data-occludable-job-id');
+                        activeJobId = activeCard.getAttribute('data-job-id') || activeCard.getAttribute('data-occludable-job-id') || (activeCard.getAttribute('componentkey') || '').replace(/^job-card-component-ref-/, '') || null;
                     }
                 }
                 if (activeJobId) {
@@ -15793,9 +16037,14 @@ class SentinelAgent:
                     window.__skippedJobIds.add(activeJobId);
                     window.__SENTINEL_DEBUG__&&console.log('Marked job as skipped in _select_next_job_card:', activeJobId);
                 }
-                // Force-remove all modal and overlay elements from DOM
-                const modals = document.querySelectorAll('.artdeco-modal, .artdeco-modal-overlay, .jobs-easy-apply-modal, [data-test-modal]');
-                modals.forEach(m => m.remove());
+                // Force-remove all non-messaging modal and overlay elements from DOM
+                const modals = document.querySelectorAll('.artdeco-modal, .artdeco-modal-overlay, .jobs-easy-apply-modal, [data-test-modal], [role="dialog"], [role="alertdialog"], div[aria-modal="true"], dialog, [data-testid="dialog"]');
+                modals.forEach(m => {
+                    const cls = (typeof m.className === 'string' ? m.className : '').toLowerCase();
+                    if (cls.includes('msg-overlay') || m.closest('.msg-overlay-list-bubble, .msg-overlay-container, .msg-overlay-conversation-bubble')) return;
+                    try { if (typeof m.close === 'function') m.close(); } catch (e) {}
+                    m.remove();
+                });
                 document.querySelectorAll('.artdeco-modal-overlay').forEach(o => o.remove());
                 return activeJobId || 'CLEANED';
             }""")
@@ -16328,9 +16577,9 @@ class SentinelAgent:
                         
                         if (isSalaryCat || isSalaryKey) {
                             const isVariableOrEquity = /variable|bonus|rsu|option|stock|equity|esop|unvested/i.test(kLower) && !/no\\s+variable|without\\s+variable|excluding\\s+variable|zero\\s+variable|not\\s+variable|fixed.*no\\s+variable/i.test(kLower);
-                            // Compound "fixed + variable breakdown" questions must keep the
-                            // breakdown answer; only pure variable/equity questions are zero.
-                            const isBreakdownQ = /details|breakup|break-up|split|component|including\\s+fixed|fixed.*(?:and|\\+).*variable/i.test(kLower);
+                            // Compound "fixed + variable breakdown" and "total compensation (base plus variable)"
+                            // questions must not collapse to '0'.
+                            const isBreakdownQ = /details|breakup|break-up|split|component|including\\s+fixed|fixed.*(?:and|\\+).*variable|total\\s+(?:yearly\\s+|annual\\s+)?(?:gross\\s+)?(?:compensation|ctc|salary)|gross\\s+total|(?:base|fixed)\\s*(?:\\+|\\band\\b|\\bplus\\b)\\s*(?:any\\s+)?variable/i.test(kLower);
                             if (isVariableOrEquity && !isBreakdownQ) {
                                 KNOWN_PATTERNS[k] = '0';
                             }
@@ -16338,6 +16587,28 @@ class SentinelAgent:
                             else if ((kLower.includes('current') && kLower.includes('expected')) ||
                                 kLower.includes('current and expected') || kLower.includes('current & expected')) {
                                 KNOWN_PATTERNS[k] = 'Current: 2300000, Expected: 3000000';
+                            }
+                            // Foreign currencies (GBP / EUR / USD) before INR defaults
+                            else if (/\\bgbp\\b|\\bpounds?\\b|£/i.test(kLower)) {
+                                if (kLower.includes('monthly') || kLower.includes('per month')) {
+                                    KNOWN_PATTERNS[k] = /expect(?:ed|ing|ations?)?|desired|asking|ectc/i.test(kLower) ? '6250' : '4500';
+                                } else {
+                                    KNOWN_PATTERNS[k] = /expect(?:ed|ing|ations?)?|desired|asking|ectc/i.test(kLower) ? '75000' : '55000';
+                                }
+                            }
+                            else if (/\\beur\\b|\\beuros?\\b|€/i.test(kLower)) {
+                                if (kLower.includes('monthly') || kLower.includes('per month')) {
+                                    KNOWN_PATTERNS[k] = /expect(?:ed|ing|ations?)?|desired|asking|ectc/i.test(kLower) ? '7100' : '5400';
+                                } else {
+                                    KNOWN_PATTERNS[k] = /expect(?:ed|ing|ations?)?|desired|asking|ectc/i.test(kLower) ? '85000' : '65000';
+                                }
+                            }
+                            else if (/\\busd\\b|\\bdollars?|\\$/i.test(kLower)) {
+                                if (kLower.includes('monthly') || kLower.includes('per month')) {
+                                    KNOWN_PATTERNS[k] = /expect(?:ed|ing|ations?)?|desired|asking|ectc/i.test(kLower) ? '5000' : '3500';
+                                } else {
+                                    KNOWN_PATTERNS[k] = /expect(?:ed|ing|ations?)?|desired|asking|ectc/i.test(kLower) ? '60000' : '40000';
+                                }
                             }
                             // Monthly salary questions
                             else if (kLower.includes('monthly') || kLower.includes('per month')) {
@@ -16642,6 +16913,7 @@ class SentinelAgent:
                         const quantity = /(?:how\\s+many|how\\s+much|number\\s+of|total|years?|yrs?|yoe|months?)/.test(qLower);
                         const experiencePhrase = /(?:exp|expr|experience)/.test(qLower);
                         if (!quantity && !experiencePhrase) return false;
+                        if (!quantity && /(?:rate\\s+(?:your|yourself)|self[- ]?rat|rating|on\\s+a\\s+scale|proficiency\\s+(?:level|with|in))/.test(qLower)) return false;
                         const yesNoShape = /^(do|does|have|has|are|is|can|will|would|did|should)\\b/.test(qLower.trim());
                         if (yesNoShape && !/(?:how\\s+many|how\\s+much|number\\s+of|years?|yrs?|yoe|months?)/.test(qLower)) return false;
                         // Compound questions ("... experience in CI/CD? Have you worked with ...?") are descriptive, not years.
@@ -16689,6 +16961,7 @@ class SentinelAgent:
                         return formatSkillYears(chosen[1]);
                     };
                     const evalExpGate = () => {
+                        if (/18\\s*years|years\\s*of\\s*age|age\\s*of\\s*18|at\\s*least\\s*18|legal\\s*age/i.test(qLower)) return null;
                         const reqs = [];
                         let m;
                         const rangeRe = /(\\d+(?:\\.\\d+)?)\\s*(?:-|–|—|to)\\s*(\\d+(?:\\.\\d+)?)\\s*\\+?\\s*(?:years?|yrs?)\\b/g;
@@ -16736,6 +17009,15 @@ class SentinelAgent:
                     if (/(?:scale|rating|rate\\s+yourself|out\\s+of)\\s*(?:of\\s*)?\\(?\\s*0\\s*[-–—to]+\\s*5/.test(qLower) || qLower.includes('(0-5)') || qLower.includes('0 to 5')) {
                         const aiTopics = /ai\\s*agent|agentic|\\bllm|genai|generative\\s+ai|machine\\s+learning|ai\\/ml|evals|langchain/.test(qLower);
                         return aiTopics ? '3' : '4';
+                    }
+                    if (/thank\\s+you\\s+for\\s+your\\s+responses?|your\\s+responses?\\s+(?:have|has)\\s+been\\s+recorded/i.test(qLower)) {
+                        return '';
+                    }
+                    if (/18\\s*years|years\\s*of\\s*age|age\\s*of\\s*18|at\\s*least\\s*18|legal\\s*age/i.test(qLower)) {
+                        return 'Yes';
+                    }
+                    if ((/(?:linkedin\\s+or\\s+microsoft|microsoft\\s+or\\s+linkedin|user@linkedin|user@microsoft)/i.test(qLower) && /(?:full\\s*email|email\\s*address|last\\s*date\\s*of\\s*employment|if\\s*applicable|previously\\s*worked)/i.test(qLower)) || (/\\blinkedin\\b/i.test(qLower) && /(?:last\\s*date\\s*of\\s*employment|full\\s*email)/i.test(qLower))) {
+                        return 'N/A';
                     }
                     const expGateAnswer = evalExpGate();
                     if (expGateAnswer) return expGateAnswer;
@@ -16905,7 +17187,7 @@ class SentinelAgent:
                             if (keyLower === 'years' && (qLower.includes('salary') || qLower.includes('ctc') || qLower.includes('pay') || qLower.includes('inr'))) continue;
                             if (keyLower === 'no' && qLower.length > 20 && !qLower.includes('non-') && !qLower.includes('notice')) continue;
                             if (keyLower === 'ember' && (qLower.includes('september') || qLower.includes('november') || qLower.includes('december'))) continue;
-                            if (keyLower === 'email' && (qLower.includes('email me') || qLower.includes('send') || qLower.includes('receive') || qLower.includes('newsletter') || qLower.includes('updates') || qLower.length > 25)) continue;
+                            if (keyLower === 'email' && (qLower.includes('email me') || qLower.includes('send') || qLower.includes('receive') || qLower.includes('newsletter') || qLower.includes('updates') || qLower.includes('linkedin or microsoft') || qLower.includes('microsoft or linkedin') || qLower.includes('user@linkedin') || qLower.length > 25)) continue;
                             if (EXACT_MATCH_KEYS.has(keyLower)) continue;
                             const patternData = (typeof KNOWN_PATTERNS_WITH_DEFAULTS !== 'undefined') ? KNOWN_PATTERNS_WITH_DEFAULTS[keyLower] : null;
                             if (patternData && patternData.requires_exact_match) continue;
@@ -17130,8 +17412,14 @@ class SentinelAgent:
                             // Smart salary handling: check for range, variable, monthly, LPA, expected keywords
                             if (/range/i.test(qLower)) {
                                 bestMatch = '28-32 LPA';
-                            } else if (/(?:total|current|expected|\\bannual\\b|\\bmention\\b).*(?:fixed\\s*(?:\\+|and|plus)\\s*variable|base\\s*(?:\\+|and|plus)\\s*(?:any\\s*)?variable)|(?:fixed\\s*(?:\\+|and|plus)\\s*variable|base\\s*(?:\\+|and|plus)\\s*(?:any\\s*)?variable)|total.*(?:ctc|salary|compensation|package|remuneration)|expected.*(?:total|gross).*compensation/i.test(qLower)) {
-                                bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '3000000' : '2300000';
+                            } else if (/(?:total|current|expected|\\bannual\\b|\\bmention\\b).*(?:fixed\\s*(?:\\+|and|plus)\\s*variable|base\\s*(?:\\+|and|plus)\\s*(?:any\\s*)?variable)|(?:fixed\\s*(?:\\+|and|plus)\\s*variable|base\\s*(?:\\+|and|plus)\\s*(?:any\\s*)?variable)|total\\s+(?:yearly\\s+|annual\\s+)?(?:gross\\s+)?(?:ctc|salary|compensation|package|remuneration)|gross\\s+total.*compensation|expected.*(?:total|gross).*compensation/i.test(qLower)) {
+                                if (/\\bgbp\\b|\\bpounds?\\b|£/i.test(qLower)) {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '75000' : '55000';
+                                } else if (/\\beur\\b|\\beuros?\\b|€/i.test(qLower)) {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '85000' : '65000';
+                                } else {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '3000000' : '2300000';
+                                }
                             } else if (/variable|bonus|rsu|option|stock|equity|esop|unvested/i.test(qLower) && !/no\\s+variable|without\\s+variable|excluding\\s+variable|zero\\s+variable|not\\s+variable|fixed.*no\\s+variable/i.test(qLower)) {
                                 if (/breakup|details|break-up|split|component|including fixed/i.test(qLower)) {
                                     bestMatch = 'Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)';
@@ -17139,6 +17427,18 @@ class SentinelAgent:
                                     bestMatch = /in\\s*lpa|lacs?|lakhs?/i.test(qLower) ? '23' : '2300000';
                                 } else {
                                     bestMatch = '0';
+                                }
+                            } else if (/\\bgbp\\b|\\bpounds?\\b|£/i.test(qLower)) {
+                                if (/monthly|per month/i.test(qLower)) {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '6250' : '4500';
+                                } else {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '75000' : '55000';
+                                }
+                            } else if (/\\beur\\b|\\beuros?\\b|€/i.test(qLower)) {
+                                if (/monthly|per month/i.test(qLower)) {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '7100' : '5400';
+                                } else {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '85000' : '65000';
                                 }
                             } else if (/usd|dollar|\\$/i.test(qLower)) {
                                 if (/monthly|per month/i.test(qLower)) {
@@ -17234,9 +17534,15 @@ class SentinelAgent:
                                 bestMatch = resolveDynamic('__DYNAMIC_LWD__');
                             }
                         } else if (isSalaryQ && !isCompanyOrPayroll) {
-                            // Smart salary handling: check for variable, monthly, LPA, expected keywords
-                            if (/total.*(?:fixed\\s*(?:\\+|and|plus)\\s*variable|base\\s*(?:\\+|and|plus)\\s*(?:any\\s*)?variable|ctc|salary|compensation|package|remuneration)|expected.*(?:total|gross).*compensation/i.test(qLower)) {
-                                bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '3000000' : '2300000';
+                            // Smart salary handling: check for total comp, variable, foreign currency, monthly, LPA, expected keywords
+                            if (/total\\s+(?:yearly\\s+|annual\\s+)?(?:gross\\s+)?(?:fixed\\s*(?:\\+|and|plus)\\s*variable|base\\s*(?:\\+|and|plus)\\s*(?:any\\s*)?variable|ctc|salary|compensation|package|remuneration)|(?:base|fixed)\\s*(?:\\+|and|plus)\\s*(?:any\\s+)?variable|gross\\s+total.*compensation|expected.*(?:total|gross).*compensation/i.test(qLower)) {
+                                if (/\\bgbp\\b|\\bpounds?\\b|£/i.test(qLower)) {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '75000' : '55000';
+                                } else if (/\\beur\\b|\\beuros?\\b|€/i.test(qLower)) {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '85000' : '65000';
+                                } else {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '3000000' : '2300000';
+                                }
                             } else if (/variable|bonus|rsu|option|stock|equity|esop|unvested/i.test(qLower) && !/no\\s+variable|without\\s+variable|excluding\\s+variable|zero\\s+variable|not\\s+variable|fixed.*no\\s+variable/i.test(qLower)) {
                                 if (/breakup|details|break-up|split|component|including fixed/i.test(qLower)) {
                                     bestMatch = 'Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)';
@@ -17244,6 +17550,18 @@ class SentinelAgent:
                                     bestMatch = /in\\s*lpa|lacs?|lakhs?/i.test(qLower) ? '23' : '2300000';
                                 } else {
                                     bestMatch = '0';
+                                }
+                            } else if (/\\bgbp\\b|\\bpounds?\\b|£/i.test(qLower)) {
+                                if (/monthly|per month/i.test(qLower)) {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '6250' : '4500';
+                                } else {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '75000' : '55000';
+                                }
+                            } else if (/\\beur\\b|\\beuros?\\b|€/i.test(qLower)) {
+                                if (/monthly|per month/i.test(qLower)) {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '7100' : '5400';
+                                } else {
+                                    bestMatch = /expected|expectations?|expect|desired|asking|\\bexp(?:\\.|\\s+)?ctc\\b/i.test(qLower) ? '85000' : '65000';
                                 }
                             } else if (/usd|dollar|\\$/i.test(qLower)) {
                                 if (/monthly|per month/i.test(qLower)) {
@@ -17341,7 +17659,7 @@ class SentinelAgent:
                     if (isExpAnswer) {
                         for (const opt of options) {
                             const t = (opt.text || opt.label || '').toLowerCase().trim();
-                            const tNoC = t.replace(/,/g, '');
+                            const tNoC = t.replace(/(\\d),(\\d)(?!\\d|,\\d)/g, '$1.$2').replace(/,/g, '');
                             const rm = tNoC.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b)\\s*(\\d+(?:\\.\\d+)?)/);
                             const pm = t.match(/(?:more\\s+than|over|above|>|^\\s*>\\s*)\\s*(\\d+(?:\\.\\d+)?)/i) || t.match(/(\\d+(?:\\.\\d+)?)\\s*(?:\\+|or\\s+more|and\\s+above|or\\s+above)/i);
                             if (rm) {
@@ -17405,10 +17723,10 @@ class SentinelAgent:
                             }
                         }
 
-                        // Check for numeric range (e.g. "3-5 years", "2 to 4")
-                        const textNoCommas = text.replace(/,/g, '');
+                        // Check for numeric range (e.g. "3-5 years", "2 to 4", "1-3,5 years")
+                        const textNoCommas = text.replace(/(\\d),(\\d)(?!\\d|,\\d)/g, '$1.$2').replace(/,/g, '');
                         const rangeMatch = (answerNum > 0) ? textNoCommas.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b)\\s*(\\d+(?:\\.\\d+)?)/) : null;
-                        const plusMatch = (answerNum > 0) ? (text.match(/(?:more\\s+than|over|above|>|^\\s*>\\s*)\\s*(\\d+(?:\\.\\d+)?)/i) || text.match(/(\\d+(?:\\.\\d+)?)\\s*(?:\\+|or\\s+more|and\\s+above|or\\s+above)/i)) : null;
+                        const plusMatch = (answerNum > 0) ? (textNoCommas.match(/(?:more\\s+than|over|above|>|^\\s*>\\s*)\\s*(\\d+(?:\\.\\d+)?)/i) || textNoCommas.match(/(\\d+(?:\\.\\d+)?)\\s*(?:\\+|or\\s+more|and\\s+above|or\\s+above)/i)) : null;
 
                         if (score > 0) {
                             // Keep the specialized score computed above.
@@ -17481,15 +17799,15 @@ class SentinelAgent:
                                 score = 100;
                             }
                         }
-                        // PRIORITY 6: Numeric/fraction self-assessment ratings (e.g. '6/10', '9') -> proficiency words
-                        if (score === 0 && /^(?:beginner|basic|novice|intermediate|proficient|competent|advanced|expert)$/i.test(text)) {
+                        // PRIORITY 6: Numeric/fraction self-assessment ratings (e.g. '8/10', '9', '5/5') -> proficiency labels
+                        if (score === 0 && /\\b(?:beginner|basic|novice|intermediate|proficient|competent|advanced|expert|design\\s+and\\s+build|production\\s+ready|architect|familiarity)\\b/i.test(text)) {
                             const rm = ans.match(/^(\\d+(?:\\.\\d+)?)(?:\\s*\\/\\s*(5|10))?$/);
-                            if (rm) {
+                            if (rm && (rm[2] || (parseFloat(rm[1]) !== 4 && parseFloat(rm[1]) !== 4.5))) {
                                 const rawR = parseFloat(rm[1]);
                                 const norm10 = rm[2] === '5' ? rawR * 2 : rawR;
-                                if (norm10 >= 8 && /^(?:expert|advanced)$/i.test(text)) score = 90;
-                                else if (norm10 >= 5 && norm10 < 8 && /^(?:intermediate|proficient|competent)$/i.test(text)) score = 90;
-                                else if (norm10 < 5 && /^(?:beginner|basic|novice)$/i.test(text)) score = 90;
+                                if (norm10 >= 8 && /\\b(?:expert|advanced|design\\s+and\\s+build|production\\s+ready|architect)\\b/i.test(text)) score = /\\b(?:expert|advanced)\\b/i.test(text) ? 92 : 90;
+                                else if (norm10 >= 5 && norm10 < 8 && /\\b(?:intermediate|proficient|competent)\\b/i.test(text)) score = 90;
+                                else if (norm10 < 5 && /\\b(?:beginner|basic|novice|familiarity)\\b/i.test(text)) score = 90;
                             }
                         }
                         
@@ -17619,7 +17937,7 @@ class SentinelAgent:
                                 } catch(e) {}
                             }
                             if (!lbl) lbl = r.closest('label')?.innerText || r.value || r.id || '';
-                            const lblL = lbl.toLowerCase().trim();
+                            const lblL = lbl.toLowerCase().trim().replace(/(\\d),(\\d)(?!\\d|,\\d)/g, '$1.$2').replace(/,/g, '');
                             const rm = lblL.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b|\\s+)\\s*(\\d+(?:\\.\\d+)?)/);
                             const mm = lblL.match(/(?:more\\s+than|over|above|>|^\\s*>\\s*)\\s*(\\d+(?:\\.\\d+)?)/i) || lblL.match(/(\\d+(?:\\.\\d+)?)\\s*(?:\\+|or\\s+more|and\\s+above|or\\s+above)/i);
                             if (rm) {
@@ -17815,9 +18133,10 @@ class SentinelAgent:
                                 }
                             }
                             
-                            // Year-based range matching for experience (e.g. "3-5", "3 5", "4-5", "2-4 yrs")
+                            // Year-based range matching for experience (e.g. "3-5", "3 5", "4-5", "2-4 yrs", "1-3,5 years")
                             if (score === 0 && !isDayUnit) {
-                                const rangeMatch = lowerLabel.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b|\\s+)\\s*(\\d+(?:\\.\\d+)?)/);
+                                const lowerLabelNorm = lowerLabel.replace(/(\\d),(\\d)(?!\\d|,\\d)/g, '$1.$2').replace(/,/g, '');
+                                const rangeMatch = lowerLabelNorm.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b|\\s+)\\s*(\\d+(?:\\.\\d+)?)/);
                                 if (rangeMatch) {
                                     const min = parseFloat(rangeMatch[1]);
                                     const max = parseFloat(rangeMatch[2]);
@@ -17876,6 +18195,18 @@ class SentinelAgent:
                                 }
                             }
                         }
+
+                        // PRIORITY 6 (radios): Numeric/fraction self-assessment ratings (e.g. '8/10', '9', '5/5') -> proficiency labels
+                        if (score === 0 && /\\b(?:beginner|basic|novice|intermediate|proficient|competent|advanced|expert|design\\s+and\\s+build|production\\s+ready|architect|familiarity)\\b/i.test(lowerLabel)) {
+                            const rm = ans.match(/^(\\d+(?:\\.\\d+)?)(?:\\s*\\/\\s*(5|10))?$/);
+                            if (rm && (rm[2] || (parseFloat(rm[1]) !== 4 && parseFloat(rm[1]) !== 4.5))) {
+                                const rawR = parseFloat(rm[1]);
+                                const norm10 = rm[2] === '5' ? rawR * 2 : rawR;
+                                if (norm10 >= 8 && /\\b(?:expert|advanced|design\\s+and\\s+build|production\\s+ready|architect)\\b/i.test(lowerLabel)) score = /\\b(?:expert|advanced)\\b/i.test(lowerLabel) ? 92 : 90;
+                                else if (norm10 >= 5 && norm10 < 8 && /\\b(?:intermediate|proficient|competent)\\b/i.test(lowerLabel)) score = 90;
+                                else if (norm10 < 5 && /\\b(?:beginner|basic|novice|familiarity)\\b/i.test(lowerLabel)) score = 90;
+                            }
+                        }
                         
                         if (score > 0 && score > bestScore) {
                             bestScore = score;
@@ -17915,7 +18246,7 @@ class SentinelAgent:
                                 const textEl = r.querySelector('p, span');
                                 lbl = textEl?.innerText || r.getAttribute('aria-label') || r.innerText || r.textContent || '';
                             }
-                            const lblL = lbl.toLowerCase().trim();
+                            const lblL = lbl.toLowerCase().trim().replace(/(\\d),(\\d)(?!\\d|,\\d)/g, '$1.$2').replace(/,/g, '');
                             const rm = lblL.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b|\\s+)\\s*(\\d+(?:\\.\\d+)?)/);
                             const mm = lblL.match(/(?:more\\s+than|over|above|>|^\\s*>\\s*)\\s*(\\d+(?:\\.\\d+)?)/i) || lblL.match(/(\\d+(?:\\.\\d+)?)\\s*(?:\\+|or\\s+more|and\\s+above|or\\s+above)/i);
                             if (rm) {
@@ -18094,7 +18425,8 @@ class SentinelAgent:
                             
                             // Year-based range matching (experience questions)
                             if (score === 0 && !isDayUnit) {
-                                const yearRangeMatch = lowerLabel.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b|\\s+)\\s*(\\d+(?:\\.\\d+)?)/);
+                                const lowerLabelNorm = lowerLabel.replace(/(\\d),(\\d)(?!\\d|,\\d)/g, '$1.$2').replace(/,/g, '');
+                                const yearRangeMatch = lowerLabelNorm.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b|\\s+)\\s*(\\d+(?:\\.\\d+)?)/);
                                 if (yearRangeMatch) {
                                     const rMin = parseFloat(yearRangeMatch[1]);
                                     const rMax = parseFloat(yearRangeMatch[2]);
@@ -18147,6 +18479,18 @@ class SentinelAgent:
                                     const diff = Math.abs(expVal - radioVal);
                                     score = Math.max(0, 92 - diff * 15);
                                 }
+                            }
+                        }
+
+                        // PRIORITY 6 (radios): Numeric/fraction self-assessment ratings (e.g. '8/10', '9', '5/5') -> proficiency labels
+                        if (score === 0 && /\\b(?:beginner|basic|novice|intermediate|proficient|competent|advanced|expert|design\\s+and\\s+build|production\\s+ready|architect|familiarity)\\b/i.test(lowerLabel)) {
+                            const rm = ans.match(/^(\\d+(?:\\.\\d+)?)(?:\\s*\\/\\s*(5|10))?$/);
+                            if (rm && (rm[2] || (parseFloat(rm[1]) !== 4 && parseFloat(rm[1]) !== 4.5))) {
+                                const rawR = parseFloat(rm[1]);
+                                const norm10 = rm[2] === '5' ? rawR * 2 : rawR;
+                                if (norm10 >= 8 && /\\b(?:expert|advanced|design\\s+and\\s+build|production\\s+ready|architect)\\b/i.test(lowerLabel)) score = /\\b(?:expert|advanced)\\b/i.test(lowerLabel) ? 92 : 90;
+                                else if (norm10 >= 5 && norm10 < 8 && /\\b(?:intermediate|proficient|competent)\\b/i.test(lowerLabel)) score = 90;
+                                else if (norm10 < 5 && /\\b(?:beginner|basic|novice|familiarity)\\b/i.test(lowerLabel)) score = 90;
                             }
                         }
                         
@@ -18277,6 +18621,10 @@ return resolveDynamic(bestMatch);
 
                     // Guard: Work authorization or eligibility WITHOUT sponsorship must never default to No
                     if (/without\\s+(?:any\\s+)?(?:visa\\s+)?sponsorship|eligible.*without|authorized.*without|permit.*without/i.test(t)) {
+                        return false;
+                    }
+                    // Guard: Legal age 18+ requirement must never default to No
+                    if (/18\\s*years|years\\s*of\\s*age|age\\s*of\\s*18|at\\s*least\\s*18|legal\\s*age/i.test(t)) {
                         return false;
                     }
                     
@@ -18509,6 +18857,100 @@ return resolveDynamic(bestMatch);
                             t.includes('apply tomorrow')
                         );
                     };
+
+                    // Shared SDUI modal container & card-ID helpers (LinkedIn 2026 uses <dialog data-testid="dialog"> and componentkey="job-card-component-ref-<id>")
+                    const SDUI_MODAL_SEL = '.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [class*="easy-apply-modal"], [data-test-modal], div[aria-modal="true"], dialog, [data-testid="dialog"]';
+                    const extractJobIdFromCard = (card) => {
+                        if (!card) return null;
+                        const compKey = card.getAttribute('componentkey') ||
+                                        card.querySelector('[componentkey^="job-card-component-ref-"]')?.getAttribute('componentkey') || '';
+                        const compId = compKey.startsWith('job-card-component-ref-') ? compKey.slice('job-card-component-ref-'.length) : '';
+                        const rawId = card.getAttribute('data-job-id') ||
+                                      card.querySelector('[data-job-id]')?.getAttribute('data-job-id') ||
+                                      card.getAttribute('data-occludable-job-id') ||
+                                      card.querySelector('[data-occludable-job-id]')?.getAttribute('data-occludable-job-id') ||
+                                      card.getAttribute('data-entity-urn') ||
+                                      card.querySelector('[data-entity-urn]')?.getAttribute('data-entity-urn') ||
+                                      compId || null;
+                        return rawId ? String(rawId).replace(/^.*:/, '').trim() : null;
+                    };
+                    const getActiveJobIdFromPage = () => {
+                        const urlId = new URLSearchParams(window.location.search).get('currentJobId');
+                        if (urlId) return String(urlId).replace(/^.*:/, '').trim();
+                        // Standalone job view pages (/jobs/view/<id>/) carry the id in the
+                        // path, not in ?currentJobId=. Without this the applied job is never
+                        // added to the skip list and gets re-selected in a loop.
+                        const pathMatch = (window.location.pathname || '').match(/\\/jobs\\/view\\/(\\d+)/);
+                        if (pathMatch) return pathMatch[1];
+                        const activeCard = document.querySelector('.jobs-search-results-list__list-item--active [data-job-id]') ||
+                                          document.querySelector('[aria-current="true"] [data-job-id]') ||
+                                          document.querySelector('.job-card-list__list-item--active [data-job-id]') ||
+                                          document.querySelector('.active [data-job-id]') ||
+                                          document.querySelector('[data-occludable-job-id].jobs-search-results-list__list-item--active') ||
+                                          document.querySelector('[aria-current="true"][componentkey^="job-card-component-ref-"], [aria-current="page"][componentkey^="job-card-component-ref-"]');
+                        return activeCard ? extractJobIdFromCard(activeCard) : null;
+                    };
+                    const hasFormInputsOrActionBtns = (container) => {
+                        if (!container) return false;
+                        if (container.querySelector('input:not([type="hidden"]), select, textarea, fieldset, [role="radio"], [role="checkbox"], [role="combobox"], [role="listbox"], .jobs-easy-apply-content, .jobs-document-upload-redesign, .jobs-easy-apply-form-section, [class*="fb-dash-form-element"]')) {
+                            return true;
+                        }
+                        return Array.from(queryAllDeep('button, [role="button"]', container)).some(b => {
+                            if (!isVisible(b)) return false;
+                            const t = normText(b.innerText || b.getAttribute('aria-label') || '');
+                            return t && !['dismiss', 'close', 'back'].includes(t) && !t.startsWith('dismiss ');
+                        });
+                    };
+                    const dismissSuccessDialog = (rootContainer) => {
+                        if (!rootContainer) return false;
+                        const outerDlg = (rootContainer.closest && rootContainer.closest(SDUI_MODAL_SEL)) || rootContainer;
+                        if (outerDlg.getAttribute && outerDlg.getAttribute('data-sentinel-success-handled') === '1') {
+                            return false;
+                        }
+                        if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
+                        const currentJobId = getActiveJobIdFromPage();
+                        if (currentJobId) {
+                            window.__skippedJobIds.add(currentJobId);
+                        }
+                        const scanRoot = outerDlg || rootContainer;
+                        const btns = Array.from(queryAllDeep('button, span[role="button"]', scanRoot));
+                        const doneBtn = btns.find(b => {
+                            const t = normText(b.innerText || b.getAttribute('aria-label') || '');
+                            return t === 'done' || t.includes('done');
+                        });
+                        const dismissBtn = (
+                            scanRoot.querySelector('button[aria-label*="Dismiss" i]') ||
+                            scanRoot.querySelector('button[aria-label*="dismiss" i]') ||
+                            scanRoot.querySelector('button[aria-label*="Close" i]') ||
+                            scanRoot.querySelector('button[aria-label*="close" i]') ||
+                            scanRoot.querySelector('button[data-test-modal-close-btn]') ||
+                            scanRoot.querySelector('.artdeco-modal__dismiss') ||
+                            btns.find(b => {
+                                const t = normText(b.innerText || b.getAttribute('aria-label') || '');
+                                return ['dismiss', 'close', 'not now', 'got it'].includes(t);
+                            })
+                        );
+                        const closeBtn = doneBtn || dismissBtn || btns[0];
+                        if (outerDlg.setAttribute) {
+                            outerDlg.setAttribute('data-sentinel-success-handled', '1');
+                        }
+                        if (closeBtn) {
+                            try { closeBtn.scrollIntoView({block: 'center'}); } catch (e) {}
+                            try {
+                                closeBtn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
+                                closeBtn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
+                                closeBtn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
+                                closeBtn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
+                            } catch (e) {}
+                            closeBtn.click();
+                        }
+                        try {
+                            if (typeof outerDlg.close === 'function') outerDlg.close();
+                            if (outerDlg.parentNode) outerDlg.remove();
+                            document.querySelectorAll('.artdeco-modal-overlay').forEach(o => { try { o.remove(); } catch (e) {} });
+                        } catch (e) {}
+                        return true;
+                    };
                     
                     // Helper: Find Easy Apply button on job details page
                     const findEasyApplyButton = () => {
@@ -18517,8 +18959,8 @@ return resolveDynamic(bestMatch);
                             window.__SENTINEL_DEBUG__&&console.log('Inside autopilot mode — skipping Easy Apply button search');
                             return null;
                         }
-                        const openModals = queryAllDeep('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [data-test-modal], div[aria-modal="true"]');
-                        const hasOpenModal = openModals.some(m => isVisible(m) && !isMessagingOverlay(m));
+                        const openModals = queryAllDeep(SDUI_MODAL_SEL);
+                        const hasOpenModal = openModals.some(m => isVisible(m) && !isMessagingOverlay(m) && m.getAttribute('data-sentinel-success-handled') !== '1');
                         if (hasOpenModal) {
                             window.__SENTINEL_DEBUG__&&console.log('Modal already open — skipping Easy Apply button search');
                             return null;
@@ -18538,10 +18980,11 @@ return resolveDynamic(bestMatch);
                         ].filter(Boolean);
 
                         const isGenuineEasyApply = (b) => {
-                            if (!b || !isVisible(b)) return false;
-                            if (b.closest('.jobs-search-results-list, .job-card-container, .scaffold-layout__list')) return false;
-                            const txt = ((b.innerText || '') + ' ' + (b.getAttribute('aria-label') || '')).toLowerCase();
-                            return txt.includes('easy apply') && !txt.includes('apply on') && !txt.includes('company website');
+                            if (!b || !isVisible(b) || b.disabled) return false;
+                            if (b.closest('.jobs-search-results-list, .job-card-container, .scaffold-layout__list, [componentkey^="job-card-"]')) return false;
+                            const aria = (b.getAttribute('aria-label') || '').toLowerCase();
+                            const txt = ((b.innerText || '') + ' ' + aria).toLowerCase();
+                            return txt.includes('easy apply') && !aria.includes('filter') && !txt.includes('apply on') && !txt.includes('company website');
                         };
 
                         const searchRoots = detailContainers.length > 0 ? detailContainers : [document];
@@ -18585,7 +19028,7 @@ return resolveDynamic(bestMatch);
                         // ──────────────────────────────────────────────────
                         {
                             const modalText = normText(modal.innerText || modal.textContent);
-                            const dialogAncestor = modal.closest('[role="dialog"], .artdeco-modal, [class*="modal"]');
+                            const dialogAncestor = modal.closest('[role="dialog"], [role="alertdialog"], .artdeco-modal, dialog, [data-testid="dialog"], [class*="modal"]');
                             const ancestorText = dialogAncestor ? normText(dialogAncestor.innerText || dialogAncestor.textContent) : '';
                             const combinedText = modalText + ' ' + ancestorText;
                             const titleEl = (dialogAncestor || modal).querySelector('h2, .artdeco-modal__title, [data-test-modal-header], header');
@@ -18620,7 +19063,7 @@ return resolveDynamic(bestMatch);
                         // ──────────────────────────────────────────────────
                         {
                             const modalText = normText(modal.innerText || modal.textContent);
-                            const dialogAncestor = modal.closest ? modal.closest('[role="dialog"], .artdeco-modal, [class*="modal"]') : null;
+                            const dialogAncestor = modal.closest ? modal.closest('[role="dialog"], [role="alertdialog"], .artdeco-modal, dialog, [data-testid="dialog"], [class*="modal"]') : null;
                             const ancestorText = dialogAncestor ? normText(dialogAncestor.innerText || dialogAncestor.textContent) : '';
                             const combinedText = modalText + ' ' + ancestorText;
                             const titleEl = (dialogAncestor || modal).querySelector('h1, h2, h3, h4, [role="heading"], .artdeco-modal__title, [data-test-modal-header], header');
@@ -18649,48 +19092,8 @@ return resolveDynamic(bestMatch);
 
                             if (isSuccess) {
                                 window.__SENTINEL_DEBUG__&&console.log('SUCCESS GUARD (form handler): Modal is a success screen. Looking for Done/Dismiss button...');
-                                if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
-                                const currentUrlParams = new URLSearchParams(window.location.search);
-                                let currentJobId = currentUrlParams.get('currentJobId');
-                                if (!currentJobId) {
-                                    const activeCard = document.querySelector('.jobs-search-results-list__list-item--active [data-job-id]') ||
-                                                      document.querySelector('[aria-current="true"] [data-job-id]') ||
-                                                      document.querySelector('.job-card-list__list-item--active [data-job-id]') ||
-                                                      document.querySelector('.active [data-job-id]');
-                                    if (activeCard) {
-                                        currentJobId = activeCard.getAttribute('data-job-id') || activeCard.getAttribute('data-occludable-job-id');
-                                    }
-                                }
-                                if (currentJobId) {
-                                    window.__skippedJobIds.add(currentJobId);
-                                }
                                 const rootContainer = dialogAncestor || modal;
-                                const btns = Array.from(queryAllDeep('button, span[role="button"]', rootContainer));
-                                const doneBtn = btns.find(b => {
-                                    const t = normText(b.innerText || b.getAttribute('aria-label') || '');
-                                    return t === 'done' || t.includes('done');
-                                });
-                                const dismissBtn = (
-                                    rootContainer.querySelector('button[aria-label*="Dismiss" i]') ||
-                                    rootContainer.querySelector('button[aria-label*="dismiss" i]') ||
-                                    rootContainer.querySelector('button[aria-label*="Close" i]') ||
-                                    rootContainer.querySelector('button[aria-label*="close" i]') ||
-                                    rootContainer.querySelector('button[data-test-modal-close-btn]') ||
-                                    rootContainer.querySelector('.artdeco-modal__dismiss') ||
-                                    btns.find(b => {
-                                        const t = normText(b.innerText || b.getAttribute('aria-label') || '');
-                                        return ['dismiss', 'close', 'not now', 'got it'].includes(t);
-                                    })
-                                );
-                                const closeBtn = doneBtn || dismissBtn || btns[0];
-                                if (closeBtn) {
-                                    closeBtn.scrollIntoView({block: 'center'});
-                                    closeBtn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
-                                    closeBtn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-                                    closeBtn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
-                                    closeBtn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-                                    closeBtn.click();
-                                }
+                                dismissSuccessDialog(rootContainer);
                                 return 'LINKEDIN_SUCCESS_MODAL_CLOSED';
                             }
                         }
@@ -19664,14 +20067,27 @@ return resolveDynamic(bestMatch);
                             }
                             
                             // Special handling for currency / salary text fields (preserve compound / textarea answers)
-                            if (input.tagName !== 'TEXTAREA' && (/salary|ctc|compensation|\bpay\b|\bpackage\b|remuneration|financial|gross/i.test(lowerLabel)) && !/experience|years|how many/i.test(lowerLabel)) {
-                                if (/variable|bonus|rsu|option|stock|equity|esop|unvested/i.test(lowerLabel) && !/no\\s+variable|without\\s+variable|excluding\\s+variable|zero\\s+variable|not\\s+variable|fixed.*no\\s+variable/i.test(lowerLabel)) {
+                            if (input.tagName !== 'TEXTAREA' && (/salary|ctc|compensation|\\bpay\\b|\\bpackage\\b|remuneration|financial|gross/i.test(lowerLabel)) && !/experience|years|how many/i.test(lowerLabel)) {
+                                const isTotalCompText = /total\\s+(?:yearly\\s+|annual\\s+)?(?:gross\\s+)?(?:ctc|salary|compensation|package|remuneration)|gross\\s+total.*compensation|(?:base|fixed)\\s*(?:\\+|\\band\\b|\\bplus\\b)\\s*(?:any\\s+)?variable/i.test(lowerLabel);
+                                if (!isTotalCompText && /variable|bonus|rsu|option|stock|equity|esop|unvested/i.test(lowerLabel) && !/no\\s+variable|without\\s+variable|excluding\\s+variable|zero\\s+variable|not\\s+variable|fixed.*no\\s+variable/i.test(lowerLabel)) {
                                     if (/breakup|details|break-up|split|component|including fixed/i.test(lowerLabel)) {
                                         answer = 'Fixed CTC: 23 LPA, Variable: 0 LPA (100% Fixed, 0 ESOPs)';
                                     } else if (/(?:base|fixed)\\s*(?:\\+|\\band\\b)\\s*variable|current.*(?:ctc|salary)|(?:ctc|salary).*in\\s*lpa/i.test(lowerLabel)) {
                                         answer = /in\\s*lpa|lacs?|lakhs?/i.test(lowerLabel) ? '23' : '2300000';
                                     } else {
                                         answer = '0';
+                                    }
+                                } else if (/\\bgbp\\b|\\bpounds?\\b|£/i.test(lowerLabel)) {
+                                    if (/monthly|per month|p\\.m\\./i.test(lowerLabel)) {
+                                        answer = /current|present|cctc/i.test(lowerLabel) ? '4500' : '6250';
+                                    } else {
+                                        answer = /current|present|cctc/i.test(lowerLabel) ? '55000' : '75000';
+                                    }
+                                } else if (/\\beur\\b|\\beuros?\\b|€/i.test(lowerLabel)) {
+                                    if (/monthly|per month|p\\.m\\./i.test(lowerLabel)) {
+                                        answer = /current|present|cctc/i.test(lowerLabel) ? '5400' : '7100';
+                                    } else {
+                                        answer = /current|present|cctc/i.test(lowerLabel) ? '65000' : '85000';
                                     }
                                 } else if (/700000|mention as \\d{6,}|example.*\\d{6,}/i.test(lowerLabel)) {
                                     answer = /current|present|cctc/i.test(lowerLabel) ? '2300000' : '3000000';
@@ -19685,11 +20101,13 @@ return resolveDynamic(bestMatch);
                                     answer = /current|present|cctc/i.test(lowerLabel) ? '191667' : '250000';
                                 } else if (/lakh|lac|lpa/i.test(lowerLabel)) {
                                     answer = /current|present|cctc/i.test(lowerLabel) ? '23' : '30';
+                                } else if (isTotalCompText) {
+                                    answer = /current|present|cctc/i.test(lowerLabel) ? '2300000' : '3000000';
                                 }
                             }
 
-                            // Special handling for portfolio / github / linkedin link text fields (ensure it's not asking for proficiency/technologies/tools/experience)
-                            if (lowerLabel.includes('linkedin')) {
+                            // Special handling for portfolio / github / linkedin link text fields (ensure it's not asking for proficiency/technologies/tools/experience or Microsoft/LinkedIn internal email)
+                            if (lowerLabel.includes('linkedin') && !/(?:linkedin\\s+or\\s+microsoft|microsoft\\s+or\\s+linkedin|user@linkedin|user@microsoft|full\\s*email|email\\s*address|last\\s*date\\s*of\\s*employment)/i.test(lowerLabel)) {
                                 answer = 'https://www.linkedin.com/in/siddhant-singh/';
                             } else if (/(portfolio|work link)|(?:(?:github|portfolio|website|profile)\\s*(?:url|link|profile|handle|account|page))/i.test(lowerLabel) && !/proficient|technolog|tools|experience|years|skill/i.test(lowerLabel) && (!answer || !answer.startsWith('http'))) {
                                 answer = 'https://siddhant3646.github.io/Portfolio/';
@@ -19906,7 +20324,7 @@ return resolveDynamic(bestMatch);
                                 } else if (combinedText.includes('notice') || combinedText.includes('lwd') || combinedText.includes('how soon')) {
                                     answer = '7';
                                     window.__SENTINEL_DEBUG__&&console.log('Fallback: Filling notice/join period');
-                                } else if (combinedText.includes('linkedin') || combinedText.includes('profile url')) {
+                                } else if ((combinedText.includes('linkedin') || combinedText.includes('profile url')) && !/(?:linkedin\\s+or\\s+microsoft|microsoft\\s+or\\s+linkedin|user@linkedin|user@microsoft|full\\s*email|email\\s*address|last\\s*date\\s*of\\s*employment)/i.test(combinedText)) {
                                     answer = 'https://www.linkedin.com/in/siddhant-singh/';
                                     window.__SENTINEL_DEBUG__&&console.log('Fallback: Filling LinkedIn URL');
                                 } else if (combinedText.includes('github') || combinedText.includes('portfolio')) {
@@ -20735,7 +21153,8 @@ return resolveDynamic(bestMatch);
                             // ===== LANGUAGE PROFICIENCY SELECT HANDLER =====
                             // Handles questions like "What is your level of proficiency in Tamil?", "Proficiency in English?", "Proficiency in Hindi?", etc.
                             const isLanguageProficiencyQ = (lowerLabel.includes('proficiency in') || lowerLabel.includes('proficiency level') || lowerLabel.includes('level of proficiency') || lowerLabel.includes('proficiency with') || lowerLabel.includes('speak') || lowerLabel.includes('fluent in')) &&
-                                (lowerLabel.includes('english') || lowerLabel.includes('hindi') || lowerLabel.includes('tamil') || lowerLabel.includes('telugu') || lowerLabel.includes('kannada') || lowerLabel.includes('malayalam') || lowerLabel.includes('marathi') || lowerLabel.includes('bengali') || lowerLabel.includes('gujarati') || lowerLabel.includes('punjabi') || lowerLabel.includes('french') || lowerLabel.includes('german') || lowerLabel.includes('spanish') || lowerLabel.includes('japanese') || lowerLabel.includes('mandarin') || lowerLabel.includes('language'));
+                                (lowerLabel.includes('english') || lowerLabel.includes('hindi') || lowerLabel.includes('tamil') || lowerLabel.includes('telugu') || lowerLabel.includes('kannada') || lowerLabel.includes('malayalam') || lowerLabel.includes('marathi') || lowerLabel.includes('bengali') || lowerLabel.includes('gujarati') || lowerLabel.includes('punjabi') || lowerLabel.includes('french') || lowerLabel.includes('german') || lowerLabel.includes('spanish') || lowerLabel.includes('japanese') || lowerLabel.includes('mandarin') || lowerLabel.includes('language')) &&
+                                !/programming|coding|core\\s+languages|python|\\bjava\\b|golang|c\\+\\+|javascript|typescript|software/i.test(lowerLabel);
                             
                             if (isLanguageProficiencyQ) {
                                 const langOptions = Array.from(select.options).map(o => ({ text: o.text, value: o.value, index: o.index }));
@@ -21145,8 +21564,8 @@ return resolveDynamic(bestMatch);
                                         answer = '4';
                                         window.__SENTINEL_DEBUG__&&console.log('Fallback: Using 4 for years of experience select');
                                     } else if (lowerLabel.includes('additional months') || lowerLabel.includes('months of experience') || lowerLabel.includes('meses de experiencia') || lowerLabel.includes('meses de')) {
-                                        answer = '2';
-                                        window.__SENTINEL_DEBUG__&&console.log('Fallback: Using 2 for months of experience select');
+                                        answer = '6';
+                                        window.__SENTINEL_DEBUG__&&console.log('Fallback: Using 6 for months of experience select');
                                     } else if (lowerLabel.includes('notice') && (lowerLabel.includes('period') || lowerLabel.includes('day')) || lowerLabel.includes('notificación') || lowerLabel.includes('avisar') || lowerLabel.includes('periodo de notificación') || lowerLabel.includes('plazo de preaviso')) {
                                         answer = '15';
                                         window.__SENTINEL_DEBUG__&&console.log('Fallback: Using 15 for notice period select');
@@ -21490,6 +21909,17 @@ return resolveDynamic(bestMatch);
                                             fallbackOpt = realOptions.find(o => /back\\s*end|backend/i.test(o.text)) ||
                                                           realOptions.find(o => /full\\s*stack|fullstack/i.test(o.text)) ||
                                                           realOptions.find(o => /software\\s*engineer|developer/i.test(o.text));
+                                        }
+                                        if (!fallbackOpt && (/cloud\\s*(?:provider|platform|infrastructure)|which\\s+cloud/i.test(lowerLabel) || realOptions.some(o => /\\baws\\b|amazon\\s*web/i.test(o.text)))) {
+                                            fallbackOpt = realOptions.find(o => /\\baws\\b|amazon\\s*web/i.test(o.text)) ||
+                                                          realOptions.find(o => /\\bgcp\\b|google\\s*cloud|azure/i.test(o.text));
+                                        }
+                                        if (!fallbackOpt && (/rate\\s*(?:your|yourself)|proficiency|ownership|skill\\s*level|experience\\s*level/i.test(lowerLabel) || realOptions.some(o => /\\b(?:advanced|expert|proficient|intermediate)\\b/i.test(o.text)))) {
+                                            fallbackOpt = realOptions.find(o => /\\badvanced\\b/i.test(o.text)) ||
+                                                          realOptions.find(o => /\\bexpert\\b/i.test(o.text)) ||
+                                                          realOptions.find(o => /\\bproficient\\b/i.test(o.text)) ||
+                                                          realOptions.find(o => /design\\s+and\\s+build|production\\s+ready/i.test(o.text)) ||
+                                                          realOptions.find(o => /\\bintermediate\\b/i.test(o.text));
                                         }
                                         if (!fallbackOpt && !isDangerousYes) {
                                             fallbackOpt = realOptions.find(o => o.text.toLowerCase().trim() === 'yes' || /\\byes\\b/i.test(o.text));
@@ -24090,7 +24520,7 @@ return resolveDynamic(bestMatch);
 
                         // Find action buttons (Review, Next, Submit)
                         window.__SENTINEL_DEBUG__&&console.log('Searching for primary action button...');
-                        const modalDialog = modal.closest ? (modal.closest('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [data-test-modal], div[aria-modal="true"]') || modal) : modal;
+                        const modalDialog = modal.closest ? (modal.closest(SDUI_MODAL_SEL) || modal) : modal;
                         const modalFooter = queryDeep('footer, .artdeco-modal__actionbar, .jobs-easy-apply-modal__actionbar, [class*="actionbar"], [class*="footer"]', modalDialog) || modalDialog;
                         const buttonCandidates = [
                             queryDeep('button[aria-label*="Submit application"]', modalFooter),
@@ -24270,9 +24700,10 @@ return resolveDynamic(bestMatch);
                     // dismissed via its "Done" button, and counted as a submission.
                     // ──────────────────────────────────────────────────
                     {
-                        const allDialogs = queryAllDeep('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [class*="modal-container"], [class*="modal"], [data-test-modal], div[aria-modal="true"]');
+                        const allDialogs = queryAllDeep('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [class*="modal-container"], [class*="modal"], [data-test-modal], div[aria-modal="true"], dialog, [data-testid="dialog"]');
                         for (const dialog of allDialogs) {
-                            if (!isVisible(dialog) || isMessagingOverlay(dialog)) continue;
+                            if (!isVisible(dialog) || isMessagingOverlay(dialog) || dialog.getAttribute('data-sentinel-success-handled') === '1') continue;
+                            if (dialog.matches && dialog.matches('[data-sdui-screen*="SemanticJobDetails"]')) continue;
                             const dText = normText(dialog.innerText || dialog.textContent);
                             const titleEl = dialog.querySelector('h1, h2, h3, h4, [role="heading"], .artdeco-modal__title, [data-test-modal-header], header');
                             const titleText = titleEl ? normText(titleEl.innerText || titleEl.textContent) : '';
@@ -24301,49 +24732,9 @@ return resolveDynamic(bestMatch);
 
                             if (isSuccess) {
                                 window.__SENTINEL_DEBUG__&&console.log('FIRST-PASS SUCCESS INTERCEPT: Success modal detected! Dismissing...');
-                                if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
-                                const currentUrlParams = new URLSearchParams(window.location.search);
-                                let currentJobId = currentUrlParams.get('currentJobId');
-                                if (!currentJobId) {
-                                    const activeCard = document.querySelector('.jobs-search-results-list__list-item--active [data-job-id]') ||
-                                                      document.querySelector('[aria-current="true"] [data-job-id]') ||
-                                                      document.querySelector('.job-card-list__list-item--active [data-job-id]') ||
-                                                      document.querySelector('.active [data-job-id]');
-                                    if (activeCard) {
-                                        currentJobId = activeCard.getAttribute('data-job-id') || activeCard.getAttribute('data-occludable-job-id');
-                                    }
+                                if (dismissSuccessDialog(dialog)) {
+                                    return 'LINKEDIN_SUCCESS_MODAL_CLOSED';
                                 }
-                                if (currentJobId) {
-                                    window.__skippedJobIds.add(currentJobId);
-                                }
-
-                                const btns = Array.from(dialog.querySelectorAll('button, span[role="button"]'));
-                                const doneBtn = btns.find(b => {
-                                    const t = normText(b.innerText || b.getAttribute('aria-label') || '');
-                                    return t === 'done' || t.includes('done');
-                                });
-                                const dismissBtn = (
-                                    dialog.querySelector('button[aria-label*="Dismiss" i]') ||
-                                    dialog.querySelector('button[aria-label*="dismiss" i]') ||
-                                    dialog.querySelector('button[aria-label*="Close" i]') ||
-                                    dialog.querySelector('button[aria-label*="close" i]') ||
-                                    dialog.querySelector('button[data-test-modal-close-btn]') ||
-                                    dialog.querySelector('.artdeco-modal__dismiss') ||
-                                    btns.find(b => {
-                                        const t = normText(b.innerText || b.getAttribute('aria-label') || '');
-                                        return ['dismiss', 'close', 'not now', 'got it'].includes(t);
-                                    })
-                                );
-                                const closeBtn = doneBtn || dismissBtn || btns[0];
-                                if (closeBtn) {
-                                    closeBtn.scrollIntoView({block: 'center'});
-                                    closeBtn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
-                                    closeBtn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-                                    closeBtn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
-                                    closeBtn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-                                    closeBtn.click();
-                                }
-                                return 'LINKEDIN_SUCCESS_MODAL_CLOSED';
                             }
                         }
                     }
@@ -24359,7 +24750,7 @@ return resolveDynamic(bestMatch);
                     // ──────────────────────────────────────────────────
                     {
                         const safetyKeywords = ['safety reminder', 'job search safety', 'research the company', 'report suspicious', 'review job post'];
-                        const safetyDialogSel = '[role="dialog"], [role="alertdialog"], .artdeco-modal, [class*="modal"], [data-test-modal], [data-sdui-screen]';
+                        const safetyDialogSel = '[role="dialog"], [role="alertdialog"], .artdeco-modal, [class*="modal"], [data-test-modal], dialog, [data-testid="dialog"], [data-sdui-screen]';
                         const allBtns = queryAllDeep(SAFETY_CTA_SELECTOR);
                         let scanned = 0;
                         for (const btn of allBtns) {
@@ -24406,19 +24797,22 @@ return resolveDynamic(bestMatch);
                             '.artdeco-modal',
                             '.jobs-easy-apply-modal',
                             '[role="dialog"]',
+                            '[role="alertdialog"]',
                             '[class*="easy-apply-modal"]',
                             '[data-test-modal]',
-                            'div[aria-modal="true"]'
+                            'div[aria-modal="true"]',
+                            'dialog',
+                            '[data-testid="dialog"]'
                         ];
                         for (const selector of dialogSelectors) {
                             const elements = document.querySelectorAll(selector);
                             for (const el of elements) {
-                                if (el && isVisible(el) && !isMessagingOverlay(el)) {
+                                if (el && isVisible(el) && !isMessagingOverlay(el) && el.getAttribute('data-sentinel-success-handled') !== '1') {
                                     const cls = (typeof el.className === 'string' ? el.className : (el.getAttribute && el.getAttribute('class')) || '').toLowerCase();
                                     if (cls.includes('dropdown-to-modal') || cls.includes('filter__dropdown') || cls.includes('artdeco-dropdown') || cls.includes('search-s-facet')) {
                                         continue;
                                     }
-                                    if (el.querySelector('input, select, textarea, button, form, fieldset, [class*="form"], [class*="apply"]')) {
+                                    if (hasFormInputsOrActionBtns(el) || el.querySelector('form, fieldset, [class*="form"], [class*="apply"]')) {
                                         window.__SENTINEL_DEBUG__&&console.log('Modal detected via active dialog container:', selector);
                                         return true;
                                     }
@@ -24429,7 +24823,7 @@ return resolveDynamic(bestMatch);
                         const allSpans = document.querySelectorAll('p, span, div');
                         for (const el of allSpans) {
                             if (/\\d+\\s*\\/\\s*\\d+\\s*pages?/i.test(el.innerText) && isVisible(el)) {
-                                const parentDialog = el.closest('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, form, [data-test-modal]');
+                                const parentDialog = el.closest('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, form, [data-test-modal], dialog, [data-testid="dialog"]');
                                 if (parentDialog && !isMessagingOverlay(parentDialog)) {
                                     window.__SENTINEL_DEBUG__&&console.log('Modal detected via pages-text heuristic in dialog:', el.innerText.trim().substring(0, 30));
                                     return true;
@@ -24437,18 +24831,19 @@ return resolveDynamic(bestMatch);
                             }
                         }
                         // Heuristic 4: componentkey inside a dialog container ONLY
-                        const compKeyEl = document.querySelector('[componentkey]');
+                        const compKeyEl = document.querySelector('dialog [componentkey], [data-testid="dialog"] [componentkey], [role="dialog"] [componentkey], .artdeco-modal [componentkey]') || document.querySelector('[componentkey]');
                         if (compKeyEl && isVisible(compKeyEl)) {
-                            const parentDialog = compKeyEl.closest('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, div[aria-modal="true"], [data-test-modal]');
+                            const parentDialog = compKeyEl.closest(SDUI_MODAL_SEL);
                             if (parentDialog && !isMessagingOverlay(parentDialog) && compKeyEl.querySelector('input, select, textarea, button')) {
                                 window.__SENTINEL_DEBUG__&&console.log('Modal detected via componentkey inside dialog');
                                 return true;
                             }
                         }
-                        // Heuristic 5: "Apply to" header visible outside messaging
+                        // Heuristic 5: "Apply to" header visible outside messaging and background job list/details
                         const applyHeaders = queryAllDeep('h1, h2, h3, header, [data-test-modal-header], div');
                         for (const el of applyHeaders) {
                             if (isMessagingOverlay(el)) continue;
+                            if (el.closest && el.closest('.jobs-search-results-list, .scaffold-layout__list, [componentkey^="job-card-"], [data-sdui-screen*="SemanticJobDetails"]')) continue;
                             const t = (el.innerText || el.textContent || '').trim().toLowerCase();
                             if ((t.startsWith('apply to ') || t === 'apply to') && isVisible(el)) {
                                 window.__SENTINEL_DEBUG__&&console.log('Modal detected via "Apply to" header heuristic');
@@ -24492,7 +24887,7 @@ return resolveDynamic(bestMatch);
                                                   
                                 if (!isBlacklisted) {
                                     // Priority 1: outer modal/dialog container (contains both content AND actionbar footer)
-                                    if (el.matches && (el.matches('.artdeco-modal') || el.matches('[role="dialog"]') || el.classList.contains('jobs-easy-apply-modal') || el.hasAttribute('data-test-modal') || el.getAttribute('aria-modal') === 'true')) {
+                                    if (el.matches && (el.matches(SDUI_MODAL_SEL) || el.getAttribute('aria-modal') === 'true')) {
                                         return el;
                                     }
                                     // Remember modal content container
@@ -24513,6 +24908,7 @@ return resolveDynamic(bestMatch);
                         // Strategy 1.5: Walk up from "Apply to" header if found
                         const applyHeader = Array.from(queryAllDeep('h1, h2, h3, header, [data-test-modal-header], div')).find(el => {
                             if (isMessagingOverlay(el)) return false;
+                            if (el.closest && el.closest('.jobs-search-results-list, .scaffold-layout__list, [componentkey^="job-card-"], [data-sdui-screen*="SemanticJobDetails"]')) return false;
                             const t = (el.innerText || el.textContent || '').trim().toLowerCase();
                             return (t.startsWith('apply to ') || t === 'apply to') && isVisible(el);
                         });
@@ -24521,7 +24917,7 @@ return resolveDynamic(bestMatch);
                             let best = null;
                             while (p && p !== document.body) {
                                 if (!isMessagingOverlay(p)) {
-                                    if (p.matches && (p.matches('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [class*="modal"], [data-test-modal], dialog') || p.getAttribute('aria-modal') === 'true')) {
+                                    if (p.matches && (p.matches('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [class*="modal"], [data-test-modal], dialog, [data-testid="dialog"]') || p.getAttribute('aria-modal') === 'true')) {
                                         best = p;
                                         break;
                                     }
@@ -24541,17 +24937,19 @@ return resolveDynamic(bestMatch);
                             '.jobs-easy-apply-modal',
                             '.artdeco-modal',
                             '[role="dialog"]',
+                            '[role="alertdialog"]',
                             '[data-test-modal]',
                             'div[aria-modal="true"]',
+                            'dialog',
+                            '[data-testid="dialog"]',
                             '[class*="easy-apply-modal"]',
                             '[class*="modal-container"]',
-                            '.artdeco-modal__content',
-                            'dialog'
+                            '.artdeco-modal__content'
                         ];
                         for (const selector of selectors) {
                             const elements = queryAllDeep(selector);
                             for (const el of elements) {
-                                if (el && isVisible(el)) {
+                                if (el && isVisible(el) && el.getAttribute('data-sentinel-success-handled') !== '1') {
                                     const cls = typeof el.className === 'string' ? el.className : (el.getAttribute('class') || '');
                                     const lowerCls = cls.toLowerCase();
                                     if (lowerCls.includes('msg-overlay') || lowerCls.includes('msg-convo') || 
@@ -24568,7 +24966,7 @@ return resolveDynamic(bestMatch);
                         // Strategy 2.5: Walk up from Easy Apply action button or form container
                         const formSectionEl = queryDeep('button[data-easy-apply-next-button], button[data-live-test-easy-apply-next-button], button[data-live-test-easy-apply-review-button], .jobs-easy-apply-content, .jobs-document-upload-redesign, .jobs-easy-apply-form-section, .jobs-easy-apply-modal__content');
                         if (formSectionEl && isVisible(formSectionEl) && !isMessagingOverlay(formSectionEl)) {
-                            const parent = formSectionEl.closest('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [class*="modal"], [data-test-modal], div[aria-modal="true"], dialog') ||
+                            const parent = formSectionEl.closest('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [class*="modal"], [data-test-modal], div[aria-modal="true"], dialog, [data-testid="dialog"]') ||
                                            formSectionEl.closest('.artdeco-modal-overlay') ||
                                            formSectionEl.parentElement?.parentElement;
                             if (parent && !isMessagingOverlay(parent)) return parent;
@@ -24591,7 +24989,7 @@ return resolveDynamic(bestMatch);
                                                           
                                     if (!isBlacklisted) {
                                         if (parent.tagName === 'FORM' || 
-                                            (parent.matches && (parent.matches('.artdeco-modal') || parent.matches('[role="dialog"]') || parent.classList.contains('jobs-easy-apply-modal') || parent.hasAttribute('data-test-modal') || parent.getAttribute('aria-modal') === 'true'))) {
+                                            (parent.matches && (parent.matches(SDUI_MODAL_SEL) || parent.getAttribute('aria-modal') === 'true'))) {
                                             return parent;
                                         }
                                     }
@@ -24601,10 +24999,10 @@ return resolveDynamic(bestMatch);
                         }
 
                         // Strategy 4: Try componentkey element ONLY IF inside a dialog
-                        const compKeyEl = document.querySelector('[componentkey]');
+                        const compKeyEl = document.querySelector('dialog [componentkey], [data-testid="dialog"] [componentkey], [role="dialog"] [componentkey], .artdeco-modal [componentkey]') || document.querySelector('[componentkey]');
                         if (compKeyEl && isVisible(compKeyEl)) {
-                            const parentDialog = compKeyEl.closest('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, div[aria-modal="true"], [data-test-modal]');
-                            if (parentDialog && !isMessagingOverlay(parentDialog)) return compKeyEl;
+                            const parentDialog = compKeyEl.closest(SDUI_MODAL_SEL);
+                            if (parentDialog && !isMessagingOverlay(parentDialog)) return parentDialog;
                         }
 
                         // Fallback: If any form section exists, return it directly to allow interaction
@@ -24622,10 +25020,11 @@ return resolveDynamic(bestMatch);
                         // PRIORITY 1: Scan all visible dialogs for safety/success/limit modals
                         // This runs BEFORE the Easy Apply heuristic to prevent the componentkey
                         // heuristic from misclassifying a safety modal as a form modal.
-                        const dialogs = queryAllDeep('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [class*="modal-container"], [class*="modal"], [data-test-modal], div[aria-modal="true"], [data-sdui-screen]');
+                        const dialogs = queryAllDeep('.artdeco-modal, [role="dialog"], [role="alertdialog"], .jobs-easy-apply-modal, [class*="modal-container"], [class*="modal"], [data-test-modal], div[aria-modal="true"], dialog, [data-testid="dialog"], [data-sdui-screen]');
                         for (const dialog of dialogs) {
                             if (!isVisible(dialog)) continue;
-                            if (isMessagingOverlay(dialog)) continue;
+                            if (isMessagingOverlay(dialog) || dialog.getAttribute('data-sentinel-success-handled') === '1') continue;
+                            if (dialog.matches && dialog.matches('[data-sdui-screen*="SemanticJobDetails"]')) continue;
                             const text = normText(dialog.innerText || dialog.textContent);
                             const titleEl = dialog.querySelector('h1, h2, h3, h4, [role="heading"], .artdeco-modal__title, [data-test-modal-header], header');
                             const titleText = titleEl ? normText(titleEl.innerText || titleEl.textContent) : '';
@@ -24646,9 +25045,15 @@ return resolveDynamic(bestMatch);
                             // covers the 2026 wording variants; root-level data-testid /
                             // data-sdui-screen attrs are checked with matches() because
                             // querySelector only searches descendants.
+                            // NOTE: [data-testid="dialog-content"] also wraps regular Easy Apply forms
+                            // in SDUI <dialog>, so only treat it as limit if fuse screen or limit text matches.
+                            const hasFuseScreen = (
+                                (dialog.matches && dialog.matches('[data-sdui-screen*="EasyApplyFuse"], [data-sdui-screen*="easy-apply-fuse"]')) ||
+                                !!dialog.querySelector('[data-sdui-screen*="EasyApplyFuse"], [data-sdui-screen*="easy-apply-fuse"]')
+                            );
                             if (looksLikeEasyApplyLimit(text) ||
-                                (dialog.matches && dialog.matches('[data-testid="dialog-content"], [data-sdui-screen*="EasyApplyFuse"], [data-sdui-screen*="easy-apply-fuse"]')) ||
-                                dialog.querySelector('[data-testid="dialog-content"]')) {
+                                hasFuseScreen ||
+                                ((dialog.matches && dialog.matches('[data-testid="dialog-content"]')) && (looksLikeEasyApplyLimit(text) || hasFuseScreen))) {
                                 return { type: 'easy_apply_limit', element: dialog };
                             }
 
@@ -24710,20 +25115,27 @@ return resolveDynamic(bestMatch);
                                 text.includes('review job post')) {
                                 return { type: 'safety', element: modalEl };
                             }
-                            return { type: 'form', element: modalEl };
+                            if (hasFormInputsOrActionBtns(modalEl)) {
+                                return { type: 'form', element: modalEl };
+                            }
+                            return null;
                         }
 
                         // PRIORITY 3: Legacy Easy Apply form detection via dialog text
                         for (const dialog of dialogs) {
                             if (!isVisible(dialog)) continue;
-                            if (isMessagingOverlay(dialog)) continue;
+                            if (isMessagingOverlay(dialog) || dialog.getAttribute('data-sentinel-success-handled') === '1') continue;
+                            if (dialog.matches && dialog.matches('[data-sdui-screen*="SemanticJobDetails"]')) continue;
                             const text = (dialog.innerText || '').toLowerCase();
                             if (text.includes('apply to') || dialog.querySelector('.jobs-easy-apply-content, .jobs-easy-apply-modal__content') ||
                                 dialog.querySelector('form') || text.includes('contact info') ||
                                 text.includes('resume') || text.includes('additional questions') ||
                                 text.includes('work experience') || text.includes('education') ||
                                 text.includes('screening questions')) {
-                                return { type: 'form', element: dialog };
+                                if (hasFormInputsOrActionBtns(dialog)) {
+                                    return { type: 'form', element: dialog };
+                                }
+                                return null;
                             }
                         }
                         return null;
@@ -24735,9 +25147,10 @@ return resolveDynamic(bestMatch);
                     // even if checkModals() would misclassify them as 'form'.
                     // ──────────────────────────────────────────────────
                     {
-                        const allVisibleDialogs = queryAllDeep('.artdeco-modal, [role="dialog"], [role="alertdialog"], [class*="modal"], [data-sdui-screen]');
+                        const allVisibleDialogs = queryAllDeep('.artdeco-modal, [role="dialog"], [role="alertdialog"], [class*="modal"], dialog, [data-testid="dialog"], [data-sdui-screen]');
                         for (const d of allVisibleDialogs) {
-                            if (!isVisible(d) || isMessagingOverlay(d)) continue;
+                            if (!isVisible(d) || isMessagingOverlay(d) || d.getAttribute('data-sentinel-success-handled') === '1') continue;
+                            if (d.matches && d.matches('[data-sdui-screen*="SemanticJobDetails"]')) continue;
                             const dText = normText(d.innerText || d.textContent);
                             const titleEl = d.querySelector('h1, h2, h3, h4, [role="heading"], .artdeco-modal__title, [data-test-modal-header], header');
                             const titleText = titleEl ? normText(titleEl.innerText || titleEl.textContent) : '';
@@ -24767,48 +25180,9 @@ return resolveDynamic(bestMatch);
 
                             if (isSuccess) {
                                 window.__SENTINEL_DEBUG__&&console.log('LINKEDIN: Success modal detected in pre-checkModals dialog scan. Dismissing...');
-                                if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
-                                const currentUrlParams = new URLSearchParams(window.location.search);
-                                let currentJobId = currentUrlParams.get('currentJobId');
-                                if (!currentJobId) {
-                                    const activeCard = document.querySelector('.jobs-search-results-list__list-item--active [data-job-id]') ||
-                                                      document.querySelector('[aria-current="true"] [data-job-id]') ||
-                                                      document.querySelector('.job-card-list__list-item--active [data-job-id]') ||
-                                                      document.querySelector('.active [data-job-id]');
-                                    if (activeCard) {
-                                        currentJobId = activeCard.getAttribute('data-job-id') || activeCard.getAttribute('data-occludable-job-id');
-                                    }
+                                if (dismissSuccessDialog(d)) {
+                                    return 'LINKEDIN_SUCCESS_MODAL_CLOSED';
                                 }
-                                if (currentJobId) {
-                                    window.__skippedJobIds.add(currentJobId);
-                                }
-                                const btns = Array.from(d.querySelectorAll('button, span[role="button"]'));
-                                const doneBtn = btns.find(b => {
-                                    const t = normText(b.innerText || b.getAttribute('aria-label') || '');
-                                    return t === 'done' || t.includes('done');
-                                });
-                                const dismissBtn = (
-                                    d.querySelector('button[aria-label*="Dismiss" i]') ||
-                                    d.querySelector('button[aria-label*="dismiss" i]') ||
-                                    d.querySelector('button[aria-label*="Close" i]') ||
-                                    d.querySelector('button[aria-label*="close" i]') ||
-                                    d.querySelector('button[data-test-modal-close-btn]') ||
-                                    d.querySelector('.artdeco-modal__dismiss') ||
-                                    btns.find(b => {
-                                        const t = normText(b.innerText || b.getAttribute('aria-label') || '');
-                                        return ['dismiss', 'close', 'not now', 'got it'].includes(t);
-                                    })
-                                );
-                                const closeBtn = doneBtn || dismissBtn || btns[0];
-                                if (closeBtn) {
-                                    closeBtn.scrollIntoView({block: 'center'});
-                                    closeBtn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
-                                    closeBtn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-                                    closeBtn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
-                                    closeBtn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-                                    closeBtn.click();
-                                }
-                                return 'LINKEDIN_SUCCESS_MODAL_CLOSED';
                             }
 
                             // Easy Apply limit check on any visible dialog
@@ -24852,60 +25226,7 @@ return resolveDynamic(bestMatch);
                     if (modal) {
                         window.__SENTINEL_DEBUG__&&console.log('Active Modal detected:', modal.type);
                         if (modal.type === 'success') {
-                            const btns = Array.from(modal.element.querySelectorAll('button, span[role="button"]'));
-                            const doneBtn = btns.find(b => {
-                                const t = normText(b.innerText || b.getAttribute('aria-label') || '');
-                                return t === 'done' || t.includes('done');
-                            });
-                            const dismissBtn = (
-                                modal.element.querySelector('button[aria-label*="Dismiss" i]') ||
-                                modal.element.querySelector('button[aria-label*="dismiss" i]') ||
-                                modal.element.querySelector('button[aria-label*="Close" i]') ||
-                                modal.element.querySelector('button[aria-label*="close" i]') ||
-                                modal.element.querySelector('button[data-test-modal-close-btn]') ||
-                                modal.element.querySelector('.artdeco-modal__dismiss') ||
-                                btns.find(b => {
-                                    const t = normText(b.innerText || b.getAttribute('aria-label') || '');
-                                    return ['dismiss', 'close', 'not now', 'got it'].includes(t);
-                                })
-                            );
-                            const closeBtn = doneBtn || dismissBtn || btns[0];
-
-                            // Mark active job ID as skipped/applied so we don't re-select it
-                            if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
-                            const currentUrlParams = new URLSearchParams(window.location.search);
-                            let currentJobId = currentUrlParams.get('currentJobId');
-                            if (!currentJobId) {
-                                const activeCard = document.querySelector('.jobs-search-results-list__list-item--active [data-job-id]') ||
-                                                  document.querySelector('[aria-current="true"] [data-job-id]') ||
-                                                  document.querySelector('.job-card-list__list-item--active [data-job-id]') ||
-                                                  document.querySelector('.active [data-job-id]');
-                                if (activeCard) {
-                                    currentJobId = activeCard.getAttribute('data-job-id') || activeCard.getAttribute('data-occludable-job-id');
-                                }
-                            }
-                            if (currentJobId) {
-                                window.__skippedJobIds.add(currentJobId);
-                            }
-
-                            if (closeBtn) {
-                                window.__SENTINEL_DEBUG__&&console.log('Closing success modal with full event dispatch...');
-                                closeBtn.scrollIntoView({block: 'center'});
-                                closeBtn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
-                                closeBtn.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
-                                closeBtn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
-                                closeBtn.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-                                closeBtn.click();
-                            }
-
-                            // Clean up modal element and overlays
-                            try {
-                                if (modal.element && modal.element.parentNode) {
-                                    modal.element.remove();
-                                }
-                                document.querySelectorAll('.artdeco-modal-overlay').forEach(o => { o.remove(); });
-                            } catch(e) {}
-
+                            dismissSuccessDialog(modal.element);
                             return 'LINKEDIN_SUCCESS_MODAL_CLOSED';
                         }
                         
@@ -24975,8 +25296,8 @@ return resolveDynamic(bestMatch);
                     // CRITICAL: If a REAL modal is present in DOM (even if loading/transitioning), do NOT click Easy Apply
                     // Must exclude messaging overlays which also match [role="dialog"]
                     // IMPROVED: Also check if it's actually an Easy Apply modal by checking for specific indicators
-                    const modals = queryAllDeep('.artdeco-modal, [role="dialog"], .jobs-easy-apply-modal, [class*="easy-apply-modal"], [data-test-modal], div[aria-modal="true"], dialog');
-                    let anyModal = Array.from(modals).find(m => isVisible(m) && !isMessagingOverlay(m));
+                    const modals = queryAllDeep(SDUI_MODAL_SEL);
+                    let anyModal = Array.from(modals).find(m => isVisible(m) && !isMessagingOverlay(m) && m.getAttribute('data-sentinel-success-handled') !== '1');
                     if (!anyModal && checkEasyApplyModalOpen()) {
                         const candidate = findEasyApplyModalEl();
                         if (candidate && candidate.parentElement && (candidate.offsetWidth > 0 || candidate.offsetHeight > 0)) {
@@ -24984,7 +25305,7 @@ return resolveDynamic(bestMatch);
                         }
                     }
                     if (anyModal) {
-                        const hasInteractiveElements = queryDeep('input, select, textarea, button', anyModal) !== null;
+                        const hasInteractiveElements = hasFormInputsOrActionBtns(anyModal);
                         
                         // IMPROVED: Check for Easy Apply specific indicators
                         const hasProgressBar = anyModal.querySelector('svg[role="progressbar"], div[role="progressbar"], [aria-valuenow]') !== null;
@@ -25004,17 +25325,7 @@ return resolveDynamic(bestMatch);
                             window.__SENTINEL_DEBUG__&&console.log('Modal detected via deep query. Handling form...');
                             return handleLinkedInForm(anyModal);
                         } else if (isLikelyEasyApplyModal) {
-                            const urlParamsWatchdog = new URLSearchParams(window.location.search);
-                            let activeJobIdWatchdog = urlParamsWatchdog.get('currentJobId');
-                            if (!activeJobIdWatchdog) {
-                                const activeCardWatchdog = document.querySelector('.jobs-search-results-list__list-item--active [data-job-id]') ||
-                                                          document.querySelector('[aria-current="true"] [data-job-id]') ||
-                                                          document.querySelector('.job-card-list__list-item--active [data-job-id]') ||
-                                                          document.querySelector('.active [data-job-id]');
-                                if (activeCardWatchdog) {
-                                    activeJobIdWatchdog = activeCardWatchdog.getAttribute('data-job-id') || activeCardWatchdog.getAttribute('data-occludable-job-id');
-                                }
-                            }
+                            const activeJobIdWatchdog = getActiveJobIdFromPage();
                             const jobKey = activeJobIdWatchdog || 'current_job';
                             if (!window.__eaTransitionSince || window.__eaTransitionSinceJob !== jobKey) {
                                 window.__eaTransitionSince = Date.now();
@@ -25025,8 +25336,13 @@ return resolveDynamic(bestMatch);
                                 window.__SENTINEL_DEBUG__&&console.log('Easy Apply modal stuck in transition (>20s). Auto-skipping job ' + jobKey);
                                 if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
                                 if (activeJobIdWatchdog) window.__skippedJobIds.add(activeJobIdWatchdog);
-                                const stuckModals = document.querySelectorAll('.artdeco-modal, .artdeco-modal-overlay, .jobs-easy-apply-modal, [data-test-modal]');
-                                stuckModals.forEach(m => m.remove());
+                                const stuckModals = document.querySelectorAll('.artdeco-modal, .artdeco-modal-overlay, .jobs-easy-apply-modal, [data-test-modal], [role="dialog"], [role="alertdialog"], div[aria-modal="true"], dialog, [data-testid="dialog"]');
+                                stuckModals.forEach(m => {
+                                    if (!isMessagingOverlay(m)) {
+                                        try { if (typeof m.close === 'function') m.close(); } catch(e) {}
+                                        m.remove();
+                                    }
+                                });
                                 document.querySelectorAll('.artdeco-modal-overlay').forEach(o => o.remove());
                                 window.__eaTransitionSince = null;
                                 window.__eaTransitionSinceJob = null;
@@ -25102,6 +25418,10 @@ return resolveDynamic(bestMatch);
 
                     const currentUrlParams = new URLSearchParams(window.location.search);
                     let urlJobId = currentUrlParams.get('currentJobId');
+                    if (!urlJobId) {
+                        const pathMatch = (window.location.pathname || '').match(/\\/jobs\\/view\\/(\\d+)/);
+                        if (pathMatch) urlJobId = pathMatch[1];
+                    }
                     if (urlJobId) urlJobId = String(urlJobId).replace(/^.*:/, '').trim();
 
                     let activeCardJobId = null;
@@ -25110,10 +25430,10 @@ return resolveDynamic(bestMatch);
                                       document.querySelector('[aria-current="true"] [data-job-id]') ||
                                       document.querySelector('.job-card-list__list-item--active [data-job-id]') ||
                                       document.querySelector('.active [data-job-id]') ||
-                                      document.querySelector('[data-occludable-job-id].jobs-search-results-list__list-item--active');
+                                      document.querySelector('[data-occludable-job-id].jobs-search-results-list__list-item--active') ||
+                                      document.querySelector('[aria-current="true"][componentkey^="job-card-component-ref-"], [aria-current="page"][componentkey^="job-card-component-ref-"]');
                     if (activeCard) {
-                        const rawId = activeCard.getAttribute('data-job-id') || activeCard.getAttribute('data-occludable-job-id');
-                        if (rawId) activeCardJobId = String(rawId).replace(/^.*:/, '').trim();
+                        activeCardJobId = extractJobIdFromCard(activeCard);
                         activeCardTitle = (activeCard.innerText || '').split('\\n')[0].trim().replace(/^selected,?\\s*/i, '');
                     }
 
@@ -25231,13 +25551,13 @@ return resolveDynamic(bestMatch);
                     // Find job cards within the sidebar
                     // Priority: .job-card-container (verified 2026), [data-job-id], .scaffold-layout__list-item
                     // NOTE: .jobs-search-results-list__list-item is DEAD as of 2026 LinkedIn update
-                    let jobCards = Array.from(queryAllDeep('.job-card-container, [data-job-id], [data-occludable-job-id], .scaffold-layout__list-item', sidebar));
+                    let jobCards = Array.from(queryAllDeep('.job-card-container, [data-job-id], [data-occludable-job-id], [componentkey^="job-card-component-ref-"], .scaffold-layout__list-item', sidebar));
                     
                     // Deduplicate: a .job-card-container inside a .scaffold-layout__list-item would match twice
                     // Keep the most specific (deepest) element for each job
                     const seen = new Set();
                     jobCards = jobCards.filter(card => {
-                        const jobId = card.getAttribute('data-job-id') || card.querySelector('[data-job-id]')?.getAttribute('data-job-id') || card.innerText.substring(0, 60);
+                        const jobId = extractJobIdFromCard(card) || card.innerText.substring(0, 60);
                         if (seen.has(jobId)) return false;
                         seen.add(jobId);
                         return true;
@@ -25267,8 +25587,9 @@ return resolveDynamic(bestMatch);
                                         card.classList.contains('job-card-list__list-item--active') ||
                                         card.closest('.jobs-search-results-list__list-item--active') !== null ||
                                         card.closest('.job-card-list__list-item--active') !== null ||
-                                        card.closest('[aria-current="true"]') !== null ||
+                                        card.closest('[aria-current="true"], [aria-current="page"]') !== null ||
                                         card.getAttribute('aria-current') === 'true' ||
+                                        card.getAttribute('aria-current') === 'page' ||
                                         card.classList.contains('active') ||
                                         card.closest('.active') !== null ||
                                         isSelectedText;
@@ -25276,14 +25597,16 @@ return resolveDynamic(bestMatch);
                         if (isActive) return false;
                         if (!isVisible(card)) return false;
                         
-                        // Check if this job's ID is in the skip list (normalize URNs)
+                        // Check if this job's ID is in the skip list (normalize URNs / componentkey refs)
                         const rawJobId = card.getAttribute('data-job-id') ||
                                          card.querySelector('[data-job-id]')?.getAttribute('data-job-id') ||
                                          card.getAttribute('data-occludable-job-id') ||
                                          card.querySelector('[data-occludable-job-id]')?.getAttribute('data-occludable-job-id') ||
                                          card.getAttribute('data-entity-urn') ||
-                                         card.querySelector('[data-entity-urn]')?.getAttribute('data-entity-urn');
-                        const cleanJobId = rawJobId ? String(rawJobId).replace(/^.*:/, '').trim() : null;
+                                         card.querySelector('[data-entity-urn]')?.getAttribute('data-entity-urn') ||
+                                         card.getAttribute('componentkey') ||
+                                         card.querySelector('[componentkey^="job-card-component-ref-"]')?.getAttribute('componentkey');
+                        const cleanJobId = extractJobIdFromCard(card);
                         if (window.__skippedJobIds && ((cleanJobId && window.__skippedJobIds.has(cleanJobId)) || (rawJobId && window.__skippedJobIds.has(rawJobId)))) {
                             window.__SENTINEL_DEBUG__&&console.log('Skipping previously-skipped job ID:', cleanJobId || rawJobId);
                             return false;
@@ -25326,16 +25649,9 @@ return resolveDynamic(bestMatch);
                                 window.__skippedJobTitles.add(normNextTitle);
                                 window.__skippedJobTitles.add(normalizeJobTitle(nextJobTitle));
                                 
-                                const stuckRawId = nextJob.getAttribute('data-job-id') ||
-                                                   nextJob.querySelector('[data-job-id]')?.getAttribute('data-job-id') ||
-                                                   nextJob.getAttribute('data-occludable-job-id') ||
-                                                   nextJob.querySelector('[data-occludable-job-id]')?.getAttribute('data-occludable-job-id') ||
-                                                   nextJob.getAttribute('data-entity-urn') ||
-                                                   nextJob.querySelector('[data-entity-urn]')?.getAttribute('data-entity-urn');
-                                const stuckCleanId = stuckRawId ? String(stuckRawId).replace(/^.*:/, '').trim() : null;
+                                const stuckCleanId = extractJobIdFromCard(nextJob);
                                 if (!window.__skippedJobIds) window.__skippedJobIds = new Set();
                                 if (stuckCleanId) window.__skippedJobIds.add(stuckCleanId);
-                                if (stuckRawId) window.__skippedJobIds.add(stuckRawId);
 
                                 window.__lastClickedJobTitle = null;
                                 window.__lastClickedJobSameCount = 0;
@@ -25643,9 +25959,10 @@ return resolveDynamic(bestMatch);
                         const qLower = qText.toLowerCase();
 
                         // Check if the message is a completion/thank you message
-                        const isThankYouMsg = /thank you|responses have been recorded|application submitted|successfully applied|applied successfully|all done|submission complete/i.test(qLower);
-                        const hasPendingInputs = document.querySelector('.chatbot_OptionContainer button, input[type="radio"], input[type="checkbox"], select, div.textArea[contenteditable="true"]');
-                        if (isThankYouMsg && (!hasPendingInputs || !document.querySelector('.chatbot_OptionContainer button, input[type="radio"], input[type="checkbox"], select'))) {
+                        const drawerScope = document.querySelector('.chatbot_Drawer, [class*="chatbot_Drawer"]') || document;
+                        const isThankYouMsg = /thank you|responses? have been recorded|application submitted|successfully applied|applied successfully|all done|submission complete/i.test(qLower);
+                        const hasDrawerActionInputs = drawerScope.querySelector('.chatbot_OptionContainer button, [class*="option"] button, div.textArea[contenteditable="true"], .chatbot_Drawer input[type="radio"], .chatbot_Drawer input[type="checkbox"], .chatbot_Drawer select');
+                        if ((isThankYouMsg && !drawerScope.querySelector('.chatbot_OptionContainer button, [class*="option"] button, .chatbot_Drawer input[type="radio"], .chatbot_Drawer input[type="checkbox"], .chatbot_Drawer select')) || (!qLower.trim() || qText === 'Unknown question') && !hasDrawerActionInputs) {
                             window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Chatbot thank you / completion message detected');
                             const closeBtn = document.querySelector('.chatbot_Drawer .crossIcon, .chatbot_Drawer button[class*="close"], .chatbot_Close, div.crossIcon');
                             if (closeBtn) closeBtn.click();
@@ -25689,7 +26006,7 @@ return resolveDynamic(bestMatch);
                             'advisory', 'consulting', 'board role', 'moonlighting', 'subsidiary', 'subsidiaries',
                             'personal relationship', 'referred by', 'internal employee'
                         ];
-                        const isNegativeQ = isCareerBreakQ || isMilitaryQ || (!qLower.includes('testing') && !qLower.includes('pipeline') && !qLower.includes('ci/cd') && negativeIndicators.some(p => qLower.includes(p)));
+                        const isNegativeQ = isCareerBreakQ || isMilitaryQ || (!qLower.includes('testing') && !qLower.includes('pipeline') && !qLower.includes('ci/cd') && !/\\b(?:splunk|observability|opentelemetry|prometheus|grafana|llm|llms|rag|large\\s+language|genai|langchain|docker|kubernetes|aws|python|java|react|kafka|redis|postgres|mysql|mongo|microservices?)\\b/i.test(qLower) && negativeIndicators.some(p => qLower.includes(p)));
                         let answer;
                         if (isCareerBreakQ) {
                             answer = 'No';
@@ -25716,7 +26033,9 @@ return resolveDynamic(bestMatch);
                             answer = 'Yes';
                             window.__SENTINEL_DEBUG__&&console.log('NAUKRI DEBUG: Consent/Privacy question detected:', qText, '-> Yes');
                         } else {
-                            answer = fuzzyMatch(qText) || "4.5 Years";
+                            const fmAns = fuzzyMatch(qText);
+                            if (fmAns === '') return 'CHATBOT_COMPLETE';
+                            answer = fmAns || "4.5 Years";
                         }
 
                         // ─── THREE-FIELD DATE PICKER (DD / MM / YYYY) ─────────────────────
@@ -26408,7 +26727,7 @@ return resolveDynamic(bestMatch);
                                 
                                 let hasCoveringCb = false;
                                 for (const item of checkboxLabels) {
-                                    const lblL = item.lowerLabel;
+                                    const lblL = item.lowerLabel.replace(/(\\d),(\\d)(?!\\d|,\\d)/g, '$1.$2').replace(/,/g, '');
                                     const rm = lblL.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b|\\s+)\\s*(\\d+(?:\\.\\d+)?)/);
                                     const mm = lblL.match(/(?:more\\s+than|above|over|>|^\\s*>\\s*)\\s*(\\d+(?:\\.\\d+)?)/i) || lblL.match(/(\\d+(?:\\.\\d+)?)\\s*(?:\\+|or\\s+more|and\\s+above|or\\s+above)/i);
                                     if (rm) {
@@ -26428,7 +26747,7 @@ return resolveDynamic(bestMatch);
                                 for (const item of checkboxLabels) {
                                     allLabels.push(item.labelText);
                                     let score = 0;
-                                    const labelLower = item.lowerLabel;
+                                    const labelLower = item.lowerLabel.replace(/(\\d),(\\d)(?!\\d|,\\d)/g, '$1.$2').replace(/,/g, '');
                                     
                                     // Look for year ranges like "3 - 5 years", "1-2 years", "4-6 years", etc.
                                     const rangeMatch = labelLower.match(/(\\d+(?:\\.\\d+)?)\\s*(?:[-–—]|\\bto\\b|\\s+)\\s*(\\d+(?:\\.\\d+)?)/);

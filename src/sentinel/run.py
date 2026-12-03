@@ -1,12 +1,15 @@
 import asyncio
 import atexit
+import json
 import random
+import socket
 import sys
 import time
 import datetime
 import os
 import shutil
 import tempfile
+import urllib.request
 from pathlib import Path
 
 # Add workspace root to Python path for imports
@@ -422,6 +425,157 @@ async def stop_shared_playwright():
         except Exception:
             pass
 
+_DEFAULT_CHROME_EXECUTABLE = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+# Disabled features: Sentinel AI-model/OptGuide downloads + Playwright stability flags
+_DISABLED_CHROME_FEATURES = (
+    "OptimizationGuideModelDownloading,OptimizationGuide,OptimizationGuideOnDeviceModel,"
+    "PromptAPIForGeminiNano,LanguageDetectionModelDownloading,OptimizationHints,"
+    "OptimizationHintsFetching,OptimizationTargetPrediction,Translate,MediaRouter,"
+    "DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,"
+    "PrivacySandboxSettings4,AvoidUnnecessaryBeforeUnloadCheckSync,"
+    "BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,"
+    "PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,"
+    "AutoDeElevate,LensOverlay,GlobalMediaControls,HttpsUpgrades"
+)
+
+_COMMON_CHROME_ARGS = [
+    '--disable-blink-features=AutomationControlled',
+    '--disable-infobars',
+    '--disable-session-crashed-bubble',
+    '--hide-crash-restore-bubble',
+    '--no-restore-session-state',
+    '--ignore-certificate-errors',
+    '--ignore-ssl-errors',
+    '--no-first-run',
+    f'--disable-features={_DISABLED_CHROME_FEATURES}',
+    '--disable-background-networking',
+    '--disable-component-update',
+    '--disable-sync',
+    '--disable-default-apps',
+    '--no-default-browser-check',
+    '--disable-domain-reliability',
+    '--disable-client-side-phishing-detection',
+    '--disable-component-extensions-with-background-pages',
+    '--metrics-recording-only',
+    '--no-pings',
+]
+
+# Extra Playwright stability switches needed when launching Chrome directly (via `open -g` + CDP)
+# instead of Playwright's spawn wrapper. Intentionally omits --use-mock-keychain, --password-store=basic,
+# --enable-unsafe-swiftshader, --no-sandbox, and --disable-setuid-sandbox to match ignore_default_args.
+_DIRECT_CDP_CHROME_SWITCHES = [
+    '--disable-field-trial-config',
+    '--disable-background-timer-throttling',
+    '--disable-backgrounding-occluded-windows',
+    '--disable-back-forward-cache',
+    '--disable-breakpad',
+    '--disable-dev-shm-usage',
+    '--disable-extensions',
+    '--enable-features=CDPScreenshotNewSurface',
+    '--allow-pre-commit-input',
+    '--disable-hang-monitor',
+    '--disable-ipc-flooding-protection',
+    '--disable-popup-blocking',
+    '--disable-prompt-on-repost',
+    '--disable-renderer-backgrounding',
+    '--force-color-profile=srgb',
+    '--no-service-autorun',
+    '--disable-search-engine-choice-screen',
+    '--unsafely-disable-devtools-self-xss-warnings',
+]
+
+# Strip popup window geometry features in background mode so `window.open(..., 'width=...')` opens
+# a tab inside the existing background window instead of creating a foreground OS popup window.
+_POPUP_FEATURE_STRIP_INIT_JS = """(() => {
+  const origOpen = window.open;
+  if (typeof origOpen !== 'function') return;
+  window.open = function(url, target, features) {
+    if (features && typeof features === 'string') {
+      const kept = [];
+      const lower = features.toLowerCase();
+      if (lower.includes('noopener')) kept.push('noopener');
+      if (lower.includes('noreferrer')) kept.push('noreferrer');
+      return kept.length
+        ? origOpen.call(this, url, target || '_blank', kept.join(','))
+        : origOpen.call(this, url, target || '_blank');
+    }
+    return origOpen.apply(this, arguments);
+  };
+})();"""
+
+_TUCKED_OFFSCREEN_COORD = 5000
+_TUCKED_INIT_WIDTH = 1280
+_TUCKED_INIT_HEIGHT = 740
+
+
+def _is_macos_background_mode(headless: bool) -> bool:
+    """Return True when headed Chrome on macOS should launch tucked in the background."""
+    if sys.platform != "darwin" or headless:
+        return False
+    return os.getenv("SENTINEL_FOREGROUND_BROWSER", "").lower() not in ("1", "true", "yes")
+
+
+def _resolve_app_bundle(executable_path: str):
+    """Return the .app bundle path for a macOS app executable, or None."""
+    if not executable_path:
+        return None
+    marker = ".app/Contents/MacOS/"
+    idx = executable_path.find(marker)
+    if idx == -1:
+        return None
+    bundle = executable_path[: idx + 4]
+    return bundle if os.path.isdir(bundle) else None
+
+
+def _find_free_port() -> int:
+    """Allocate an ephemeral local TCP port for Chrome CDP."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def _probe_cdp_sync(port: int) -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=0.5) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+
+async def _wait_for_cdp_ready(port: int, timeout: float = 15.0) -> None:
+    """Poll Chrome's local CDP endpoint until it accepts connections."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if await asyncio.to_thread(_probe_cdp_sync, port):
+            return
+        await asyncio.sleep(0.1)
+    raise TimeoutError(f"Chrome CDP endpoint did not become ready on port {port} within {timeout}s")
+
+
+def _build_chrome_args(background_mode: bool, port: int = None, user_data_dir: str = None):
+    """Build Chromium CLI flags for either tucked-corner CDP launch or standard Playwright launch."""
+    args = list(_COMMON_CHROME_ARGS)
+    if background_mode:
+        args.extend(_DIRECT_CDP_CHROME_SWITCHES)
+        args.extend([
+            f'--window-position={_TUCKED_OFFSCREEN_COORD},{_TUCKED_OFFSCREEN_COORD}',
+            f'--window-size={_TUCKED_INIT_WIDTH},{_TUCKED_INIT_HEIGHT}',
+            '--no-startup-window',
+        ])
+        if port is not None:
+            args.append(f'--remote-debugging-port={port}')
+        if user_data_dir:
+            args.append(f'--user-data-dir={user_data_dir}')
+    else:
+        args.extend([
+            '--window-position=0,0',
+            '--window-size=1920,1080',
+            '--start-maximized',
+        ])
+    return args
+
+
 class Browser:
     def __init__(self, executable_path=None, headless=False, user_data_dir=None, **kwargs):
         global _browser_counter
@@ -433,6 +587,9 @@ class Browser:
         self.playwright = None
         self.context = None
         self.browser = None
+        self.background_mode = False
+        self._cdp_launched = False
+        self._cdp_port = None
 
     # Resource types to block for noise reduction.
     # NOTE: 'stylesheet' is intentionally NOT blocked — LinkedIn/Naukri use CSS
@@ -473,43 +630,20 @@ class Browser:
     ]
     
     async def start(self):
-        import os
-        import glob
-
         # Reuse ONE shared temp wrapper per process run (created lazily).
         _ensure_tmp_root()
 
         self.playwright = await get_shared_playwright()
-        
-        self.executable_path = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-        
-        args = [
-            '--disable-blink-features=AutomationControlled',
-            '--disable-infobars',                       # Suppress Chrome infobars
-            '--window-position=0,0',                    # Start at top-left
-            '--window-size=1920,1080',                  # Full width to eliminate borders
-            '--start-maximized',
-            '--disable-session-crashed-bubble',          # Suppress "Restore pages?" bubble
-            '--hide-crash-restore-bubble',               # Hide crash restore bubble
-            '--no-restore-session-state',
-            '--ignore-certificate-errors',
-            '--ignore-ssl-errors',
-            '--no-first-run',
-            # Prevent Chrome from downloading on-device AI/ML models (Gemini Nano, Prompt API, OptGuide)
-            '--disable-features=OptimizationGuideModelDownloading,OptimizationGuide,OptimizationGuideOnDeviceModel,PromptAPIForGeminiNano,LanguageDetectionModelDownloading,OptimizationHints,OptimizationHintsFetching,OptimizationTargetPrediction,Translate,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,PrivacySandboxSettings4',
-            # --- NETWORK DATA SAVERS ---
-            '--disable-background-networking',          # All background networking
-            '--disable-component-update',               # Chrome component downloads
-            '--disable-sync',                           # Google account sync
-            '--disable-default-apps',                   # Default app installs
-            '--no-default-browser-check',               # Default browser checks
-            '--disable-domain-reliability',             # Domain reliability beacons
-            '--disable-client-side-phishing-detection', # Phishing list updates
-            '--disable-component-extensions-with-background-pages',
-            '--metrics-recording-only',                 # Telemetry
-            '--no-pings',
-        ]
-        
+        self.background_mode = False
+        self._cdp_launched = False
+        self._cdp_port = None
+
+        if not self.executable_path:
+            if CHROME_EXECUTABLE_PATH and os.path.exists(CHROME_EXECUTABLE_PATH):
+                self.executable_path = CHROME_EXECUTABLE_PATH
+            else:
+                self.executable_path = _DEFAULT_CHROME_EXECUTABLE
+
         target_dir = SENTINEL_PROFILE_DIR
         self._temp_dir = target_dir
 
@@ -521,8 +655,98 @@ class Browser:
         )
         clean_lock_files(final_user_data_dir)
         patch_clean_exit(final_user_data_dir)
-            
-        if final_user_data_dir:
+
+        app_bundle = _resolve_app_bundle(self.executable_path)
+        use_bg_cdp = (
+            _is_macos_background_mode(self.headless)
+            and app_bundle is not None
+            and bool(final_user_data_dir)
+        )
+
+        if final_user_data_dir and use_bg_cdp:
+            print(f"🚀 Launching background tucked Chrome with User Data: {final_user_data_dir}")
+
+            async def _attempt_bg_launch():
+                """Launch Chrome unactivated via `open -g -n` and attach via CDP."""
+                self._kill_all_sentinel_chrome(extra_dir=final_user_data_dir)
+                await asyncio.sleep(2)
+                clean_lock_files(final_user_data_dir)
+                port = _find_free_port()
+                bg_args = _build_chrome_args(
+                    background_mode=True,
+                    port=port,
+                    user_data_dir=final_user_data_dir,
+                )
+                proc = await asyncio.create_subprocess_exec(
+                    "open", "-g", "-n", "-a", app_bundle, "--args", *bg_args,
+                    stdout=asyncio.subprocess.DEVNULL,
+                    stderr=asyncio.subprocess.PIPE,
+                )
+                _, stderr_bytes = await proc.communicate()
+                if proc.returncode != 0:
+                    err_msg = (stderr_bytes or b"").decode(errors="ignore").strip()
+                    raise RuntimeError(f"`open -g -n` failed (rc={proc.returncode}): {err_msg}")
+
+                await _wait_for_cdp_ready(port, timeout=15.0)
+                browser = await self.playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{port}")
+                if not browser.contexts:
+                    raise RuntimeError("Connected Chrome CDP instance has no default context")
+                ctx = browser.contexts[0]
+                await ctx.add_init_script(_POPUP_FEATURE_STRIP_INIT_JS)
+
+                cdp = await browser.new_browser_cdp_session()
+                try:
+                    await cdp.send("Target.createTarget", {
+                        "url": "about:blank",
+                        "newWindow": True,
+                        "background": False,
+                        "focus": False,
+                        "left": _TUCKED_OFFSCREEN_COORD,
+                        "top": _TUCKED_OFFSCREEN_COORD,
+                        "width": _TUCKED_INIT_WIDTH,
+                        "height": _TUCKED_INIT_HEIGHT,
+                    })
+                finally:
+                    try:
+                        await cdp.detach()
+                    except Exception:
+                        pass
+
+                for _ in range(100):
+                    if ctx.pages:
+                        break
+                    await asyncio.sleep(0.05)
+
+                self.browser = browser
+                self._cdp_launched = True
+                self._cdp_port = port
+                self.background_mode = True
+                return ctx
+
+            retry_waits = (0, 8, 15, 25)
+            last_err = None
+            for attempt, wait_s in enumerate(retry_waits):
+                if attempt > 0:
+                    print(f"🔄 Retry {attempt}/3: waiting {wait_s}s, cleaning Chrome, resetting Playwright...")
+                    self._kill_chrome_holding_dir(final_user_data_dir)
+                    await asyncio.sleep(wait_s)
+                    self.playwright = await reset_shared_playwright()
+                try:
+                    self.context = await _attempt_bg_launch()
+                    if attempt > 0:
+                        print(f"✅ Retry {attempt} succeeded with background tucked Chrome!")
+                    break
+                except Exception as exc:
+                    last_err = exc
+                    print(f"⚠️ Failed to launch background Chrome (attempt {attempt + 1}/4): {exc}")
+                    self._kill_chrome_holding_dir(final_user_data_dir)
+            else:
+                raise RuntimeError(
+                    f"Background Chrome CDP launch failed after 3 retries. Error: {last_err}"
+                )
+
+        elif final_user_data_dir:
+            args = _build_chrome_args(background_mode=False)
             print(f"🚀 Launching with User Data: {final_user_data_dir}")
 
             async def _attempt_launch():
@@ -530,7 +754,7 @@ class Browser:
                 # Kill any Chrome still running from a PREVIOUS task (different temp dir
                 # but same PID marker) — macOS holds GPU/display handles even after
                 # context.close(), causing 'Browser window not found' for the next launch.
-                self._kill_all_sentinel_chrome()
+                self._kill_all_sentinel_chrome(extra_dir=final_user_data_dir)
                 await asyncio.sleep(4)  # Let macOS release GPU/display resources
                 clean_lock_files(final_user_data_dir)
                 return await self.playwright.chromium.launch_persistent_context(
@@ -550,37 +774,27 @@ class Browser:
                     handle_sigint=False,
                 )
 
-            try:
-                self.context = await _attempt_launch()
-            except Exception as e:
-                print(f"⚠️ Failed to launch persistent context with Chrome: {e}")
-                print("🔄 Retry 1/3: killing stale Chrome, resetting Playwright pipe...")
-                await asyncio.sleep(8)
-                self.playwright = await reset_shared_playwright()
+            retry_waits = (0, 8, 15, 25)
+            last_err = None
+            for attempt, wait_s in enumerate(retry_waits):
+                if attempt > 0:
+                    print(f"🔄 Retry {attempt}/3: waiting {wait_s}s, killing stale Chrome, resetting Playwright pipe...")
+                    await asyncio.sleep(wait_s)
+                    self.playwright = await reset_shared_playwright()
                 try:
                     self.context = await _attempt_launch()
-                    print("✅ Retry 1 succeeded with Chrome persistent context!")
-                except Exception as e2:
-                    print(f"⚠️ Retry 1 failed: {e2}")
-                    print("🔄 Retry 2/3: waiting 15s, force-killing Chrome, full Playwright reset...")
-                    await asyncio.sleep(15)
-                    self.playwright = await reset_shared_playwright()
-                    try:
-                        self.context = await _attempt_launch()
-                        print("✅ Retry 2 succeeded with Chrome persistent context!")
-                    except Exception as e3:
-                        print(f"⚠️ Retry 2 failed: {e3}")
-                        print("🔄 Retry 3/3: waiting 25s, full reset...")
-                        await asyncio.sleep(25)
-                        self.playwright = await reset_shared_playwright()
-                        try:
-                            self.context = await _attempt_launch()
-                            print("✅ Retry 3 succeeded with Chrome persistent context!")
-                        except Exception as e4:
-                            raise RuntimeError(
-                                f"Chrome persistent context failed after 3 retries. Error: {e4}"
-                            )
+                    if attempt > 0:
+                        print(f"✅ Retry {attempt} succeeded with Chrome persistent context!")
+                    break
+                except Exception as exc:
+                    last_err = exc
+                    print(f"⚠️ Failed to launch persistent context with Chrome (attempt {attempt + 1}/4): {exc}")
+            else:
+                raise RuntimeError(
+                    f"Chrome persistent context failed after 3 retries. Error: {last_err}"
+                )
         else:
+            args = _build_chrome_args(background_mode=False)
             self.browser = await self.playwright.chromium.launch(
                 executable_path=self.executable_path,
                 headless=self.headless,
@@ -605,7 +819,7 @@ class Browser:
                     except Exception:
                         pass
 
-            # 2. Maximize the initial window to remove borders
+            # 2. Place initial window (tucked bottom-right corner in background mode, maximized otherwise)
             if self.context.pages:
                 await self._maximize_page_window(self.context.pages[0])
 
@@ -627,10 +841,45 @@ class Browser:
             self.context.on("page", lambda p: asyncio.create_task(_auto_close_popup(p)))
 
     @staticmethod
-    async def _maximize_page_window(page):
-        """Maximize browser window using CDP (Chrome DevTools Protocol) and JS bounds
-        to ensure the browser fills the display without right-hand borders."""
+    async def _position_background_window(page):
+        """Keep Chrome sized for desktop layouts while tucked into the bottom-right screen corner."""
         if not page:
+            return
+        try:
+            cdp = await page.context.new_cdp_session(page)
+            win_info = await cdp.send('Browser.getWindowForTarget')
+            window_id = win_info.get('windowId')
+            if window_id is not None:
+                dim = await page.evaluate("""() => ({
+                    w: window.screen.availWidth || window.screen.width || 1440,
+                    h: window.screen.availHeight || window.screen.height || 900
+                })""")
+                avail_w = int(dim.get('w', 1440))
+                avail_h = int(dim.get('h', 900))
+                w = min(1440, max(1024, avail_w))
+                # Keep height below availHeight so macOS anchors the window at the bottom corner
+                # (leaving ~40x40px at bottom-right) instead of spanning top-to-bottom.
+                h = min(860, max(600, avail_h - 45))
+                await cdp.send('Browser.setWindowBounds', {
+                    'windowId': window_id,
+                    'bounds': {
+                        'left': _TUCKED_OFFSCREEN_COORD,
+                        'top': _TUCKED_OFFSCREEN_COORD,
+                        'width': w,
+                        'height': h,
+                        'windowState': 'normal'
+                    }
+                })
+            await cdp.detach()
+        except Exception:
+            pass
+
+    async def _maximize_page_window(self, page):
+        """Position the browser window (tucked bottom-right corner in background mode, maximized otherwise)."""
+        if not page:
+            return
+        if getattr(self, 'background_mode', False):
+            await self._position_background_window(page)
             return
         try:
             # 1. Native CDP window control
@@ -677,13 +926,32 @@ class Browser:
         return None
 
     async def new_page(self):
-        if self.context:
-            page = await self.context.new_page()
-            await self._maximize_page_window(page)
-            # Context-level route blocking (set in start()) covers all pages,
-            # so no per-page handler is needed here.
-            return page
-        return None
+        if not self.context:
+            return None
+        if getattr(self, 'background_mode', False) and self.browser:
+            existing = {id(p) for p in self.context.pages}
+            try:
+                cdp = await self.browser.new_browser_cdp_session()
+                try:
+                    await cdp.send("Target.createTarget", {
+                        "url": "about:blank",
+                        "background": False,
+                        "focus": False,
+                    })
+                finally:
+                    await cdp.detach()
+                for _ in range(50):
+                    for p in self.context.pages:
+                        if id(p) not in existing:
+                            return p
+                    await asyncio.sleep(0.05)
+            except Exception:
+                pass
+        page = await self.context.new_page()
+        await self._maximize_page_window(page)
+        # Context-level route blocking (set in start()) covers all pages,
+        # so no per-page handler is needed here.
+        return page
     
     async def _setup_context_resource_blocking(self, context):
         """Setup resource blocking across the entire browser context (all tabs).
@@ -840,15 +1108,18 @@ class Browser:
             print(f"   ⚠️ _kill_chrome_holding_dir error: {e}")
 
     @staticmethod
-    def _kill_all_sentinel_chrome(timeout: float = 5.0) -> None:
-        """Kill ALL Chrome processes spawned by this Python process.
+    def _kill_all_sentinel_chrome(timeout: float = 5.0, extra_dir: str = None) -> None:
+        """Kill ALL Chrome processes spawned by Sentinel.
 
-        Searches for any Chrome whose cmdline contains 'sentinel_profile_<our_pid>'.
-        This catches Chrome from ANY task (not just the current temp dir), which is
+        Searches for any Chrome whose cmdline contains the profile dir or
+        'sentinel_profile_<our_pid>'. This catches Chrome from ANY task, which is
         critical because macOS holds GPU/display handles across profile directories.
         """
         import subprocess
-        markers = [f"sentinel_profile_{os.getpid()}", "sentinel_profile"]
+        markers = []
+        for candidate in (extra_dir, SENTINEL_PROFILE_DIR, f"sentinel_profile_{os.getpid()}", "sentinel_profile"):
+            if candidate and candidate not in markers:
+                markers.append(candidate)
         for marker in markers:
             try:
                 result = subprocess.run(['pgrep', '-f', marker], capture_output=True, text=True)
@@ -872,50 +1143,67 @@ class Browser:
             pass
 
     async def stop(self, fast: bool = False):
-        # 1. Close all pages first
-        if self.context:
+        was_cdp = getattr(self, '_cdp_launched', False)
+
+        # 1. Close pages/browser cleanly
+        if was_cdp and self.browser:
             try:
-                for page in list(getattr(self.context, 'pages', [])):
+                cdp = await self.browser.new_browser_cdp_session()
+                try:
+                    await cdp.send("Browser.close")
+                finally:
                     try:
-                        await page.close()
+                        await cdp.detach()
                     except Exception:
                         pass
             except Exception:
                 pass
-
-        # 2. Close context
-        if self.context: 
-            try:
-                await self.context.close()
-            except Exception:
-                pass
             self.context = None
+        else:
+            if self.context:
+                try:
+                    for page in list(getattr(self.context, 'pages', [])):
+                        try:
+                            await page.close()
+                        except Exception:
+                            pass
+                except Exception:
+                    pass
 
-        # 3. Close browser
-        if self.browser: 
+            # 2. Close context
+            if self.context:
+                try:
+                    await self.context.close()
+                except Exception:
+                    pass
+                self.context = None
+
+        # 3. Close browser handle
+        if self.browser:
             try:
                 await self.browser.close()
             except Exception:
                 pass
             self.browser = None
 
+        self.background_mode = False
+        self._cdp_launched = False
+        self._cdp_port = None
+
         # 4. Do NOT stop Playwright here — it's a shared singleton managed separately
-        
+
         # 5. Wait for Chrome processes with our temp profile to fully exit
         import subprocess
         profile_marker = f"sentinel_profile_{os.getpid()}"
+        wait_marker = getattr(self, '_temp_dir', None) or profile_marker
         if fast:
             # Fast-path during shutdown: kill immediately without 10s wait loop
-            temp_dir = getattr(self, '_temp_dir', None)
-            if temp_dir:
-                self._kill_chrome_holding_dir(temp_dir)
-            else:
-                self._kill_chrome_holding_dir(profile_marker)
+            self._kill_chrome_holding_dir(wait_marker)
         else:
             for attempt in range(20):
                 try:
                     result = subprocess.run(
-                        ['pgrep', '-f', profile_marker],
+                        ['pgrep', '-f', wait_marker],
                         capture_output=True, text=True
                     )
                     if not result.stdout.strip():
@@ -927,13 +1215,9 @@ class Browser:
                     break
             else:
                 # Processes didn't exit cleanly — forcibly kill them so the next
-                # task's launch_persistent_context is not blocked by a profile lock.
+                # task launch is not blocked by a profile lock.
                 print("⚠️ Chrome still alive after 10s — force-killing...")
-                temp_dir = getattr(self, '_temp_dir', None)
-                if temp_dir:
-                    self._kill_chrome_holding_dir(temp_dir)
-                else:
-                    self._kill_chrome_holding_dir(profile_marker)
+                self._kill_chrome_holding_dir(wait_marker)
 
         # 6. Sweep Chrome's temp artifacts from the system temp dir.
         try:
@@ -971,6 +1255,7 @@ async def main():
     ]
     
     cycle_count = 0
+    max_cycles = max(0, int(os.getenv("SENTINEL_MAX_CYCLES", "0") or 0))
     linkedin_rate_limit_until = None  # Track rate limit at runner level
     naukri_rate_limit_until = None  # Track Naukri rate limit
     current_browser = None
@@ -983,28 +1268,10 @@ async def main():
         that is immune to the --remote-debugging-pipe race condition."""
         import subprocess
         pw = await get_shared_playwright()
-        args = [
-            '--disable-blink-features=AutomationControlled',
-            '--disable-infobars',
-            '--no-first-run',
-            '--start-maximized', '--ignore-certificate-errors',
-            '--disable-session-crashed-bubble',
-            '--hide-crash-restore-bubble',
-            '--disable-features=OptimizationGuideModelDownloading,OptimizationGuide,OptimizationGuideOnDeviceModel,PromptAPIForGeminiNano,LanguageDetectionModelDownloading,OptimizationHints,OptimizationHintsFetching,OptimizationTargetPrediction,Translate,MediaRouter,DialMediaRouteProvider,CalculateNativeWinOcclusion,InterestFeedContentSuggestions,PrivacySandboxSettings4',
-            '--disable-background-networking',
-            '--disable-component-update',
-            '--disable-sync',
-            '--disable-default-apps',
-            '--no-default-browser-check',
-            '--disable-domain-reliability',
-            '--disable-client-side-phishing-detection',
-            '--disable-component-extensions-with-background-pages',
-            '--metrics-recording-only',
-            '--no-pings',
-        ]
+        args = _build_chrome_args(background_mode=False)
         try:
             br = await pw.chromium.launch(
-                executable_path="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                executable_path=_DEFAULT_CHROME_EXECUTABLE,
                 headless=False, args=args,
                 ignore_default_args=[
                     "--enable-unsafe-swiftshader",
@@ -1028,8 +1295,11 @@ async def main():
         await asyncio.sleep(3)
     
     try:
-        print("🔥 Warming up Playwright pipe...")
-        await _warmup_playwright_pipe()
+        if _is_macos_background_mode(headless=False):
+            print("🌙 macOS background tucked-corner mode active (skipping pipe warm-up)")
+        else:
+            print("🔥 Warming up Playwright pipe...")
+            await _warmup_playwright_pipe()
         
         # SINGLE agent instance reused across all tasks (P1a memory optimization).
         # Previously a new agent was created per task, reloading the 3.6 MB
@@ -1173,6 +1443,14 @@ async def main():
                         await asyncio.sleep(10)  # Cooldown — let macOS release GPU/display handles
             
             if shutdown_requested:
+                break
+
+            # Cycle complete - stop here if bounded cycle count was requested
+            if max_cycles > 0 and cycle_count >= max_cycles:
+                print(f"\n\n{'#'*60}")
+                print(f"✅ CYCLE {cycle_count} COMPLETE - All {len(tasks)} tasks done!")
+                print(f"🏁 Reached SENTINEL_MAX_CYCLES={max_cycles}; exiting cleanly.")
+                print(f"{'#'*60}")
                 break
 
             # Cycle complete - run continuous INTERSESSION task during wait period

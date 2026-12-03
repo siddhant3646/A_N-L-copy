@@ -155,6 +155,14 @@ class PatternMatcher:
 
         ql = question.lower().strip()
         al = answer.strip()
+        is_rate_self_q = bool(re.search(r'\b(?:rate\s+(?:your|yourself)|self[- ]?assess)\b', ql))
+
+        # LinkedIn / Microsoft ex-employee corporate email & last date prompts -> N/A
+        if (
+            ('linkedin or microsoft' in ql or 'microsoft or linkedin' in ql or 'user@linkedin' in ql or 'user@microsoft' in ql)
+            and any(w in ql for w in ('full email', 'email address', 'last date of employment', 'if applicable', 'previously worked'))
+        ):
+            return 'N/A', max(score, 0.99)
 
         # 0. Detect LWD (Official Last Working Day / Date) questions.
         # "How many days are left/until your last working day?" asks for a day
@@ -299,6 +307,7 @@ class PatternMatcher:
             ('backend' in ql or 'back-end' in ql or 'back end' in ql)
             and any(w in ql for w in ('technologies', 'technology', 'tools', 'languages', 'stack', 'frameworks'))
             and any(w in ql for w in ('worked', 'hands-on', 'hands on', 'experience', 'used', 'proficient', 'list'))
+            and not is_rate_self_q
             and not bool(re.search(r'\b(?:how\s+many|how\s+much|what\s+is\s+your|number\s+of\s+years|total\s+years)\b', ql))
             and not bool(re.search(r'\b\d+\s*(?:[-–—to]|\+)\s*\d*\s*(?:years?|yrs?)\b', ql))
         ):
@@ -508,6 +517,11 @@ class PatternMatcher:
             if al in ('8/10', '9/10', '10/10', '7/10', '8', '9', '10', '4.5', '4.5 Years', '4 Years', 'Yes', 'No') or '/' in al or not al:
                 return '5', max(score, 0.98)
 
+        # 0r2. Generic proficiency rating dropdowns/radios should never return tech essays or skill lists
+        if is_rate_self_q and not is_rating_scale_5 and 'how many years' not in ql:
+            if len(al) > 60 or (input_type in ('select', 'radio') and ',' in al):
+                return ('8/10' if input_type in ('select', 'radio', 'text', None) else '8'), max(score, 0.98)
+
         # 0b. Restrictive covenants / Non-compete compliance.
         # Duration/length questions ("non-compete duration") are not yes/no
         # acknowledgements: with no restrictive covenant in force the correct
@@ -555,7 +569,7 @@ class PatternMatcher:
             return 'Implemented stateless authentication using Spring Security and Nimbus/JJWT libraries, RSA/HMAC signing, refresh token rotation with Redis storage, claims-based authorization, and custom OncePerRequestFilter for token validation.', max(score, 0.98)
 
         # 0z. Docker experience descriptive
-        if 'docker' in ql and any(w in ql for w in ('describe your experience', 'development or deployment', 'experience with docker')):
+        if 'docker' in ql and any(w in ql for w in ('describe your experience', 'development or deployment', 'experience with docker')) and not is_rate_self_q:
             if input_type in ('textarea', 'text') or len(ql) > 40:
                 return 'Extensive experience containerizing Spring Boot and Node.js microservices with multi-stage Dockerfiles, optimizing image sizes, managing local multi-service environments with Docker Compose, and deploying containers to AWS ECS/EKS.', max(score, 0.98)
 
@@ -834,10 +848,20 @@ class PatternMatcher:
                     return ('2300000' if is_current else '3000000'), max(score, 0.98)
                 elif is_monthly and (al in ('0.5', '15', '23', '30', '3000000', '2300000') or not al or '0.5' in al or 'month' in al.lower()):
                     return ('191667' if is_current else '250000'), max(score, 0.98)
-            is_usd = bool(re.search(r'\b(usd|dollars?|\$)\b', ql))
+            is_gbp = bool(re.search(r'\b(gbp|pounds?|uk\s+pounds?|sterling)\b', ql) or '£' in ql)
+            is_eur = bool(re.search(r'\b(eur|euros?)\b', ql) or '€' in ql)
+            is_usd = bool(re.search(r'\b(usd|dollars?|\$)\b', ql) or '$' in ql)
             is_in_lakhs = bool(re.search(r'\b(lakhs?|lacs?|lpa)\b', ql))
             if not is_take_home and not is_compliance_yes_no:
-                if is_usd:
+                if is_gbp:
+                    if is_monthly or 'per month' in ql or 'monthly' in ql:
+                        return ('4500' if is_current else '6250'), max(score, 0.98)
+                    return ('55000' if is_current else '75000'), max(score, 0.98)
+                elif is_eur:
+                    if is_monthly or 'per month' in ql or 'monthly' in ql:
+                        return ('5400' if is_current else '7100'), max(score, 0.98)
+                    return ('65000' if is_current else '85000'), max(score, 0.98)
+                elif is_usd:
                     if is_monthly or 'per month' in ql or 'monthly' in ql:
                         return ('3500' if is_current else '5000'), max(score, 0.98)
                     return ('40000' if is_current else '60000'), max(score, 0.98)
@@ -870,7 +894,7 @@ class PatternMatcher:
         is_open_ended_q = ((is_conceptual_q or is_procedural_q) or bool(re.search(
             r'\b(describe\s+(your|a\s+|how|the|yourself|what|situations?|projects?)|tell us about|walk through|hands-on experience working with|experience taking over|cover\s*letter|why\s*(should\s*we\s*hire|hire\s*you|work\s*here|join)|background(?!\s*(?:check|verification|screening|clearance|bgv|test|record))|summary\s*of\s*(your\s*)?experience|elevator\s*pitch|overview|aspirations|motivation)\b',
             ql
-        ))) and not is_conditional_q
+        ))) and not is_conditional_q and not is_rate_self_q
 
         # Never overwrite intentional non-applicable answers ('N/A', 'None', etc.)
         is_na_answer = al.strip().lower() in ('n/a', 'none', 'na', 'not applicable', 'not required')
@@ -932,7 +956,7 @@ class PatternMatcher:
             return 'Backend Development (Java, Spring Boot, Microservices, Cloud)', max(score, 0.98)
 
         if re.search(r'\b(?:additional|remaining|extra)\s+months\s+(?:of\s+experience)?\b', ql):
-            return ('2 months' if input_type == 'select' else '2'), max(score, 0.98)
+            return ('6 months' if input_type == 'select' else '6'), max(score, 0.98)
 
         # 8. Detect company / payroll company questions vs numeric / salary false positives
         is_company_q = bool(re.search(r'\b(current company|payroll company|which company|working at|current payroll|current employer)\b', ql) and
@@ -1119,11 +1143,19 @@ class PatternMatcher:
         return answer, score
 
     def fuzzy_match(self, question: str, input_type: str = None) -> Tuple[Optional[str], float]:
-        if not question:
+        if not question or not question.strip():
             return None, 0.0
 
-        normalized_q = self._normalize(question)
         question_lower = question.lower()
+        if any(tp in question_lower for tp in (
+            'thank you for your response',
+            'thank you for your responses',
+            'your response has been recorded',
+            'responses have been recorded',
+        )):
+            return '', 1.0
+
+        normalized_q = self._normalize(question)
 
         # Tier 1: Exact/word-boundary match (fast, reliable)
         result = self._tier1_match(normalized_q, question_lower, question, input_type)

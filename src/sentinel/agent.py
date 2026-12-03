@@ -2181,7 +2181,15 @@ class SentinelAgent:
 
         # Locations willing to relocate to
         if ('relocate' in question_lower or 'relocating' in question_lower) and any(w in question_lower for w in ('which of these locations', 'which locations', 'locations are you willing', 'city you are currently residing or willing')):
-            return 'Bengaluru, Bangalore, Hyderabad, Pune, Remote', 0.98
+            # Plural "which locations are you willing to relocate to" wants the
+            # preference list. The singular "city you are currently residing or
+            # willing to relocate to" is a single city field: return the base
+            # city only. A 5-city list there makes the Naukri chatbot tick every
+            # city option whose name is a substring of the list (2026-12-03
+            # qa_results.csv #4 logged "Mumbai (All Areas); Bengaluru").
+            if any(w in question_lower for w in ('which of these locations', 'which locations', 'locations are you willing')):
+                return 'Bengaluru, Bangalore, Hyderabad, Pune, Remote', 0.98
+            return 'Bengaluru', 0.98
 
         # Education discipline / field of study
         if question_lower in ('discipline', 'field of study', 'major') or ('discipline' in question_lower and 'education' in question_lower):

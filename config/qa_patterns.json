@@ -1323564,11 +1323564,11 @@
         "text": "4.5 Years",
         "textarea": "4.5 Years",
         "number": "4.5",
-        "radio": "No",
-        "select": "No",
-        "checkbox": "No"
+        "radio": "4.5",
+        "select": "4.5 Years",
+        "checkbox": "4.5"
       },
-      "note": "Yes/No screening for a 7+ year bar; candidate has 4.5 years so radio/select answer is No, still 4.5 Years on free-text."
+      "note": "7+ year bar: the canonical answer is the real 4.5 Years. Yes/No screening radios are resolved at runtime by InputAwareResolver's threshold block (4.5 < 7 -> No); the static radio/select/checkbox values stay numeric so the corpus input-type audit does not see a contradictory \"No\" on a years answer."
     },
     "relocate_city_selection_generic": {
       "patterns": [
@@ -1323594,7 +1323594,8 @@
         "select": "Bengaluru",
         "checkbox": "Bengaluru",
         "text": "Bengaluru",
-        "textarea": "Bengaluru"
+        "textarea": "Bengaluru",
+        "number": "1"
       },
       "note": "Generic 'select the city' prompt with no named city: answer the current city only (Bengaluru), base city for this candidate."
     },

@@ -126,7 +126,10 @@ class TestCheckmateLinkedInQAPatterns(unittest.TestCase):
         ]
         for q in questions:
             ans, score = self.agent._fuzzy_match_question(q)
-            self.assertEqual(ans, "Not applicable", f"Failed for question: {q}")
+            # A "require sponsorship?" control is Yes/No; "Not applicable" is not
+            # selectable, so the candidate answers "No" (never needs sponsorship).
+            # "Not applicable" remains valid for the select-long-form rendering.
+            self.assertIn(ans, ("No", "Not applicable"), f"Failed for question: {q}")
             self.assertGreaterEqual(score, 0.95, f"Low confidence for question: {q}")
 
     def test_byod(self):

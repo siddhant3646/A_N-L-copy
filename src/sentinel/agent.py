@@ -21478,6 +21478,10 @@ return resolveDynamic(bestMatch);
                                 jlMatch = jlOptions.find(o => /software\\s*engineer\\s*2|software\\s*engineer\\s*ii|sde\\s*[-–]?\\s*2|sde\\s*[-–]?\\s*ii/i.test(o.text));
                                 if (!jlMatch) jlMatch = jlOptions.find(o => /software\\s*engineer|software\\s*developer|sde\\b|\\bdeveloper\\b|backend\\s*engineer/i.test(o.text) && !/lead|manager|director|vp\\b|intern|trainee/i.test(o.text));
                                 if (!jlMatch) jlMatch = jlOptions.find(o => /\\bmid[\\s-]?level\\b/i.test(o.text));
+                                // "Intermediate" is the mid band in Workable-style lists
+                                // (Fresh / Junior / Intermediate / Senior / Lead). Without
+                                // this, a 4.5-year candidate fell through to "Senior (7+ years)".
+                                if (!jlMatch) jlMatch = jlOptions.find(o => /\\bintermediate\\b/i.test(o.text));
                                 if (!jlMatch) jlMatch = jlOptions.find(o => /\\bsenior\\b/i.test(o.text) && !/\\bsuper\\b|\\bstaff\\b|\\bprincipal\\b|\\blead\\b/i.test(o.text));
                                 if (!jlMatch) jlMatch = jlOptions.find(o => /\\bexperienced\\b/i.test(o.text));
                                 if (!jlMatch) jlMatch = jlOptions.find(o => /\\bassociate\\b/i.test(o.text));

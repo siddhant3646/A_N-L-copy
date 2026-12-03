@@ -107,12 +107,38 @@ class TestLinkedInNoJobListRecovery(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(await self.agent._recover_linkedin_no_job_list())
         self.assertEqual(self.agent._linkedin_no_job_list_recoveries, 0)
 
-    async def test_reset_per_task_state_clears_recovery_counters(self):
+    def test_reset_per_task_state_clears_recovery_counters(self):
         self.agent._linkedin_no_job_list_streak = 5
         self.agent._linkedin_no_job_list_recoveries = 2
         self.agent.reset_per_task_state()
         self.assertEqual(self.agent._linkedin_no_job_list_streak, 0)
         self.assertEqual(self.agent._linkedin_no_job_list_recoveries, 0)
+
+    # ── budget restores on genuine progress ────────────────────────────────
+
+    def test_genuine_submit_restores_recovery_budget(self):
+        """A real submit is progress, so an earlier error page must not spend the
+        recovery budget for the rest of the task."""
+        page = MagicMock()
+        page.url = _STANDALONE_VIEW
+        self.agent._page = page
+        self.agent._linkedin_no_job_list_streak = 2
+        self.agent._linkedin_no_job_list_recoveries = 3  # budget exhausted
+        self.assertTrue(self.agent._count_linkedin_success(source="t"))
+        self.assertEqual(self.agent._linkedin_no_job_list_streak, 0)
+        self.assertEqual(self.agent._linkedin_no_job_list_recoveries, 0)
+
+    def test_ignored_duplicate_does_not_restore_recovery_budget(self):
+        """A stale re-detected success is not progress; don't refill the budget."""
+        page = MagicMock()
+        page.url = _STANDALONE_VIEW
+        self.agent._page = page
+        self.agent._count_linkedin_success(source="first")
+        self.agent._linkedin_no_job_list_streak = 2
+        self.agent._linkedin_no_job_list_recoveries = 2
+        self.assertFalse(self.agent._count_linkedin_success(source="stale"))
+        self.assertEqual(self.agent._linkedin_no_job_list_streak, 2)
+        self.assertEqual(self.agent._linkedin_no_job_list_recoveries, 2)
 
     # ── loop wiring ───────────────────────────────────────────────────────
 

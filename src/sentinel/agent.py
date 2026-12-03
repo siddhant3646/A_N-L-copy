@@ -15748,6 +15748,13 @@ class SentinelAgent:
                     const t = (b.innerText || b.getAttribute('aria-label') || '').trim().toLowerCase();
                     return t === 'done' || t === 'dismiss' || t === 'close';
                 });
+                // React owns these modal/overlay nodes. Removing them out from
+                // under React makes its unmount throw "NotFoundError: removeChild
+                // ... is not a child of this node", which crashes the SPA into
+                // LinkedIn's full-page "Something went wrong" error. Click the
+                // real button, let React unmount, and merely hide (neutralise)
+                // whatever it leaves behind.
+                const neutralise = (el) => { try { el.style.display = 'none'; el.setAttribute('aria-hidden', 'true'); el.setAttribute('data-sentinel-hidden', '1'); } catch (e) {} };
                 for (const b of successBtns) {
                     if (b.closest('.jobs-search-results-list, .job-card-container, [componentkey^="job-card-"]')) continue;
                     const parentDialog = b.closest('.artdeco-modal, [role="dialog"], [role="alertdialog"], dialog, [data-testid="dialog"], [class*="modal"]');
@@ -15756,11 +15763,11 @@ class SentinelAgent:
                             parentDialog.setAttribute('data-sentinel-success-handled', '1');
                             b.click();
                             if (typeof parentDialog.close === 'function') parentDialog.close();
-                            if (parentDialog.parentNode) parentDialog.remove();
+                            neutralise(parentDialog);
                         } catch(e) {}
                     }
                 }
-                document.querySelectorAll('.artdeco-modal-overlay').forEach(o => { try { o.remove(); } catch(e) {} });
+                document.querySelectorAll('.artdeco-modal-overlay').forEach(o => { try { neutralise(o); } catch(e) {} });
             }""")
         except Exception:
             pass
@@ -15770,7 +15777,9 @@ class SentinelAgent:
         Close the LinkedIn Easy Apply modal with a two-step close:
         1) Click the X/Dismiss button (opens 'Discard application?' confirmation dialog)
         2) Wait for the Discard dialog, then click the Discard confirmation button
-        3) If modal still remains, force-remove all modal elements from DOM as a safety net.
+        3) If modal still remains, hide (neutralise) all modal elements as a safety net.
+           Nodes are React-owned, so they must never be removed from the DOM —
+           removal makes React's unmount throw removeChild and crashes the page.
         
         Returns True if the modal was closed (no visible modal remains), False otherwise.
         """
@@ -15802,7 +15811,9 @@ class SentinelAgent:
                             m.setAttribute('data-sentinel-success-handled', '1');
                             doneBtn.click();
                             try { if (typeof m.close === 'function') m.close(); } catch (e) {}
-                            setTimeout(() => { try { if (m.parentNode) m.remove(); } catch (e) {} }, 150);
+                            // Hide instead of removing: the modal is React-owned and
+                            // caller-side removal makes React's unmount throw removeChild.
+                            setTimeout(() => { try { m.style.display = 'none'; m.setAttribute('aria-hidden', 'true'); m.setAttribute('data-sentinel-hidden', '1'); } catch (e) {} }, 150);
                             return 'DONE_CLICKED';
                         }
                     }
@@ -15951,17 +15962,21 @@ class SentinelAgent:
             # Step 4: Force-cleanup if modal still visible after clicks
             await self._page.evaluate("""() => {
                 const isMsg = (el) => !!(el && (((typeof el.className === 'string' ? el.className : '').toLowerCase().includes('msg-')) || (el.closest && el.closest('.msg-overlay-container, .msg-overlay-list-bubble, .msg-overlay-conversation-bubble'))));
+                // Hide React-owned modals/overlays rather than removing them —
+                // removing makes React's unmount throw removeChild, crashing the
+                // page into LinkedIn's "Something went wrong" error screen.
+                const neutralise = (el) => { try { el.style.display = 'none'; el.setAttribute('aria-hidden', 'true'); el.setAttribute('data-sentinel-hidden', '1'); } catch (e) {} };
                 const modals = document.querySelectorAll('.artdeco-modal, .artdeco-modal-overlay, .jobs-easy-apply-modal, [data-test-modal], [role="dialog"], [role="alertdialog"], div[aria-modal="true"], dialog, [data-testid="dialog"]');
                 modals.forEach(m => {
                     if (!isMsg(m)) {
                         try { if (typeof m.close === 'function') m.close(); } catch (e) {}
-                        m.remove();
+                        neutralise(m);
                     }
                 });
-                document.querySelectorAll('.artdeco-modal-overlay').forEach(o => o.remove());
+                document.querySelectorAll('.artdeco-modal-overlay').forEach(o => neutralise(o));
             }""")
             await asyncio.sleep(0.5)
-            print("⚠️ LinkedIn modal remained open after discard; force-removed from DOM.")
+            print("⚠️ LinkedIn modal remained open after discard; hidden from DOM (React-safe, not removed).")
             return True
         except Exception as e:
             print(f"⚠️ _close_linkedin_modal error: {e}")
@@ -16092,6 +16107,11 @@ class SentinelAgent:
             return False
 
         self.linkedin_applications += 1
+        # A genuine submit is real forward progress, so a job list that vanishes
+        # afterwards is a fresh incident: restore the no-job-list recovery budget
+        # instead of letting earlier recoveries permanently exhaust it mid-task.
+        self._linkedin_no_job_list_streak = 0
+        self._linkedin_no_job_list_recoveries = 0
         self._linkedin_suppress_duplicate_success = True
         if job_id:
             self._linkedin_last_counted_job_id = job_id
@@ -16102,7 +16122,8 @@ class SentinelAgent:
         """
         Force cleanup of any stuck LinkedIn Easy Apply modal and select the next job card.
         1) Evaluates a script that marks current job ID as skipped in window.__skippedJobIds
-           and force-removes all .artdeco-modal / .artdeco-modal-overlay elements.
+           and hides all .artdeco-modal / .artdeco-modal-overlay elements
+           (React-safe: they are never removed from the DOM).
         2) Escalation: Tracks _linkedin_stuck_cleanup_attempts. After 2 failed cleanups,
            navigates to 'https://www.linkedin.com/jobs/search/' to reset page state.
         """
@@ -16146,15 +16167,18 @@ class SentinelAgent:
                     window.__skippedJobIds.add(activeJobId);
                     window.__SENTINEL_DEBUG__&&console.log('Marked job as skipped in _select_next_job_card:', activeJobId);
                 }
-                // Force-remove all non-messaging modal and overlay elements from DOM
+                // Hide (not remove) all non-messaging modal/overlay elements.
+                // They are React-owned: caller-side removal makes React's unmount
+                // throw removeChild and crashes the page into LinkedIn's error screen.
+                const neutralise = (el) => { try { el.style.display = 'none'; el.setAttribute('aria-hidden', 'true'); el.setAttribute('data-sentinel-hidden', '1'); } catch (e) {} };
                 const modals = document.querySelectorAll('.artdeco-modal, .artdeco-modal-overlay, .jobs-easy-apply-modal, [data-test-modal], [role="dialog"], [role="alertdialog"], div[aria-modal="true"], dialog, [data-testid="dialog"]');
                 modals.forEach(m => {
                     const cls = (typeof m.className === 'string' ? m.className : '').toLowerCase();
                     if (cls.includes('msg-overlay') || m.closest('.msg-overlay-list-bubble, .msg-overlay-container, .msg-overlay-conversation-bubble')) return;
                     try { if (typeof m.close === 'function') m.close(); } catch (e) {}
-                    m.remove();
+                    neutralise(m);
                 });
-                document.querySelectorAll('.artdeco-modal-overlay').forEach(o => o.remove());
+                document.querySelectorAll('.artdeco-modal-overlay').forEach(o => neutralise(o));
                 return activeJobId || 'CLEANED';
             }""")
             if cleanup_res and cleanup_res != 'CLEANED':
@@ -19055,8 +19079,13 @@ return resolveDynamic(bestMatch);
                         }
                         try {
                             if (typeof outerDlg.close === 'function') outerDlg.close();
-                            if (outerDlg.parentNode) outerDlg.remove();
-                            document.querySelectorAll('.artdeco-modal-overlay').forEach(o => { try { o.remove(); } catch (e) {} });
+                            // Hide, don't remove: React-owned nodes; removing them
+                            // makes React's unmount throw removeChild and crashes
+                            // the page into LinkedIn's error screen.
+                            outerDlg.style.display = 'none';
+                            outerDlg.setAttribute('aria-hidden', 'true');
+                            outerDlg.setAttribute('data-sentinel-hidden', '1');
+                            document.querySelectorAll('.artdeco-modal-overlay').forEach(o => { try { o.style.display = 'none'; o.setAttribute('data-sentinel-hidden', '1'); } catch (e) {} });
                         } catch (e) {}
                         return true;
                     };
@@ -25449,10 +25478,12 @@ return resolveDynamic(bestMatch);
                                 stuckModals.forEach(m => {
                                     if (!isMessagingOverlay(m)) {
                                         try { if (typeof m.close === 'function') m.close(); } catch(e) {}
-                                        m.remove();
+                                        // Hide, don't remove — React-owned nodes; removal
+                                        // makes React's unmount throw removeChild.
+                                        try { m.style.display = 'none'; m.setAttribute('aria-hidden', 'true'); m.setAttribute('data-sentinel-hidden', '1'); } catch (e) {}
                                     }
                                 });
-                                document.querySelectorAll('.artdeco-modal-overlay').forEach(o => o.remove());
+                                document.querySelectorAll('.artdeco-modal-overlay').forEach(o => { try { o.style.display = 'none'; o.setAttribute('data-sentinel-hidden', '1'); } catch (e) {} });
                                 window.__eaTransitionSince = null;
                                 window.__eaTransitionSinceJob = null;
                                 return 'LINKEDIN_MODAL_STUCK_SKIPPED:' + (activeJobIdWatchdog || 'UNKNOWN');

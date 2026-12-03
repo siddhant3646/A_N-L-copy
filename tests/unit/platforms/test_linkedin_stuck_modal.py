@@ -21,7 +21,10 @@ class TestLinkedInStuckModal(unittest.IsolatedAsyncioTestCase):
         eval_script = mock_page.evaluate.call_args[0][0]
         self.assertIn("__skippedJobIds", eval_script)
         self.assertIn(".artdeco-modal", eval_script)
-        self.assertIn("remove()", eval_script)
+        # Modals are React-owned: they must be hidden, never removed, so React's
+        # unmount cannot throw removeChild and crash the page.
+        self.assertIn("data-sentinel-hidden", eval_script)
+        self.assertNotIn(".remove()", eval_script)
 
     async def test_select_next_job_card_escalation_after_2_cleanups(self):
         """Verify that after 2 cleanup attempts, the 3rd escalates to navigating to search URL."""

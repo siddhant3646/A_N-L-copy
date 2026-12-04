@@ -111,6 +111,24 @@ class TestQACSVAuditDec04(unittest.TestCase):
         )
         self.assertEqual(ans2, "Everbridge")
 
+    # --- Hirist CTC-in-Lacs rows logged at 2026-12-03 20:51 as "5" ------------
+    def test_hirist_ctc_in_lacs_exact_logged_rows(self):
+        """The '0 /500' suffix from Hirist's character counter must not change the answer.
+
+        These rows were logged before commit 3e32025 added the dedicated
+        current_ctc_in_lacs / expected_ctc_in_lacs groups at 2026-12-03 23:01.
+        Replaying them today must yield 23 / 30, never the old '5'.
+        """
+        self.agent._current_platform = "hirist"
+        cases = (
+            ("What is your current CTC in Lacs per annum? 0 /500", "23"),
+            ("What is your expected CTC in Lacs per annum? 0 /500", "30"),
+        )
+        for question, expected in cases:
+            answer, confidence = self.agent._fuzzy_match_question(question)
+            self.assertEqual(answer, expected, question)
+            self.assertGreaterEqual(confidence, 0.95, question)
+
     # --- config-level locks --------------------------------------------------
     def test_joining_date_negative_patterns(self):
         """The bare 'offer' negative must not shadow 'offered the role'."""

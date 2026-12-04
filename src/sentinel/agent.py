@@ -1,5 +1,7 @@
 import asyncio
+import contextlib
 import csv
+import io
 import json
 import random
 import os
@@ -3832,7 +3834,183 @@ class SentinelAgent:
             return result.matched_option.label, result.confidence
         
         return answer, 0.3
-    
+
+    # ------------------------------------------------------------------
+    # Prefilled-answer validation
+    # ------------------------------------------------------------------
+    # A control that already contains a value (from the platform profile or a
+    # previous application) is not automatically correct. These helpers replay
+    # the question through the real Q&A pipeline and compare the answer with
+    # the value already selected, so a stale/wrong prefill can be replaced and
+    # logged instead of being submitted unchallenged.
+
+    _PREFILL_QUESTION_WORDS = re.compile(
+        r"\b(?:what|which|who|when|where|why|how|do|does|did|are|is|was|were|"
+        r"will|would|can|could|should|have|has|had|please|enter|mention|specify|"
+        r"provide|share|select|choose|tell|describe|rate|check|confirm)\b",
+        re.I,
+    )
+    _PREFILL_ARTIFACT_LABELS = re.compile(
+        r"^(?:visa\s*status|english\s*language\s*proficiency|"
+        r"arabic\s*language\s*proficiency|seniority\s*level|job\s*title|"
+        r"designation|cover\s*letter|location\s*\(?city\)?|"
+        r"phone\s*country\s*code|mobile\s*phone\s*number|first\s*name|"
+        r"last\s*name|email\s*address)\b",
+        re.I,
+    )
+
+    @classmethod
+    def _prefill_is_label(cls, question: str) -> bool:
+        """True when the logged 'question' is really a bare field label."""
+        q = (question or "").strip().rstrip("?*").strip()
+        if not q:
+            return True
+        if cls._PREFILL_ARTIFACT_LABELS.match(q):
+            return True
+        words = q.split()
+        return (
+            len(words) <= 6
+            and "?" not in q
+            and not cls._PREFILL_QUESTION_WORDS.search(q)
+        )
+
+    @staticmethod
+    def _prefill_first_number(value: str) -> Optional[float]:
+        match = re.search(r"\d+(?:\.\d+)?", str(value or ""))
+        return float(match.group(0)) if match else None
+
+    @classmethod
+    def _prefill_values_compatible(cls, expected: str, actual: str, question: str = "") -> bool:
+        """Tolerate known display variants so correct prefills are not overwritten."""
+        exp = re.sub(r"\s+", " ", str(expected or "").strip().lower())
+        act = re.sub(r"\s+", " ", str(actual or "").strip().lower())
+        if not exp or not act:
+            return False
+        if exp == act or exp in act or act in exp:
+            return True
+        exp_num, act_num = cls._prefill_first_number(exp), cls._prefill_first_number(act)
+        if exp_num is not None and act_num is not None:
+            if abs(exp_num - act_num) < 0.01:
+                return True
+            pairs = {(23.0, 2300000.0), (2300000.0, 23.0),
+                     (30.0, 3000000.0), (3000000.0, 30.0)}
+            if (exp_num, act_num) in pairs:
+                return True
+            if abs(exp_num - act_num) <= 0.5 and re.search(
+                r"experience|years|yoe", question or "", re.I
+            ):
+                return True
+        return False
+
+    def _validate_prefilled_answer(
+        self,
+        question: str,
+        value: str,
+        input_type: str = "",
+        options: Optional[List[str]] = None,
+        platform: str = "",
+    ) -> Tuple[str, str, str]:
+        """Validate a prefilled control value against the real Q&A pipeline.
+
+        Returns ``(verdict, expected_value, reason)`` where verdict is one of
+        ``correct``, ``wrong`` or ``unjudgeable``. Only ``wrong`` may overwrite
+        the control; the other two are logged for the audit trail.
+        """
+        q = (question or "").strip()
+        current = (value or "").strip()
+        opts = [str(o).strip() for o in (options or []) if str(o).strip()]
+        if not q or not current:
+            return "unjudgeable", current, "empty prefill or question"
+        if self._prefill_is_label(q):
+            return "unjudgeable", current, "field label, not a question"
+        normalized_opts = {o.lower() for o in opts}
+        if opts and normalized_opts <= {"on", "true", "1", "yes", ""}:
+            return "unjudgeable", current, "checkbox/optgroup artifact options"
+        if re.search(r"(?:phone|mobile)\s*country\s*code|country\s*code", q, re.I):
+            return "unjudgeable", current, "phone country-code artifact"
+        if re.match(r"^\+\d{1,4}$", current):
+            return "unjudgeable", current, "phone country-code artifact"
+        if any("(+" in o for o in opts) and re.search(r"phone|mobile", q, re.I):
+            return "unjudgeable", current, "phone country-code artifact"
+
+        previous_platform = self._current_platform
+        try:
+            if platform:
+                self._current_platform = platform
+            with contextlib.redirect_stdout(io.StringIO()):
+                expected, confidence = self._fuzzy_match_question(q)
+        except Exception as exc:  # never block the form on a validator failure
+            return "unjudgeable", current, f"pipeline error: {exc}"
+        finally:
+            self._current_platform = previous_platform
+
+        if not expected or not str(expected).strip():
+            return "unjudgeable", current, "no pattern answer"
+        try:
+            low_confidence = confidence is None or float(confidence) < 0.90
+        except (TypeError, ValueError):
+            low_confidence = True
+        if low_confidence:
+            return "unjudgeable", str(expected), f"low confidence {confidence}"
+
+        expected = str(expected).strip()
+        itype = (input_type or "").lower().replace("-", "_")
+        choice_types = {"radio", "checkbox", "select", "pill", "select_experience",
+                        "select_job_level", "select_location", "select_education"}
+        if opts and itype in choice_types:
+            resolver_type = (
+                ResolverInputType.RADIO
+                if itype in {"radio", "checkbox", "pill"}
+                else ResolverInputType.SELECT
+            )
+            matched, match_conf = self._match_answer_to_options(expected, opts, q, resolver_type)
+            if match_conf < 0.6:
+                return "unjudgeable", expected, "answer does not map to an option"
+            expected = matched
+
+        if self._prefill_values_compatible(expected, current, q):
+            return "correct", expected, "prefill matches pattern answer"
+        return "wrong", expected, "prefill disagrees with pattern answer"
+
+    def _log_prefilled_answer_check(
+        self,
+        question: str,
+        value: str,
+        verdict: str,
+        expected: str,
+        reason: str,
+        input_type: str = "",
+        options: Optional[List[str]] = None,
+        platform: str = "",
+        url: str = "",
+    ) -> None:
+        """Write the audit row for a validated prefill (shared by all platforms)."""
+        if verdict == "wrong":
+            status = "validation_error"
+            answer = expected
+            error = f"prefill='{value}' -> expected='{expected}' ({reason})"
+            source = "prefill_validation"
+            self.metrics["prefill_corrections"] = self.metrics.get("prefill_corrections", 0) + 1
+        else:
+            status = "prefilled"
+            answer = value
+            error = "" if verdict == "correct" else f"prefill_not_validated: {reason}"
+            source = "profile_prefilled"
+        self.log_qa_result(
+            question=question,
+            answer=answer,
+            input_type=input_type,
+            options=options or [],
+            selected_option=answer,
+            confidence="",
+            status=status,
+            error_message=error,
+            url=url,
+            platform=platform,
+            source=source,
+            job_id_or_url=getattr(self, "_current_job_url", "") or url,
+        )
+
     def _get_learned_answer(self, question: str) -> Optional[Tuple[str, float]]:
         """
         Get a learned answer for a question.
@@ -4254,8 +4432,26 @@ class SentinelAgent:
                          ('prefilled' if entry.get('prefilled') else
                           ('submitted' if answer.strip() else 'unknown')))
             source = str(entry.get('source') or default_source)
+            error_message = str(entry.get('error') or '')
             if entry.get('prefilled'):
                 source = "profile_prefilled"
+                option_list = ([str(o) for o in options]
+                               if isinstance(options, (list, tuple)) else [])
+                verdict, expected, reason = self._validate_prefilled_answer(
+                    question, answer, input_type, option_list, platform
+                )
+                if verdict == "wrong":
+                    # The injected script re-triggers disagreement prefills itself;
+                    # here we only make the audit row show the mismatch.
+                    status = "validation_error"
+                    error_message = (
+                        f"prefill='{answer}' -> expected='{expected}' ({reason})"
+                    )
+                    self.metrics["prefill_corrections"] = (
+                        self.metrics.get("prefill_corrections", 0) + 1
+                    )
+                elif verdict == "unjudgeable":
+                    error_message = f"prefill_not_validated: {reason}"
             elif entry.get('retriggered'):
                 source = "resync_retype"
             dedupe_key = (question[:160].lower(), answer.strip()[:160].lower(),
@@ -4271,7 +4467,7 @@ class SentinelAgent:
                 selected_option=selected,
                 confidence=entry.get('confidence', ''),
                 status=status,
-                error_message=str(entry.get('error') or ''),
+                error_message=error_message,
                 url=url or (self._page.url if self._page else ""),
                 platform=platform,
                 source=source,
@@ -10069,6 +10265,18 @@ class SentinelAgent:
                     if (select) {
                         Array.from(select.options).forEach(o => options.push({ value: o.value, text: (o.text || '').trim() }));
                     }
+                    const prefilledText = input ? (input.value || '').trim() : '';
+                    let prefilledChoice = '';
+                    const checked = box.querySelector('input[type="radio"]:checked, input[type="checkbox"]:checked');
+                    if (checked) {
+                        const l = checked.closest('label') || box.querySelector('label[for="' + checked.id + '"]');
+                        prefilledChoice = (l ? l.innerText : (checked.value || '')).trim();
+                    } else if (select && select.selectedIndex >= 0) {
+                        const so = select.options[select.selectedIndex];
+                        if (so && so.value && !/^(select|choose|please select)/i.test((so.text || '').trim())) {
+                            prefilledChoice = (so.text || '').trim();
+                        }
+                    }
                     const qid = 'sntlq_' + (idx++);
                     box.setAttribute('data-sentinel-qid', qid);
                     out.push({
@@ -10080,7 +10288,9 @@ class SentinelAgent:
                         hasCheckboxes: checkboxes.length > 0,
                         options: options,
                         placeholder: input ? (input.getAttribute('placeholder') || '') : '',
-                        inputType: input ? (input.getAttribute('type') || input.tagName.toLowerCase()) : ''
+                        inputType: input ? (input.getAttribute('type') || input.tagName.toLowerCase()) : '',
+                        prefilled: !!(prefilledText || prefilledChoice),
+                        prefilledValue: prefilledText || prefilledChoice
                     });
                 });
                 return out;
@@ -10097,6 +10307,26 @@ class SentinelAgent:
             answer, _conf = self._fuzzy_match_question(qtext)
             source = "pattern_match" if answer else "unknown"
             confidence = _conf
+            # Validate any value the platform pre-filled. Indeed's own setter
+            # below always writes the resolved answer, so a wrong prefill is
+            # corrected by the normal flow; this row records the prefill state.
+            if q.get('prefilled') and (q.get('prefilledValue') or '').strip():
+                pref_value = q.get('prefilledValue').strip()
+                pref_itype = (
+                    'select' if q.get('hasSelect') else
+                    'radio' if q.get('hasRadios') else
+                    'checkbox' if q.get('hasCheckboxes') else
+                    (q.get('inputType') or 'text')
+                )
+                pref_opts = [o.get('text', '') for o in (q.get('options') or []) if o.get('text')]
+                verdict, expected, reason = self._validate_prefilled_answer(
+                    qtext, pref_value, pref_itype, pref_opts, "indeed"
+                )
+                self._log_prefilled_answer_check(
+                    qtext, pref_value, verdict, expected, reason,
+                    pref_itype, pref_opts, "indeed",
+                    self._page.url if self._page else "",
+                )
             # Multi-select (checkbox) groups such as "Please share your shift
             # preference" have no single pattern answer and can still resolve to
             # None; a sensible option must be checked anyway or the required
@@ -11306,26 +11536,47 @@ class SentinelAgent:
                 raw_opts = [o.get('text', '') for o in q.get('options', []) if o.get('text')]
                 choice_itype = q.get('choiceType') or 'radio'
                 # Already-answered choice question (radio checked / pill selected /
-                # select prefilled from the profile): log it as prefilled and keep
-                # the existing answer instead of clicking a new option.
+                # select prefilled from the profile). Validate it against the real
+                # Q&A pipeline before trusting it: a stale profile value must be
+                # corrected, not silently submitted.
+                # Contract: correct/unjudgeable prefills keep status='prefilled'
+                # and source='profile_prefilled'; only 'wrong' becomes a
+                # validation_error row that records the correction.
                 if q.get('prefilled') and (q.get('prefilledValue') or '').strip():
                     pref_val = q.get('prefilledValue').strip()
+                    verdict, expected, reason = self._validate_prefilled_answer(
+                        qtext, pref_val, choice_itype, raw_opts, "hirist"
+                    )
+                    if verdict == "wrong":
+                        option = self._hirist_pick_option(expected, raw_opts, qtext) or expected
+                        clicked = await self._hirist_click_option(page, qid, option)
+                        self.log_qa_result(
+                            question=qtext,
+                            answer=option,
+                            input_type=choice_itype,
+                            options=raw_opts,
+                            selected_option=option,
+                            confidence="",
+                            status="validation_error",
+                            error_message=f"prefill='{pref_val}' -> expected='{option}' ({reason})"
+                                          + ("" if clicked else "; option click rejected"),
+                            platform="hirist",
+                            url=current_job_url,
+                            source="prefill_validation",
+                            job_id_or_url=current_job_url,
+                        )
+                        self.metrics["prefill_corrections"] = self.metrics.get("prefill_corrections", 0) + 1
+                        if clicked:
+                            answered += 1
+                        print(f"      Q: '{qtext}' -> corrected prefill '{pref_val}' -> '{option}'")
+                    else:
+                        self._log_prefilled_answer_check(
+                            qtext, pref_val, verdict, expected, reason,
+                            choice_itype, raw_opts, "hirist", current_job_url,
+                        )
+                        print(f"      Q: '{qtext}' -> A: '{pref_val}' (prefilled, {verdict})")
                     if seen_questions is not None:
                         seen_questions.add(qtext_key)
-                    self.log_qa_result(
-                        question=qtext,
-                        answer=pref_val,
-                        input_type=choice_itype,
-                        options=raw_opts,
-                        selected_option=pref_val,
-                        confidence=1.0,
-                        status='prefilled',
-                        platform='hirist',
-                        url=current_job_url,
-                        source='profile_prefilled',
-                        job_id_or_url=current_job_url,
-                    )
-                    print(f"      Q: '{qtext}' -> A: '{pref_val}' (prefilled from profile)")
                     continue
                 option = self._hirist_pick_option(
                     answer or '', raw_opts, qtext
@@ -11400,24 +11651,45 @@ class SentinelAgent:
                     )
                 continue
 
-            # Free-text field. Leave values Hirist pre-filled from the profile.
+            # Free-text field pre-filled from the profile. Validate before
+            # trusting it; a stale/wrong value is replaced with the pattern
+            # answer using the same fill routine as a normal answer.
             if q.get('prefilled'):
                 val = q.get('prefilledValue', '')
+                field_itype = 'textarea' if q.get('hasTextarea') else 'text'
+                verdict, expected, reason = self._validate_prefilled_answer(
+                    qtext, val, field_itype, [], "hirist"
+                )
+                if verdict == "wrong":
+                    final = self._hirist_truncate(expected, q.get('maxChars'))
+                    filled = bool(final) and await self._hirist_fill_text(page, qid, str(final))
+                    self.log_qa_result(
+                        question=qtext,
+                        answer=str(final or expected),
+                        input_type=field_itype,
+                        options=[],
+                        selected_option=str(final or expected),
+                        confidence="",
+                        status="validation_error",
+                        error_message=f"prefill='{val}' -> expected='{expected}' ({reason})"
+                                      + ("" if filled else "; fill rejected"),
+                        platform="hirist",
+                        url=current_job_url,
+                        source="prefill_validation",
+                        job_id_or_url=current_job_url,
+                    )
+                    self.metrics["prefill_corrections"] = self.metrics.get("prefill_corrections", 0) + 1
+                    if filled:
+                        answered += 1
+                    print(f"      Q: '{qtext}' -> corrected prefill '{val}' -> '{expected}'")
+                else:
+                    self._log_prefilled_answer_check(
+                        qtext, val, verdict, expected, reason,
+                        field_itype, [], "hirist", current_job_url,
+                    )
+                    print(f"      Q: '{qtext}' -> A: '{val}' (prefilled, {verdict})")
                 if seen_questions is not None:
                     seen_questions.add(qtext_key)
-                self.log_qa_result(
-                    question=qtext,
-                    answer=val,
-                    input_type='textarea' if q.get('hasTextarea') else 'text',
-                    options=[],
-                    selected_option=val,
-                    confidence=1.0,
-                    status='prefilled',
-                    platform='hirist',
-                    url=current_job_url,
-                    source='profile_prefilled',
-                    job_id_or_url=current_job_url,
-                )
                 continue
 
             is_textarea = bool(q.get('hasTextarea'))
@@ -11884,21 +12156,17 @@ class SentinelAgent:
             # the CSV audit trail, then continue with the normal answering flow.
             existing_ans = (q.get('existingAnswer') or '').strip()
             if q.get('alreadyAnswered') and existing_ans:
-                self.log_qa_result(
-                    question=q_text,
-                    answer=existing_ans,
-                    input_type=('number' if is_numeric_question else
-                                'radio' if (q.get('isRadioInput') or q_type == 2) else
-                                'checkbox' if (q.get('isCheckboxInput') or q_type == 3) else
-                                'textarea' if q.get('isTextarea') else 'text'),
-                    options=[co.get('label', '') for co in choice_options],
-                    selected_option=existing_ans,
-                    confidence=1.0,
-                    status='prefilled',
-                    platform='instahyre',
-                    url=q_url,
-                    source='profile_prefilled',
-                    job_id_or_url=q_url
+                pref_itype = ('number' if is_numeric_question else
+                              'radio' if (q.get('isRadioInput') or q_type == 2) else
+                              'checkbox' if (q.get('isCheckboxInput') or q_type == 3) else
+                              'textarea' if q.get('isTextarea') else 'text')
+                pref_opts = [co.get('label', '') for co in choice_options]
+                verdict, expected, reason = self._validate_prefilled_answer(
+                    q_text, existing_ans, pref_itype, pref_opts, "instahyre"
+                )
+                self._log_prefilled_answer_check(
+                    q_text, existing_ans, verdict, expected, reason,
+                    pref_itype, pref_opts, "instahyre", q_url,
                 )
 
             pattern_ctx_parts = []
@@ -20006,7 +20274,40 @@ return resolveDynamic(bestMatch);
                                                         (has20LimitCheck && !/name|email|phone|city|postal|zip|address|title|company/i.test(lowerLabel))) && !/phone|mobile|tel\\b|contact\\s*number/i.test(lowerLabel);
                             const isNonNumericInNumericField = isExplicitNumCheck && /[a-zA-Z]/.test(pfVal || '');
 
-                            if (isFieldPreFilled(input) && !hasError && !isNonNumericInNumericField) {
+                            // A pre-filled value is not automatically correct. Detect
+                            // disagreement with the pattern answer so it can be
+                            // re-triggered below. Bare field labels and controls whose
+                            // answer depends on page context (visa status, language
+                            // proficiency, seniority, location, cover letter) are
+                            // excluded — they are not questions and stay untouched.
+                            let prefMismatch = false;
+                            if (isFieldPreFilled(input) && !hasError && !isNonNumericInNumericField && labelText) {
+                                const pfLabelLow = String(labelText).toLowerCase().trim();
+                                const isBarePfLabel = !/[?]/.test(pfLabelLow) &&
+                                    pfLabelLow.split(/\\s+/).length <= 6 &&
+                                    !/\\b(what|which|how|do|does|did|are|is|will|would|can|could|have|has|please|enter|mention|specify|provide|select|choose|tell|describe|rate)\\b/.test(pfLabelLow);
+                                const isContextualPf = /visa\\s*status|language\\s*proficiency|seniority\\s*level|job\\s*title|designation|cover\\s*letter|location\\s*\\(?city\\)?|country\\s*code|portfolio/i.test(pfLabelLow);
+                                if (!isBarePfLabel && !isContextualPf) {
+                                    const pfAnswer = fuzzyMatch(labelText);
+                                    if (pfAnswer) {
+                                        const a = String(pfAnswer).trim().toLowerCase();
+                                        const b = String(pfVal || '').trim().toLowerCase();
+                                        const an = (a.match(/\\d+(?:\\.\\d+)?/) || [])[0];
+                                        const bn = (b.match(/\\d+(?:\\.\\d+)?/) || [])[0];
+                                        const numericVariant = an && bn && (
+                                            Math.abs(Number(an) - Number(bn)) < 0.01 ||
+                                            (Number(an) === 23 && Number(bn) === 2300000) ||
+                                            (Number(an) === 2300000 && Number(bn) === 23) ||
+                                            (Number(an) === 30 && Number(bn) === 3000000) ||
+                                            (Number(an) === 3000000 && Number(bn) === 30)
+                                        );
+                                        if (a !== b && !a.includes(b) && !b.includes(a) && !numericVariant) prefMismatch = true;
+                                    }
+                                }
+                                window.__SENTINEL_DEBUG__&&console.log('Prefill check:', labelText, '| current:', pfVal, '| mismatch:', prefMismatch);
+                            }
+
+                            if (isFieldPreFilled(input) && !hasError && !isNonNumericInNumericField && !prefMismatch) {
                                 // Capture pre-filled value before skipping
                                 const pfLabel = labelText || input.placeholder || '(prefilled field)';
                                 if (pfLabel && pfVal) {
@@ -20015,10 +20316,11 @@ return resolveDynamic(bestMatch);
                                 }
                                 continue;
                             }
-                            
-                            // If field is pre-filled but HAS a validation error or non-numeric value in numeric field:
-                            // Try to resolve the real answer instead of repeating a broken value (like "Please provide" or "Yes")
-                            if (isFieldPreFilled(input) && (hasError || isNonNumericInNumericField)) {
+
+                            // If field is pre-filled but has an error, a non-numeric
+                            // value in a numeric field, or disagrees with the pattern
+                            // answer: resolve the real value instead of repeating it.
+                            if (isFieldPreFilled(input) && (hasError || isNonNumericInNumericField || prefMismatch)) {
                                 let existingValue = readFieldValue(input);
                                 const has20CharLimit = input.getAttribute('maxlength') === '20' || input.maxLength === 20;
                                 let errorText = (inputParent?.querySelector('.artdeco-inline-feedback, .artdeco-inline-feedback--error, .fb-dash-form-element__error-field, [data-test-form-element-error-messages], [data-testid*="error"], [class*="error"], [class*="feedback"]')?.innerText || '').toLowerCase();
@@ -20028,7 +20330,8 @@ return resolveDynamic(bestMatch);
                                 }
                                 const isNumberError = isNonNumericInNumericField || errorText.includes('number') || errorText.includes('decimal') || errorText.includes('numeric') || /numeric/i.test(input.id || '') || /numeric/i.test(input.name || '') || input.type === 'number' || input.inputMode === 'numeric' || has20CharLimit;
                                 const isInvalidError = isNonNumericInNumericField || errorText.includes('invalid') || errorText.includes('valid') || errorText.includes('enter a') || errorText.includes('please enter') || errorText.includes('required') || hasError;
-                                const isObviousInvalid = !existingValue || 
+                                const isObviousInvalid = !existingValue ||
+                                                         prefMismatch ||
                                                          isInvalidError ||
                                                          isNonNumericInNumericField ||
                                                          /please provide|not applicable|unanswered/i.test(existingValue) ||

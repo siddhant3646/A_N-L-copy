@@ -1636,6 +1636,18 @@ class SentinelAgent:
         if any(w in question_lower for w in ('product base or service', 'product based or service', 'product-based or service', 'product or service based', 'product or service-based')):
             return "Product Based", 0.99
 
+        # Product start-up (current or past) is a factual question. Everbridge
+        # is an established product company, not a start-up, so this is No.
+        # It must precede the bare current-company name intercept, which would
+        # otherwise answer "Everbridge" for "Is your current company a Product
+        # Start-up?". Keep it scoped to company-history phrasing so willingness
+        # prompts ("Are you willing to work at a product start-up?") stay Yes.
+        if (
+            re.search(r'\b(?:current\s+company|your\s+company|have\s+you\s+worked|worked\s+(?:in|at|for))\b', question_lower)
+            and re.search(r'\bproduct\s*(?:based\s*)?start\s*-?\s*up\b', question_lower)
+        ):
+            return 'No', 0.99
+
         # Notice period explicit 2-digit number prompt (e.g. 7 days, 15 days, 30, 60 or 90 days Just put 2 digit number)
         if 'notice period' in question_lower and any(w in question_lower for w in ('just put 2 digit', '2 digit number', 'two digit number', '7 days, 15 days', '7 days, 15')):
             return "15", 0.99

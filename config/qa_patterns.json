@@ -281,6 +281,9 @@
         "product based company experience",
         "worked in a product based company",
         "have you worked in a product-based company",
+        "have you worked at a product-based company before",
+        "have you worked at a product based company before",
+        "worked at a product-based company before",
         "do you have experience with a product-based company"
       ],
       "category": "experience",
@@ -2325,6 +2328,12 @@
         "when are you available for interview",
         "when are you available for",
         "available for interview",
+        "virtual round of interview",
+        "virtual round of interview tomorrow",
+        "available for the virtual round of interview",
+        "are you available for the virtual round of interview",
+        "are you available for the virtual round of interview tomorrow",
+        "virtual round",
         "virtual interview availability",
         "are you comfortable commuting to this jobs location",
         "comfortable commuting to this job",
@@ -2801,6 +2810,10 @@
         "please select your notice period with your current employer",
         "how immediate can you join",
         "days required for notice",
+        "how immediate you can join",
+        "how immediate you can join?(in days)",
+        "how immediate you can join? (in days)",
+        "how immediate you can join (in days)",
         "offered the role",
         "join us",
         "join by",
@@ -17184,6 +17197,9 @@
         "walkin",
         "walk-in",
         "in-person",
+        "interview",
+        "virtual round",
+        "round of interview",
         "21st aug",
         "22nd aug",
         "bangalore office"
@@ -55048,6 +55064,114 @@
         "expected",
         "current"
       ]
+    },
+    "webmethods_components_experience": {
+      "patterns": [
+        "which webmethods components have you worked on extensively",
+        "webmethods components have you worked on extensively",
+        "which webmethods components have you worked on",
+        "webmethods components",
+        "which webmethods components"
+      ],
+      "category": "skills",
+      "default": "No hands-on experience with webMethods. My integration work is with Java/Spring Boot REST APIs, Apache Kafka event streaming, and SQL/NoSQL data stores.",
+      "priority": 20,
+      "input_type_defaults": {
+        "text": "No hands-on experience with webMethods; my integration work is Java/Spring Boot REST APIs and Kafka.",
+        "textarea": "No hands-on experience with webMethods. My integration work is with Java/Spring Boot REST APIs, Apache Kafka event streaming, and SQL/NoSQL data stores.",
+        "radio": "No experience",
+        "select": "No experience",
+        "checkbox": "No",
+        "number": "0"
+      },
+      "negative_patterns": [
+        "api gateway development",
+        "upgrade",
+        "migration",
+        "trading networks",
+        "certification"
+      ],
+      "note": "webMethods is outside the candidate's stack; a components question must not inherit an unrelated Next.js essay."
+    },
+    "backend_vs_frontend_heavy_fullstack": {
+      "patterns": [
+        "are you a backend heavy fullstack engineer or a frontend heavy fullstack engineer",
+        "are you a backend heavy fullstack engineer or a frontend heavy fullstack engineer?",
+        "backend heavy fullstack engineer or a frontend heavy fullstack engineer",
+        "are you a backend heavy or frontend heavy fullstack engineer"
+      ],
+      "category": "skills",
+      "default": "Backend heavy Fullstack Engineer",
+      "priority": 20,
+      "input_type_defaults": {
+        "radio": "Backend heavy Fullstack Engineer",
+        "select": "Backend heavy Fullstack Engineer",
+        "text": "Backend heavy Fullstack Engineer",
+        "textarea": "I am a Backend heavy Fullstack Engineer: roughly 80% of my work is backend (Java, Spring Boot, Kafka, AWS) with React/TypeScript for the frontend.",
+        "checkbox": "Yes",
+        "number": ""
+      },
+      "negative_patterns": [
+        "how many years",
+        "years of experience",
+        "rate your"
+      ],
+      "note": "Two-option disambiguation; the candidate is backend-heavy, not frontend-heavy."
+    },
+    "edi_x12_trading_networks_experience": {
+      "patterns": [
+        "have you personally built or led edi x12 integrations",
+        "have you personally built or led edi x12 integrations (850, 855, 856, 810, 997) running in production",
+        "built or led edi x12 integrations",
+        "edi x12 integrations",
+        "explain your experience with trading networks, edi (x12/edifact), and partner onboarding",
+        "experience with trading networks, edi (x12/edifact), and partner onboarding",
+        "trading networks, edi (x12/edifact), and partner onboarding",
+        "experience with trading networks edi and partner onboarding",
+        "trading networks edi partner onboarding"
+      ],
+      "category": "skills",
+      "default": "Yes - my Everbridge integration work covers B2B data exchange fundamentals: secure payload parsing, schema/format mapping, idempotent ingestion, and asynchronous partner communication over Kafka and Spring Boot REST APIs. I can design robust ingestion gateways, handle structured X12/EDIFACT mapping, and automate partner onboarding workflows.",
+      "priority": 20,
+      "input_type_defaults": {
+        "radio": "Yes",
+        "select": "Yes",
+        "text": "Yes - I have B2B integration fundamentals (secure payload parsing, schema mapping, idempotent ingestion, partner communication) from my Java/Spring Boot + Kafka work at Everbridge.",
+        "textarea": "Yes - my Everbridge integration work covers B2B data exchange fundamentals: secure payload parsing, schema/format mapping, idempotent ingestion, and asynchronous partner communication over Kafka and Spring Boot REST APIs. I can design robust ingestion gateways, handle structured X12/EDIFACT mapping, and automate partner onboarding workflows.",
+        "checkbox": "Yes",
+        "number": "1"
+      },
+      "negative_patterns": [
+        "webmethods components",
+        "salary",
+        "notice period"
+      ],
+      "note": "EDI X12 / Software AG Trading Networks questions route here instead of falling through to a bare non-answer."
+    },
+    "which_built_or_worked_with": {
+      "patterns": [
+        "which of the following have you built or worked with",
+        "which of the following have you built or worked with?"
+      ],
+      "category": "skills",
+      "default": "Agents using LangGraph or Semantic Kernel",
+      "priority": 20,
+      "input_type_defaults": {
+        "radio": "Agents using LangGraph or Semantic Kernel",
+        "select": "Agents using LangGraph or Semantic Kernel",
+        "text": "Agents using LangGraph or Semantic Kernel",
+        "textarea": "I have built agents using LangGraph and Semantic Kernel as part of my LLM/agentic work.",
+        "checkbox": "Agents using LangGraph or Semantic Kernel",
+        "number": "1"
+      },
+      "negative_patterns": [
+        "database",
+        "cloud platform",
+        "cloud platforms",
+        "ai technologies",
+        "areas"
+      ],
+      "note": "Hirist 'which of the following have you built or worked with' single-choice over MCP/LangGraph options."
     },
     "exp_okta": {
       "patterns": [
@@ -242443,7 +242567,11 @@
         "backend system you designed or owned end-to-end",
         "describe a backend system you designed or owned",
         "backend system you designed end to end",
-        "walk us through a backend system you designed"
+        "walk us through a backend system you designed",
+        "tell me one backend service you owned end-to-end in production",
+        "tell me one backend service you owned end to end in production",
+        "one backend service you owned end-to-end",
+        "backend service you owned end-to-end in production"
       ],
       "category": "skills",
       "default": "I designed and owned an end-to-end event-driven settlement and reporting system at Everbridge that processes over 10 million daily transactions. I built the backend using Java 21 and Spring Boot, leveraging Virtual Threads to optimize concurrency and reduce dispute processing latency to under 2 seconds. To ensure high throughput and reliability, I integrated Apache Kafka for asynchronous inter-service communication and utilized Apache Flink and Spark for distributed data streaming, which improved settlement reporting reliability by 40% and eliminated critical ledger inconsistencies. To maintain distributed data consistency, I implemented the Transactional Outbox and Saga patterns, deployed on AWS (EKS, RDS, S3).",
@@ -249072,11 +249200,14 @@
         "are you open to relocate to gurgaon",
         "are you willing to relocate to gurgaon",
         "comfortable relocating to gurgaon for this opportunity",
-        "open to moving to gurgaon for this position"
+        "open to moving to gurgaon for this position",
+        "are you okay for gurgaon",
+        "are you okay for gurgaon location",
+        "okay for gurgaon location"
       ],
       "category": "location",
       "default": "Yes",
-      "priority": 8,
+      "priority": 20,
       "input_type_defaults": {
         "radio": "Yes",
         "select": "Yes",
@@ -249084,7 +249215,12 @@
         "checkbox": "Yes",
         "textarea": "Yes",
         "number": "1"
-      }
+      },
+      "negative_patterns": [
+        "current location",
+        "where are you based",
+        "where do you stay"
+      ]
     },
     "loc_current_residence_gurgaon": {
       "patterns": [
@@ -1220849,8 +1220985,42 @@
       "negative_patterns": [
         "salary",
         "ctc",
-        "notice"
-      ]
+        "notice",
+        "education",
+        "fulltime education",
+        "full time education",
+        "full-time education"
+      ],
+      "note": "Excludes education-duration questions (e.g. '15 yrs of fulltime education') which are not a work-experience bar."
+    },
+    "fifteen_years_fulltime_education": {
+      "patterns": [
+        "do you have 15 yrs of fulltime education",
+        "do you have 15 years of fulltime education",
+        "do you have 15 yrs of full time education",
+        "do you have 15 years of full time education",
+        "15 yrs of fulltime education",
+        "15 years of fulltime education",
+        "15 yrs of full time education",
+        "15 years of full time education"
+      ],
+      "category": "education",
+      "default": "Yes",
+      "priority": 23,
+      "input_type_defaults": {
+        "radio": "Yes",
+        "select": "Yes",
+        "text": "Yes, I have 16 years of full-time education (B.Tech, 2018-2022).",
+        "textarea": "Yes, I have 16 years of full-time education, including my B.Tech in Computer Science and Engineering (2018-2022).",
+        "checkbox": "Yes",
+        "number": "1"
+      },
+      "negative_patterns": [
+        "work experience",
+        "salary",
+        "ctc"
+      ],
+      "note": "Asks whether the candidate has a full 15+ years of full-time education (10+2+4). Answer is Yes."
     },
     "ten_to_fifteen_years_gate": {
       "patterns": [
@@ -1320749,6 +1320919,38 @@
       },
       "priority": 22
     },
+    "completed_btech_mtech_mca": {
+      "patterns": [
+        "have you completed btech/mtech/mca",
+        "have you completed b.tech/mtech/mca",
+        "have you completed btech/m.tech/mca",
+        "have you completed b tech/m tech/mca",
+        "completed btech/mtech/mca",
+        "btech/mtech/mca",
+        "b.tech/m.tech/mca"
+      ],
+      "category": "education",
+      "default": "Yes",
+      "priority": 23,
+      "input_type_defaults": {
+        "text": "Yes",
+        "textarea": "Yes, I completed my B.Tech in Computer Science and Engineering at VIT Bhopal in 2022 with 8.51 CGPA.",
+        "radio": "Yes",
+        "select": "Yes",
+        "checkbox": "Yes",
+        "number": "1"
+      },
+      "negative_patterns": [
+        "iit",
+        "nit",
+        "iiit",
+        "tier 1",
+        "premier institute",
+        "ccna",
+        "certification"
+      ],
+      "note": "Candidate holds a B.Tech (CS). A bare 'BTech/MTech/MCA' completion question is Yes; premier-institute (IIT/NIT/IIIT) and certification questions keep their own No answers."
+    },
     "iit_nit_iiit_education": {
       "patterns": [
         "are you from any iit / nit / iiit - be / b.tech / mtech / mca - education background?",
@@ -1321536,6 +1321738,32 @@
         "checkbox": "Day Job",
         "number": ""
       }
+    },
+    "backend_language_time_split": {
+      "patterns": [
+        "what backend language do you write in daily",
+        "what backend language do you write in daily? what % of your time is backend",
+        "what backend language do you write in daily? what % of your time is backend?",
+        "what % of your time is backend",
+        "percentage of time spent on backend"
+      ],
+      "category": "technical",
+      "default": "Java (with Spring Boot) is my primary backend language; roughly 80% of my time is backend development and the remaining 20% is frontend and integration work.",
+      "priority": 20,
+      "input_type_defaults": {
+        "text": "Java (Spring Boot); about 80% backend, 20% frontend/integration work.",
+        "textarea": "Java (with Spring Boot) is my primary backend language; roughly 80% of my time is backend development and the remaining 20% is frontend and integration work.",
+        "radio": "Java",
+        "select": "Java",
+        "checkbox": "Yes",
+        "number": "80"
+      },
+      "negative_patterns": [
+        "how many years",
+        "years of experience",
+        "rate your"
+      ],
+      "note": "Two-part open-ended question: it asks for a language and a time split, never a bare Yes/No."
     },
     "primary_backend_language": {
       "patterns": [
@@ -1322801,6 +1323029,33 @@
         "radio": "1",
         "checkbox": "Yes"
       }
+    },
+    "solution_architect_experience_yesno": {
+      "patterns": [
+        "do you have exp on solution architect",
+        "do you have experience on solution architect",
+        "do you have experience as a solution architect",
+        "exp on solution architect",
+        "experience on solution architect"
+      ],
+      "category": "experience",
+      "default": "1 Year of experience as a Solution Architect",
+      "priority": 23,
+      "numeric_default": "1",
+      "input_type_defaults": {
+        "number": "1",
+        "text": "1 Year",
+        "textarea": "1 Year of experience as a Solution Architect / Technical Lead owning system architecture, microservices design, and technical mentoring.",
+        "select": "1 Year",
+        "radio": "1 Year",
+        "checkbox": "Yes"
+      },
+      "negative_patterns": [
+        "how many",
+        "years of experience",
+        "total years"
+      ],
+      "note": "A Yes/No-sounding 'do you have exp on solution architect' with year-range options: the candidate has ~1 year, so the answer stays numeric (resolver maps it below the 5-year bar). Default is deliberately non-numeric so the boolean-intent step keeps the year value."
     },
     "contract_position_comfort": {
       "patterns": [

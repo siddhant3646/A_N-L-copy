@@ -1494,6 +1494,27 @@ class SentinelAgent:
         # PHASE 0.1: Critical Compliance & Specific Intent Intercepts
         # These MUST be resolved before generic fingerprint/pattern matching
         # ==========================================
+        # LinkedIn requirement bullets ("• Proficiency in Java.", "• Experience
+        # with Devops", "• Available to join within 45 days"): the control is a
+        # Yes/No "do you meet this requirement?" radio. The bare bullet text is
+        # otherwise stolen by experience/notice fingerprints (e.g. "proficiency
+        # in java" -> 4.5 years, "available to join within 45 days" -> 15).
+        # Answer Yes unless the bullet asks for an explicit quantity/rating.
+        if (
+            self._current_platform in ('linkedin', 'linkedin_form')
+            and question_lower.lstrip()[:1] in ('•', '\u2023', '\u25aa', '\u25cf', '\u25e6')
+            and not any(w in question_lower for w in (
+                'how many', 'how much', 'years of experience', 'year of experience',
+                'years in', 'yoe', 'rate your', 'rate yourself', 'rating',
+                'scale of', 'out of 10', 'out of 5', '1-10', '1-5',
+                'proficiency level', 'salary', 'ctc', 'compensation',
+                'notice period', 'last working', 'current location',
+                'date of birth', 'expected ctc',
+            ))
+            and not re.search(r'\d+\s*\+?\s*years?', question_lower)
+        ):
+            return 'Yes', 0.95
+
         # Restrictive covenants / Non-compete compliance
         if any(kw in question_lower for kw in ['restrictive covenant', 'restrictive covenants', 'noncompete', 'non-compete', 'non-solicitation']) or (
             'confidentiality agreement' in question_lower and any(r in question_lower for r in ['restrict', 'bound', 'covenant', 'employer', 'perform'])
@@ -3294,6 +3315,12 @@ class SentinelAgent:
                 return '5', 0.95
             return '9', 0.95
         
+        # Role-category questions ("Which role category most closely matches your
+        # current or recent position?") are NOT the frontend/backend preferred-
+        # position prompt; answer the canonical Software Engineering option.
+        if 'role category' in question_lower:
+            return 'Software Engineering & Development', 0.95
+
         if is_position_question:
             return 'Backend', 0.95
         
@@ -13237,6 +13264,10 @@ class SentinelAgent:
                     // Normalize hyphens/dashes to spaces so "work-from-office" matches "work from office"
                     // Also normalize typos/abbreviations like "expr", "experince" -> "experience", "teck" -> "tech"
                     const qNormalized = qLower.replace(/\b(expr|experince|experiance)\b/g, 'experience').replace(/\bteck\b/g, 'tech').replace(/\b(preffered|prefered)\b/g, 'preferred').replace(/\blocaiton\b/g, 'location').replace(/distrubuted/g, 'distributed').replace(/[-–—_]/g, ' ').replace(/\s+/g, ' ');
+                    // A bare boolean / answer echo ("Yes", "No") is not a question.
+                    // Never pattern-match it (the generic "if yes, specify" group
+                    // would otherwise answer "N/A").
+                    if (/^(?:yes|no|y|n|true|false)$/i.test(qNormalized)) return null;
                     let bestMatch = null;
                     let bestKeyLen = 0;
                     const detectedType = detectInputType(chatLayer);
@@ -17248,6 +17279,11 @@ class SentinelAgent:
                     if (!question) return null;
                     const qLower = question.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, '-').trim();
                     const cleanQ = qLower.replace(/[*?:!_\\-\\(\\)\\/]/g, ' ').replace(/\\s+/g, ' ').trim();
+
+                    // A bare boolean / answer echo ("Yes", "No") is not a question.
+                    // Never pattern-match it (the generic "if yes, specify" group
+                    // would otherwise answer "N/A").
+                    if (/^(?:yes|no|y|n|true|false)$/i.test(cleanQ)) return null;
 
                     // ==================================================
                     // SKILL-AWARE EXPERIENCE & ELIGIBILITY GATES

@@ -936,7 +936,13 @@ class FingerprintMatcher:
         # 1. Exact question match
         if q_clean in self.exact_question_cache:
             return (self.exact_question_cache[q_clean], 1.0)
-            
+
+        # A bare boolean / answer echo ("Yes", "No") is not a question. Never
+        # fuzzy-match it: the generic "if yes, specify" group collapses to the
+        # bare fingerprint "yes" and would otherwise answer "N/A".
+        if q_clean in {'yes', 'no', 'y', 'n', 'true', 'false'}:
+            return None
+
         fingerprint = create_fingerprint(question)
         if not fingerprint or not fingerprint.strip():
             return None

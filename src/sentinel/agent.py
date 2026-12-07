@@ -1823,6 +1823,23 @@ class SentinelAgent:
             w in question_lower for w in ['notice', 'consent', 'process', 'application', 'acknowledge', 'agree']
         ):
             return 'Yes', 0.98
+        # Opt-in / acknowledgement statements ("... you may opt-in to have your
+        # candidate information retained ..."): answer the affirmative, never a
+        # project description or years.  qa_results.csv 2026-12-07 #1752/#1753.
+        # These statements often mention "you may opt out at any time", so the
+        # first opt mention decides whether the question is an opt-in ask.
+        _opt_in_m = re.search(r'\bopt[\s-]*in\b', question_lower)
+        _opt_out_m = re.search(r'\bopt[\s-]*out\b', question_lower)
+        if _opt_in_m and (not _opt_out_m or _opt_in_m.start() < _opt_out_m.start()) and any(
+            w in question_lower for w in ['retained', 'consent', 'privacy', 'recruiting', 'application', 'hiredscore', 'talent']
+        ):
+            return 'Yes', 0.98
+
+        # Physical ailment / medical-leave history disclosure -> No.
+        if re.search(r'\b(?:physical ailment|state of health|medical condition|maternity leave|paternity leave)\b', question_lower) and any(
+            w in question_lower for w in ['leave', 'ailment', 'health', 'condition']
+        ):
+            return 'No', 0.98
         if any(kw in question_lower for kw in (
             'outside business activity', 'outside business activities',
             'advisory, consulting, or board roles', 'side business',
@@ -2069,6 +2086,8 @@ class SentinelAgent:
             return 'No', 0.98
 
         # Numeric LWD format e.g. 19102026 -> DDMMYYYY (notice + 15 days) and Option (6)
+        if 'yyyymmdd' in question_lower and any(w in question_lower for w in ['lwd', 'last working', 'notice']):
+            return (datetime.now() + timedelta(days=15)).strftime('%Y%m%d'), 0.99
         if any(w in question_lower for w in ['19102026', 'enter as 19102026', 'ddmmyyyy']) and any(w in question_lower for w in ['lwd', 'last working', 'notice']):
             return (datetime.now() + timedelta(days=15)).strftime('%d%m%Y'), 0.99
         if any(w in question_lower for w in ['option (6)', 'option 6', 'select option (6)']):
@@ -2149,8 +2168,9 @@ class SentinelAgent:
         if 'fastest eta' in question_lower or ('brd' in question_lower and 'live' in question_lower and 'eta' in question_lower):
             return '14 Days', 0.98
 
-        # Role / Roles applying for
-        if ('role' in question_lower or 'roles' in question_lower) and any(w in question_lower for w in ('applying for', 'you are applying', 'applied for')):
+        # Role / Roles applying for (numeric asks like "how many years ... in the
+        # role you're applying for" want years, not a title)
+        if ('role' in question_lower or 'roles' in question_lower) and any(w in question_lower for w in ('applying for', 'you are applying', 'applied for')) and not re.search(r'\bhow many (?:years|months)\b', question_lower):
             return 'Software Engineer 2 (SDE-2)', 0.98
 
         # Relevant full-time experience excluding internship
@@ -2796,7 +2816,7 @@ class SentinelAgent:
             return '9', 0.98
 
         # Team management / leadership experience (Candidate is hands-on SDE-2, 0 years formal people management)
-        if ('team management' in question_lower or 'leading a team' in question_lower or 'lead a team' in question_lower or 'managed teams' in question_lower or 'people management' in question_lower) and any(kw in question_lower for kw in ['year', 'how many', 'yoe', 'experience', 'much']):
+        if ('team management' in question_lower or 'leading a team' in question_lower or 'lead a team' in question_lower or 'managed teams' in question_lower or 'people management' in question_lower or 'leading or managing' in question_lower or 'leading teams' in question_lower or 'managing teams' in question_lower or 'managed a team' in question_lower or 'manage a team' in question_lower or 'managing software development teams' in question_lower) and any(kw in question_lower for kw in ['year', 'how many', 'yoe', 'experience', 'much']) and not any(w in question_lower for w in ['describe', 'explain', 'tell me about', 'share your experience', 'briefly']):
             if self._current_platform in ('linkedin', 'indeed', 'hirist'):
                 return '0', 0.98
             return '0 Years', 0.98
@@ -3164,7 +3184,7 @@ class SentinelAgent:
             return 'Software Engineer 2', 0.98
 
         # Current company / Current employer
-        if (question_lower.strip() in ['company', 'current company', 'current employer', 'present company', 'present employer', 'employer'] or any(kw in question_lower for kw in ['name of current company', 'name of current employer', 'your current company'])) and not any(neg in question_lower for neg in ['industry', 'size', 'sector', 'domain', 'type', 'headcount', 'turnover', 'revenue', 'product based', 'service based', 'product or service', 'nature', 'scale', 'ic or manager', 'capacity', 'description']):
+        if (question_lower.strip() in ['company', 'current company', 'current employer', 'present company', 'present employer', 'employer'] or any(kw in question_lower for kw in ['name of current company', 'name of current employer', 'your current company'])) and not any(neg in question_lower for neg in ['industry', 'size', 'sector', 'domain', 'type', 'headcount', 'turnover', 'revenue', 'product based', 'producst based', 'service based', 'product or service', 'startup', 'start-up', 'start up', 'nature', 'scale', 'ic or manager', 'capacity', 'description']):
             return 'Everbridge', 0.98
 
         # Compound CTC (Current & Expected in one field)
@@ -3619,6 +3639,8 @@ class SentinelAgent:
             return f'Serving 15 days notice, LWD: {lwd_formatted}', 0.95
 
         if is_notice_question or is_immediate_joiners_only:
+            if 'yyyymmdd' in question_lower:
+                return (datetime.now() + timedelta(days=15)).strftime('%Y%m%d'), 0.99
             if any(w in question_lower for w in ['19102026', 'enter as 19102026', 'ddmmyyyy']):
                 return (datetime.now() + timedelta(days=15)).strftime('%d%m%Y'), 0.99
             if any(w in question_lower for w in ['option (6)', 'option 6', 'select option (6)']):
@@ -4003,7 +4025,11 @@ class SentinelAgent:
                 else ResolverInputType.SELECT
             )
             matched, match_conf = self._match_answer_to_options(expected, opts, q, resolver_type)
-            if match_conf < 0.6:
+            # 0.9, not 0.6: a weak fuzzy mapping (e.g. 'India' -> 'China' at 0.6
+            # when the option list is virtualized/truncated) must never
+            # overwrite a correct prefill. Exact (1.0) and range (0.9-0.95)
+            # matches still pass.
+            if match_conf < 0.9:
                 return "unjudgeable", expected, "answer does not map to an option"
             expected = matched
 
@@ -13562,7 +13588,7 @@ class SentinelAgent:
                     }}
 
                     // PRE-CHECK 2: Team management / leading a team experience
-                    if (/team management|leading a team|lead a team|managed a team|manage a team|people management/i.test(qNormalized)) {{
+                    if (/team management|leading a team|lead a team|managed a team|manage a team|leading or managing|leading teams|managing teams|people management/i.test(qNormalized)) {{
                         return (detectedType === 'radio' || detectedType === 'number') ? '0' : '0 Years';
                     }}
 
@@ -14031,13 +14057,13 @@ class SentinelAgent:
                     const yyyy = lwd.getFullYear();
                     answer = dd + ' ' + mon + ' ' + yyyy;
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - LWD date question detected, answering:', answer);
-                }} else if (qLower.includes('date of birth') || qLower.includes('dob') || qLower.includes('birth date')) {{
+                }} else if (qLower.includes('date of birth') || /\bdob\b/i.test(qLower) || qLower.includes('birth date')) {{
                     answer = '17/12/2000';
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - DOB question detected, answering:', answer);
                 }} else if (/out of 10|scale of 10|1 to 10|1-10|rate your (understanding|ability|knowledge|skill|proficiency)|rate yourself/i.test(qLower) && !/years|how many years/i.test(qLower)) {{
                     answer = /out of 5|scale of 5|1 to 5|1-5/.test(qLower) ? '5' : '9';
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Rating scale question detected, answering:', answer);
-                }} else if (/team management|leading a team|lead a team|managed a team|manage a team|people management/i.test(qLower) && /years|how many|experience/i.test(qLower)) {{
+                }} else if (/team management|leading a team|lead a team|managed a team|manage a team|leading or managing|leading teams|managing teams|people management/i.test(qLower) && /years|how many|experience/i.test(qLower)) {{
                     answer = '0 Years';
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Team management question detected, answering:', answer);
                 }} else {{
@@ -14483,7 +14509,7 @@ class SentinelAgent:
                     const answerLower = answer.toLowerCase();
                     const answerNumericMatch = answer.match(/(\d+(?:\.\d+)?)/);
                     const answerNumeric = answerNumericMatch ? parseFloat(answerNumericMatch[1]) : null;
-                    const isTeamLeadQ = /team management|leading a team|lead a team|managed a team|manage a team|people management/i.test(qLower);
+                    const isTeamLeadQ = /team management|leading a team|lead a team|managed a team|manage a team|leading or managing|leading teams|managing teams|people management/i.test(qLower);
                     const isExpQ = /experience|\bexpr\b|years|hands-on|hands on|worked on|indicate your experience/i.test(qLower);
                     const expVal = isTeamLeadQ ? 0.0 : ((answerNumeric !== null && answerNumeric >= 3.5 && answerNumeric <= 5.5) ? 4.5 : (answerNumeric !== null ? answerNumeric : (isExpQ ? 4.5 : null)));
                     window.__SENTINEL_DEBUG__&&console.log('Chatbot Debug - Answer:', answer, '| Numeric:', answerNumeric, '| ExpVal:', expVal);
@@ -15428,7 +15454,7 @@ class SentinelAgent:
                 const yyInput = chatLayer ? chatLayer.querySelector('input[placeholder="YYYY"]') : null;
                 if (ddInput && mmInput && yyInput) {{
                     // Check if this is a DOB question or LWD question
-                    const isDobQ = qLower.includes('date of birth') || qLower.includes('dob') || qLower.includes('birth date');
+                    const isDobQ = qLower.includes('date of birth') || /\bdob\b/i.test(qLower) || qLower.includes('birth date');
                     let dd, mm, yyyy;
                     if (isDobQ) {{
                         dd = '17'; mm = '12'; yyyy = '2000';
@@ -17839,7 +17865,12 @@ class SentinelAgent:
                         } else if (isCompanyOrPayroll) {
                             bestMatch = 'Everbridge';
                         } else if (isLwdQ) {
-                            bestMatch = (/10 to 20 days|10-20 days|immediate joiner/i.test(qLower)) ? '15' : resolveDynamic('__DYNAMIC_LWD__');
+                            if (/yyyymmdd/i.test(qLower)) {
+                                const lwdYmd = new Date(); lwdYmd.setDate(lwdYmd.getDate() + 15);
+                                bestMatch = lwdYmd.getFullYear() + String(lwdYmd.getMonth() + 1).padStart(2, '0') + String(lwdYmd.getDate()).padStart(2, '0');
+                            } else {
+                                bestMatch = (/10 to 20 days|10-20 days|immediate joiner/i.test(qLower)) ? '15' : resolveDynamic('__DYNAMIC_LWD__');
+                            }
                         } else if (isTechExpQ && (isExpQ || isYearsQ)) {
                             bestMatch = yearsDefault;
                         } else if (isYearsQ) {
@@ -17850,6 +17881,9 @@ class SentinelAgent:
                                 // option bucket; the candidate serves a 15-day
                                 // notice (qa_results.csv 2026-10-28 fix).
                                 bestMatch = '15 days';
+                            } else if (/yyyymmdd/i.test(qLower)) {
+                                const lwdYmdN = new Date(); lwdYmdN.setDate(lwdYmdN.getDate() + 15);
+                                bestMatch = lwdYmdN.getFullYear() + String(lwdYmdN.getMonth() + 1).padStart(2, '0') + String(lwdYmdN.getDate()).padStart(2, '0');
                             } else if (/19102026|enter as \\d+|ddmmyyyy/i.test(qLower)) {
                                 bestMatch = resolveDynamic('__DYNAMIC_LWD_DDMMYYYY__');
                             } else if (/option\\s*\\(?6\\)?/i.test(qLower) || /\\(6\\)/.test(qLower)) {
@@ -17975,7 +18009,10 @@ class SentinelAgent:
                             // Recover company name if wrongly matched to numeric/years
                             bestMatch = 'Everbridge';
                         } else if (isLwdQ) {
-                            if (/19102026|enter as \\d+|ddmmyyyy/i.test(qLower)) {
+                            if (/yyyymmdd/i.test(qLower)) {
+                                const lwdYmd6 = new Date(); lwdYmd6.setDate(lwdYmd6.getDate() + 15);
+                                bestMatch = lwdYmd6.getFullYear() + String(lwdYmd6.getMonth() + 1).padStart(2, '0') + String(lwdYmd6.getDate()).padStart(2, '0');
+                            } else if (/19102026|enter as \\d+|ddmmyyyy/i.test(qLower)) {
                                 bestMatch = resolveDynamic('__DYNAMIC_LWD_DDMMYYYY__');
                             } else if (/10 to 20 days|10-20 days|immediate joiner/i.test(qLower)) {
                                 bestMatch = '15';
@@ -20051,7 +20088,7 @@ return resolveDynamic(bestMatch);
                                     if (!dpLabel) dpLabel = (input.getAttribute('placeholder') || '').trim();
                                 }
                                 const dpLabelLower = dpLabel.toLowerCase().replace(/\\*+$/g, '').trim();
-                                const isDob = dpLabelLower.includes('date of birth') || dpLabelLower.includes('dob') || dpLabelLower.includes('birth date');
+                                const isDob = dpLabelLower.includes('date of birth') || /\\bdob\\b/i.test(dpLabelLower) || dpLabelLower.includes('birth date');
                                 window.__SENTINEL_DEBUG__&&console.log('DATE PICKER label:', dpLabel, '| isDob:', isDob);
                                 
                                 // LinkedIn date-picker-input displays MM/DD/YYYY (the wrong value
@@ -20493,7 +20530,7 @@ return resolveDynamic(bestMatch);
 
                             // Dynamic Date Resolution for date fields / start date / earliest start date / DOB
                             if (isDateField && !lowerLabel.includes('last date of employment')) {
-                                const isDob = /birth|dob/i.test(lowerLabel);
+                                const isDob = /birth|\\bdob\\b/i.test(lowerLabel);
                                 if (isDob) {
                                     answer = (placeholderUpper.includes('MM/DD/YYYY') || placeholderUpper.includes('MM-DD-YYYY')) ? '12/17/2000' : '17/12/2000';
                                 } else {

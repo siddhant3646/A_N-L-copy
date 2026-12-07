@@ -640,8 +640,9 @@ class PatternMatcher:
         if 'fastest eta' in ql or ('brd' in ql and 'live' in ql and 'eta' in ql):
             return ('14' if input_type == 'number' else '14 Days'), max(score, 0.98)
 
-        # Role / Roles applying for
-        if ('role' in ql or 'roles' in ql) and any(w in ql for w in ('applying for', 'you are applying', 'applied for')):
+        # Role / Roles applying for (a numeric ask such as "how many years of
+        # experience ... in the role you're applying for" wants years, not a title)
+        if ('role' in ql or 'roles' in ql) and any(w in ql for w in ('applying for', 'you are applying', 'applied for')) and not re.search(r'\bhow many (?:years|months)\b', ql):
             return 'Software Engineer 2 (SDE-2)', max(score, 0.98)
 
         # Relevant full-time experience excluding internship

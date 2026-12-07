@@ -91069,6 +91069,11 @@
         "what industry",
         "product based or service",
         "product or service",
+        "product based company",
+        "producst based",
+        "service based company",
+        "startup",
+        "start-up",
         "hometown",
         "residing",
         "residence",
@@ -92195,6 +92200,27 @@
         "number": "0"
       }
     },
+    "az204_certification": {
+      "patterns": [
+        "do you have az-204 certification",
+        "az-204 certification",
+        "az204 certification",
+        "az 204 certification",
+        "microsoft az-204",
+        "az-204"
+      ],
+      "category": "compliance",
+      "default": "No",
+      "priority": 15,
+      "input_type_defaults": {
+        "radio": "No",
+        "select": "No",
+        "text": "No",
+        "textarea": "No",
+        "checkbox": "No",
+        "number": "0"
+      }
+    },
     "tcs_offer_letter": {
       "patterns": [
         "have you received tcs offer letter",
@@ -92304,7 +92330,15 @@
         "current city",
         "remote state",
         "terraform",
-        "state file"
+        "state file",
+        "state of health",
+        "health condition",
+        "ailment",
+        "maternity",
+        "paternity",
+        "medical condition",
+        "currently based",
+        "where are you based"
       ]
     },
     "location_zip": {
@@ -246229,7 +246263,12 @@
         "years of experience in team management",
         "experience in team management",
         "how many years of experience do you have in leading a team",
-        "years of experience leading a team"
+        "years of experience leading a team",
+        "how many years of experience do you have leading or managing software development teams",
+        "leading or managing software development teams",
+        "years of experience leading or managing teams",
+        "leading or managing teams",
+        "experience leading or managing teams"
       ],
       "category": "experience",
       "default": "0",
@@ -1334461,7 +1334500,10 @@
         "ctc",
         "why",
         "motivation",
-        "relocat"
+        "relocat",
+        "0 to 30",
+        "how many",
+        "what is your notice period"
       ],
       "input_type_defaults": {
         "radio": "No",

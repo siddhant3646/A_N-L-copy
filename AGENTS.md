@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Sentinel is a Playwright-driven job-application automation bot covering **LinkedIn, Naukri, Instahyre, Hirist and Indeed**. It fills application forms, answers screening questions, runs Easy Apply / chatbot / questionnaire flows, and logs every answer it gives or rejects. Q&A is multi-tier: hardcoded intent intercepts in Python → question fingerprints → learned patterns → keyword rules → the JSON pattern corpus (`config/qa_patterns.json`) → question-classifier fallback, with a Gemma LLM (Google AI Studio) as the last resort on Instahyre (every question) and Indeed/Hirist (only when pattern resolution fails). The same JSON corpus is injected into the page for the embedded JS matchers used on LinkedIn/Naukri.
+Sentinel is a Playwright-driven job-application automation bot covering **LinkedIn, Naukri, Instahyre, Hirist, Indeed and Foundit**. It fills application forms, answers screening questions, runs Easy Apply / chatbot / questionnaire flows, and logs every answer it gives or rejects. Q&A is multi-tier: hardcoded intent intercepts in Python → question fingerprints → learned patterns → keyword rules → the JSON pattern corpus (`config/qa_patterns.json`) → question-classifier fallback, with a Gemma LLM (Google AI Studio) as the last resort on Instahyre (every question) and Indeed/Hirist (only when pattern resolution fails). The same JSON corpus is injected into the page for the embedded JS matchers used on LinkedIn/Naukri.
 
 ## How to Run
 
@@ -34,7 +34,7 @@ python scripts/run_live_linkedin_test.py
 python scripts/test_live_naukri_only.py      # also instahyre/hirist/indeed
 ```
 
-The runner's task table (`src/sentinel/run.py:1244-1262`) currently has **9 active tasks** per cycle: Hirist Application, Instahyre Inbox Questionnaire, Naukri Application, LinkedIn Application, Instahyre Search, Naukri Employment LWD +15, Naukri Employment LWD +14, Naukri Profile Update, Naukri Early Access. The Indeed task is present but commented out. Between cycles the runner keeps launching Instahyre intersession passes for a random 15-20 minute window.
+The runner's task table in `src/sentinel/run.py` currently has **10 active tasks** per cycle: Hirist Application, Foundit Application, Instahyre Inbox Questionnaire, Naukri Application, LinkedIn Application, Instahyre Search, Naukri Employment LWD +15, Naukri Employment LWD +14, Naukri Profile Update, Naukri Early Access. The Indeed task is present but commented out. Between cycles the runner keeps launching Instahyre intersession passes for a random 15-20 minute window.
 
 ## Environment Variables
 
@@ -80,7 +80,7 @@ Every answered, skipped, prefilled or rejected question must reach `~/Desktop/se
 
 Injected page scripts push each answered control into their local `formResults` / `genericResults` array **and** into `window.__SENTINEL_QA_LOG__` (`attachQaLog()` at `agent.py:16958`). `_handle_scripted_fallback` drains that global after every `page.evaluate()` (`agent.py:28817-28818`), so early-exit returns (`LINKEDIN_FORM_STUCK`, `LINKEDIN_INVALID_CARD_REMOVED`) never lose rows. LinkedIn modal cleanup also drains before closing (15988, 16072).
 
-Per-platform call sites: LinkedIn/generic JS → the drain + payload pair in `_handle_scripted_fallback`; Naukri chatbot → `_log_naukri_chatbot_result` in `_handle_chatbot_loop`; Instahyre → 1 site in `_answer_instahyre_questionnaire` (`agent.py:12265`); Hirist → 8 sites in `_hirist_fill_questionnaire` (`agent.py:11565-11828`); Indeed → 3 sites in `_indeed_answer_questions` (`agent.py:10369-10417`).
+Per-platform call sites: LinkedIn/generic JS → the drain + payload pair in `_handle_scripted_fallback`; Naukri chatbot → `_log_naukri_chatbot_result` in `_handle_chatbot_loop`; Instahyre → 1 site in `_answer_instahyre_questionnaire` (`agent.py:12265`); Hirist → 8 sites in `_hirist_fill_questionnaire` (`agent.py:11565-11828`); Indeed → 3 sites in `_indeed_answer_questions` (`agent.py:10369-10417`); Foundit → `log_qa_result` per question in `_foundit_answer_questionnaire`.
 
 Coverage is locked by `tests/unit/sentinel/test_qa_csv_coverage.py`, `tests/unit/sentinel/test_radio_checkbox_csv.py`, `tests/unit/sentinel/test_linkedin_modal_qa_logging.py`, `tests/unit/platforms/test_hirist_qa_logging_and_console_filtering.py` and `tests/unit/platforms/test_instahyre_gemma_answers.py`.
 
@@ -164,6 +164,15 @@ These are the current conventions for the pattern corpus (Dec 2026):
 - Salary as **raw INR** (2300000 / 3000000)
 - **Applies to all jobs** — no experience-range or senior/executive title filtering. `_handle_hirist_apply_task()` clicks apply for every collected job link.
 - Gemma only when pattern resolution fails
+
+### Foundit
+- Experience as **"4.5 Years"** (numeric controls `4.5`); default `QuestionClassifier` config
+- In-site apply is a **single API call** (`POST /job-detail/api/jobApply`, body `{"job":{"jobId":...}}`) triggered by `#applyBtn.jobMainInfoCard__applyButton`; `#applyBtn` is duplicated in the similar-jobs carousel, always scope it
+- Popups before submit: **Screen Questionnaire** (`applyJobLogic__*`; radio/checkbox/select/textarea; Apply disabled until every answer is filled), **Manage Profile** (exactly one active profile), identity form (name/email/mobile → `jobApplyAOR`), Profile not found
+- Applied marker: `.applyJob__btn--applied`, text `Applied`/`Application Sent`, `/applied-success`, or the entry in `Dashboard → Applied jobs` (`/seeker/dashboard?activeTab=applied`)
+- External-ATS jobs show "This job is posted on the external site" → skip
+- Job links open a **new tab**; the handler navigates in place (the runner popup allowlist also covers foundit)
+- Per-job apply only, capped by `FOUNDIT_MAX_APPLICATIONS` (default 15, also the attempt cap); search URL via `FOUNDIT_SEARCH_URL`
 
 ## Q&A Matching Flow (Complete)
 

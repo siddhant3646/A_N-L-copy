@@ -16,6 +16,7 @@ class RateLimiter:
         "naukri": 1.5,
         "linkedin": 2.0,
         "instahyre": 1.5,
+        "foundit": 1.5,
         "default": 1.0,
     }
 

@@ -1,0 +1,3396 @@
+{
+  "steps": {
+    "initial": {
+      "url": "https://www.instahyre.com/candidate/opportunities/?matching=true",
+      "title": "Opportunities - Instahyre",
+      "bodySnippet": "GO PREMIUM\nACTIVITY\n3\nOPPORTUNITIES\n57\nINBOX\nPROFILE\nSETTINGS\nSIGN OUT\n\nShowing 1 - 30 out of 57 jobs\n\nthat are recommended for you\n\nFilters\nReset all\nExperience Level\nAll\n0 years\n25+\nLocation\nAll (57)\nBangalore (42)\nWork From Home (6)\nGurgaon (3)\nMumbai (3)\nJob Function\nAll (57)\nFull-Stack Development (57)\nBackend Development (49)\nOther Software Development (16)\nFrontend Development (15)\nIndustry\nAll (57)\nComputer Software / IT / Internet (40)\nBanking / Financial Services (12)\nMedia / Entertainment (4)\nFreight / Logistics / Transportation (2)\nCompany Size\nAll (57)\nSmall (20)\nLarge (23)\nMedium (14)\nCompanies\nAll (57)\nOolka (3)\nInMobi (2)\nSwiggy (2)\nLeadSquared (2)\nOnline Events\n Learn about UX Design by watching this webinar recording.\nFrom our Blog\n Salary Negotiation 101: The Secret to Getting the Salary You Ask\nSearch\nRecommended jobs\n57\nApplied jobs\n9984\nNot interested\n7\nSearch Results\n0\nOolka - Senior Software Engineer\nBangalore\nFounded in 2023\n10-50 employees\nView job \u00bb\nNot interested\nOolka partners with banks and financial institutions to offer co-branded products and helps consumers understand and manage their credit profiles.\nJava\nSpring Boot\nDjango\nFastAPI\nMySQL\nPostgreSQL\nPython\nThe Walt Disney Company - Product Software Engineer P2 - Fullstack\nBangalore\nFounded in 1923\n1000+ employees\nView job \u00bb\nNot interested\nThe Walt Disney Company creates entertainment and media, and operates theme parks, resorts, cruises, and consumer products through its business divisions.\nJava\nAngular\nPython\nReact\nVue\nInMobi - SDE II \nBangalore\nFounded in 2007\n1000+ employees\nView job \u00bb\nNot interested\nInMobi develops advertising technology that connects brands with consumers and offers Glance, a shopping platform for mobile and smart TV devices.\nJavaScript\nNode.js\nTypeScript\nReact\nSQL\nTalview - Senior Software Engineer\nBangalore\nFounded in 2017\n50-200 employees\nView job \u00bb\nNot interested\nTalview provides an AI-powered hiring platform that automates routine tasks, supports remote hi",
+      "showingLine": "Showing 1 - 30 out of 57 jobs\n\nthat are recomme",
+      "resultsLine": "Search Results\n0\nOolka - Se",
+      "scrollHeight": 6932,
+      "innerHeight": 739,
+      "pagination": [
+        {
+          "selectorHint": ".pagination",
+          "tag": "DIV",
+          "id": null,
+          "className": "pagination ng-scope",
+          "text": "12 Next \u00bb",
+          "href": null,
+          "ngClick": null,
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<div class=\"pagination ng-scope\" ng-if=\"pages.length &gt; 1\">\n    <li ng-class=\"{'hidden': currentPage === 1}\" ng-click=\"previousPage()\" class=\"hidden\">\u00ab Previous</li>\n    <!-- ngRepeat: pageNumber in pages --><li ng-repeat=\"pageNumber in pages\" ng-click=\"nthPage(pageNumber)\" ng-class=\"{'active': cu"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "hidden",
+          "text": "\u00ab Previous",
+          "href": null,
+          "ngClick": "previousPage()",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": false,
+          "outerHTML": "<li ng-class=\"{'hidden': currentPage === 1}\" ng-click=\"previousPage()\" class=\"hidden\">\u00ab Previous</li>"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "ng-binding ng-scope active",
+          "text": "1",
+          "href": null,
+          "ngClick": "nthPage(pageNumber)",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<li ng-repeat=\"pageNumber in pages\" ng-click=\"nthPage(pageNumber)\" ng-class=\"{'active': currentPage === pageNumber}\" class=\"ng-binding ng-scope active\">1</li>"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "ng-binding ng-scope",
+          "text": "2",
+          "href": null,
+          "ngClick": "nthPage(pageNumber)",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<li ng-repeat=\"pageNumber in pages\" ng-click=\"nthPage(pageNumber)\" ng-class=\"{'active': currentPage === pageNumber}\" class=\"ng-binding ng-scope\">2</li>"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "",
+          "text": "Next \u00bb",
+          "href": null,
+          "ngClick": "nextPage()",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<li ng-class=\"{'hidden': currentPage === pages[pages.length - 1]}\" ng-click=\"nextPage()\">Next \u00bb</li>"
+        }
+      ],
+      "loadMoreButtons": [],
+      "cardCount": 30,
+      "cards": [
+        {
+          "index": 0,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Oolka - Senior Software Engineer | Bangalore | Founded in 2023 | 10-50 employees | View job \u00bb | Not interested | Oolka partners with banks and financial institutions to offer co-branded products and helps consume",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 1,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "The Walt Disney Company - Product Software Engineer P2 - Fullstack | Bangalore | Founded in 1923 | 1000+ employees | View job \u00bb | Not interested | The Walt Disney Company creates entertainment and media, and oper",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 2,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "InMobi - SDE II  | Bangalore | Founded in 2007 | 1000+ employees | View job \u00bb | Not interested | InMobi develops advertising technology that connects brands with consumers and offers Glance, a shopping platform f",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 3,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Talview - Senior Software Engineer | Bangalore | Founded in 2017 | 50-200 employees | View job \u00bb | Not interested | Talview provides an AI-powered hiring platform that automates routine tasks, supports remote hir",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 4,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Snapmint - Backend SDE II | Gurgaon | Founded in 2016 | 200-500 employees | View job \u00bb | Not interested | Snapmint is a finance company that uses data and technology to assess creditworthiness, with data scientis",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 5,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Rakuten - Senior Software Engineer II | Bangalore | Founded in 1997 | 1000+ employees | View job \u00bb | Not interested | Rakuten operates businesses across e-commerce, banking, travel and media. Its India team provi",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 6,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Tekion - Senior Software Engineer  | Bangalore | Founded in 2016 | 1000+ employees | View job \u00bb | Not interested | Tekion develops AI-powered software for automotive retail, connecting dealers, manufacturers and ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 7,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Anaira AI - Senior Software Engineer 1 - FSD | Mumbai | Founded in 2025 | 0-10 employees | View job \u00bb | Not interested | Anaira AI builds software for insurers that connects operational data and supports faster d",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 8,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "GoGuardian - Software Engineer II | Bangalore, Work From Home | Founded in 2014 | 200-500 employees | View job \u00bb | Not interested | GoGuardian provides K-12 schools with digital tools for content filtering, class",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 9,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Porter - Software Development Engineer II | Bangalore | Founded in 2014 | 500-1000 employees | View job \u00bb | Not interested | Porter provides on-demand trucks and two-wheelers for deliveries, as well as logistics ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 10,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "ZenteiQ.ai - AI / ML Engineer | Bangalore | Founded in 2022 | 10-50 employees | View job \u00bb | Not interested | ZenteiQ.ai builds foundation models and scientific AI systems for engineering, industrial applications",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 11,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Piramal Finance Limited - SDE 1 | Bangalore | Founded in 2017 | 1000+ employees | View job \u00bb | Not interested | Piramal Finance Limited provides home, personal, used car and small business loans, as well as finan",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 12,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "The Financialist - Software Development Engineer 2 (Backend) | Bangalore | Founded in 2020 | 10-50 employees | View job \u00bb | Not interested | The Financialist provides financial planning for families, including in",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 13,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "YAL - AI Engineer | Hyderabad | Founded in 2024 | 50-200 employees | View job \u00bb | Not interested | YAL builds conversational, voice, and enterprise AI solutions that help individuals, businesses, and governments ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 14,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "LeadSquared - Senior Software Engineer - Notespark | Bangalore | Founded in 2012 | 200-500 employees | View job \u00bb | Not interested | LeadSquared develops software that automates sales execution and marketing proc",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 15,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "8byte - L3 Software Engineer | Bangalore | Founded in 2025 | 50-200 employees | View job \u00bb | Not interested | 8byte develops AI tools that automate financial workflows and support decision-making for banks, ventu",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 16,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Increff - SDE II | Bangalore | Founded in 2016 | 50-200 employees | View job \u00bb | Not interested | Increff uses data and technology to help retailers optimize their inventory. Its customers include Puma, Myntra, A",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 17,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Deepsa AI Automation - AI Engineer | Bangalore | Founded in 2024 | 10-50 employees | View job \u00bb | Not interested | Deepsa AI Automation develops software using machine learning, natural language processing, compu",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 18,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "LightMetrics - Sr. Full Stack Engineer (Frontend Focused) | Bangalore | Founded in 2015 | 10-50 employees | View job \u00bb | Not interested | LightMetrics provides an AI-based platform for driver coaching and safety ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 19,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "VerbaFlo - Senior Backend Engineer | Gurgaon | Founded in 2024 | 50-200 employees | View job \u00bb | Not interested | VerbaFlo provides an AI platform for real estate professionals to automate operations, manage prop",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 20,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Swiggy - SDE 2 - Backend | Bangalore | Founded in 2014 | 1000+ employees | View job \u00bb | Not interested | Swiggy operates a delivery platform offering restaurant food, instant groceries and concierge services, usi",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 21,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "NetSpring - AI Engineer | Bangalore | Founded in 2019 | 10-50 employees | View job \u00bb | Not interested | NetSpring provides a cloud platform that analyzes operational event data to support product analytics, custo",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 22,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Kutumb - Backend Developer (SDE 2) | Bangalore | Founded in 2020 | 50-200 employees | View job \u00bb | Not interested | Kutumb builds a social network for communities of different sizes, where members can share conte",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 23,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Aftershoot - Senior Backend Engineer | Delhi | Founded in 2020 | 10-50 employees | View job \u00bb | Not interested | Aftershoot develops software for photographers, using technology and community feedback to make the",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 24,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Navi - Tech Lead | Bangalore | Founded in 2019 | 50-200 employees | View job \u00bb | Not interested | Navi offers digital lending, health insurance, and microfinance services, aiming to make financial services simple",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 25,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Presolv360 - AI-Native Software Engineer | Work From Home | Founded in 2017 | 0-10 employees | View job \u00bb | Not interested | Presolv360 provides a cloud-based dispute management platform, offering agreement revie",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 26,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Medanta - Senior Software Engineer - Backend | Greater Noida, Noida | Founded in 2009 | 1000+ employees | View job \u00bb | Not interested | Medanta provides medical care across more than 20 specialties and supports c",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 27,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Wipro - Backend Engineer AI Security | Bangalore | Founded in 1945 | 1000+ employees | View job \u00bb | Not interested | Wipro provides technology services and consulting, combining design, engineering, and operation",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 28,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Disney India - Senior Software Engineer I - 1395 | Bangalore | Founded in 2004 | 10-50 employees | View job \u00bb | Not interested | Disney India is a subsidiary of The Walt Disney Company, providing entertainment th",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 29,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Acceldata - Senior Full-Stack Engineer | Bangalore, Delhi, Mumbai | Founded in 2018 | 50-200 employees | View job \u00bb | Not interested | Acceldata provides a data management platform that helps enterprises deliver ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        }
+      ],
+      "viewBtnCount": 30,
+      "viewBtns": [
+        {
+          "index": 0,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 1,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 2,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 3,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 4,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 5,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 6,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 7,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 8,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 9,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 10,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 11,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 12,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 13,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 14,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 15,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 16,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 17,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 18,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 19,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 20,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 21,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 22,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 23,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 24,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 25,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 26,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 27,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 28,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 29,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        }
+      ],
+      "angularScopes": [
+        {
+          "rootTag": "BODY",
+          "rootClass": "ng-scope",
+          "controller": null,
+          "keys": {},
+          "functions": [
+            "$$childScopeClass",
+            "showContactModal"
+          ]
+        },
+        {
+          "rootTag": "NAV",
+          "rootClass": "navbar navbar-default navbar-fixed-top candidate-navbar ng-scope affix-top",
+          "controller": "candidateNavbarCtrl",
+          "keys": {},
+          "functions": [
+            "$$childScopeClass",
+            "initData",
+            "submitResponse",
+            "closeResponse",
+            "askmeLater",
+            "setCandidateChoice"
+          ]
+        },
+        {
+          "rootTag": "DIV",
+          "rootClass": "candidate-opportunities",
+          "controller": null,
+          "keys": {},
+          "functions": [
+            "$$childScopeClass",
+            "showContactModal"
+          ]
+        },
+        {
+          "rootTag": "DIV",
+          "rootClass": "ng-scope",
+          "controller": "candidateOpportunitiesCtrl",
+          "keys": {
+            "opportunities": "array len=30",
+            "totalCount": 57,
+            "currentPage": 1
+          },
+          "functions": [
+            "$$childScopeClass",
+            "isContentInsideTags",
+            "toggleJobModalCloseButton",
+            "isJobFnSelected",
+            "openFiltersModal",
+            "closeFiltersModal",
+            "resetFilters",
+            "isDefaultFilterState",
+            "_loadOpps",
+            "photoClicked",
+            "applyExperienceFilter",
+            "populateInterestFilters",
+            "selectInterestFilter",
+            "prepData",
+            "handleUpdateAfterAction",
+            "addLeaveClass",
+            "nthPage",
+            "nextPage",
+            "previousPage",
+            "selectStatus",
+            "selectFilter",
+            "applyFilters",
+            "onApplyModalNavTabSelect",
+            "_detectActiveTab",
+            "applyModalScrollHandler",
+            "openApplyModal",
+            "swipeOpp",
+            "trackByForCanOpps",
+            "paginateToPreviousPage",
+            "seen_whatsapp_enable_modal",
+            "onShowGoPremiumModal",
+            "onShowFollowPremiumModal",
+            "handleApplyModalAnimation",
+            "newSearch",
+            "saveSearch",
+            "onSaveInputKeyPress",
+            "showUpdateLink",
+            "detachModifiedSavedSearch",
+            "updateSearch",
+            "cleanSavedSearch"
+          ]
+        },
+        {
+          "rootTag": "DIV",
+          "rootClass": "container opp-page-container ng-scope",
+          "controller": "opportunitiesListCtrl",
+          "keys": {
+            "opportunities": "array len=30",
+            "totalCount": 57,
+            "currentPage": 1
+          },
+          "functions": [
+            "$$childScopeClass",
+            "isNumeric"
+          ]
+        }
+      ],
+      "scopeChain": [
+        {
+          "depth": 0,
+          "fns": [],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 1,
+          "fns": [],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 2,
+          "fns": [],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 3,
+          "fns": [
+            "_loadOpps",
+            "nthPage",
+            "nextPage",
+            "previousPage",
+            "applyModalScrollHandler",
+            "paginateToPreviousPage",
+            "newSearch",
+            "saveSearch",
+            "detachModifiedSavedSearch",
+            "updateSearch",
+            "cleanSavedSearch",
+            "selectSearch",
+            "searchJobWrapper",
+            "toggleSaveJobSearchModal",
+            "editSearchFromModal",
+            "updateSearchFromModal",
+            "deleteSearch",
+            "toggleDeleteSearchModal",
+            "deleteSearchDirect",
+            "editSearch",
+            "editCurrentSearch",
+            "checkIfShowScroll",
+            "scrollLeft",
+            "scrollRight",
+            "canShowJobSearchModalScroll",
+            "leftScroll",
+            "rightScroll",
+            "openJobSearchModal",
+            "closeJobSearchModal",
+            "toggleSavedJobSearchAlerts"
+          ],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 4,
+          "fns": [],
+          "vals": {}
+        }
+      ],
+      "hasSkillsInput": true,
+      "hasSearchBtn": true,
+      "sessionStorage": {}
+    },
+    "after_scroll_1": {
+      "url": "https://www.instahyre.com/candidate/opportunities/?matching=true",
+      "title": "Opportunities - Instahyre",
+      "bodySnippet": "GO PREMIUM\nACTIVITY\n3\nOPPORTUNITIES\n57\nINBOX\nPROFILE\nSETTINGS\nSIGN OUT\n\nShowing 1 - 30 out of 57 jobs\n\nthat are recommended for you\n\nFilters\nReset all\nExperience Level\nAll\n0 years\n25+\nLocation\nAll (57)\nBangalore (42)\nWork From Home (6)\nGurgaon (3)\nMumbai (3)\nJob Function\nAll (57)\nFull-Stack Development (57)\nBackend Development (49)\nOther Software Development (16)\nFrontend Development (15)\nIndustry\nAll (57)\nComputer Software / IT / Internet (40)\nBanking / Financial Services (12)\nMedia / Entertainment (4)\nFreight / Logistics / Transportation (2)\nCompany Size\nAll (57)\nSmall (20)\nLarge (23)\nMedium (14)\nCompanies\nAll (57)\nOolka (3)\nInMobi (2)\nSwiggy (2)\nLeadSquared (2)\nOnline Events\n Learn about UX Design by watching this webinar recording.\nFrom our Blog\n Salary Negotiation 101: The Secret to Getting the Salary You Ask\nSearch\nRecommended jobs\n57\nApplied jobs\n9984\nNot interested\n7\nSearch Results\n0\nOolka - Senior Software Engineer\nBangalore\nFounded in 2023\n10-50 employees\nView job \u00bb\nNot interested\nOolka partners with banks and financial institutions to offer co-branded products and helps consumers understand and manage their credit profiles.\nJava\nSpring Boot\nDjango\nFastAPI\nMySQL\nPostgreSQL\nPython\nThe Walt Disney Company - Product Software Engineer P2 - Fullstack\nBangalore\nFounded in 1923\n1000+ employees\nView job \u00bb\nNot interested\nThe Walt Disney Company creates entertainment and media, and operates theme parks, resorts, cruises, and consumer products through its business divisions.\nJava\nAngular\nPython\nReact\nVue\nInMobi - SDE II \nBangalore\nFounded in 2007\n1000+ employees\nView job \u00bb\nNot interested\nInMobi develops advertising technology that connects brands with consumers and offers Glance, a shopping platform for mobile and smart TV devices.\nJavaScript\nNode.js\nTypeScript\nReact\nSQL\nTalview - Senior Software Engineer\nBangalore\nFounded in 2017\n50-200 employees\nView job \u00bb\nNot interested\nTalview provides an AI-powered hiring platform that automates routine tasks, supports remote hi",
+      "showingLine": "Showing 1 - 30 out of 57 jobs\n\nthat are recomme",
+      "resultsLine": "Search Results\n0\nOolka - Se",
+      "scrollHeight": 6932,
+      "innerHeight": 739,
+      "pagination": [
+        {
+          "selectorHint": ".pagination",
+          "tag": "DIV",
+          "id": null,
+          "className": "pagination ng-scope",
+          "text": "12 Next \u00bb",
+          "href": null,
+          "ngClick": null,
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<div class=\"pagination ng-scope\" ng-if=\"pages.length &gt; 1\">\n    <li ng-class=\"{'hidden': currentPage === 1}\" ng-click=\"previousPage()\" class=\"hidden\">\u00ab Previous</li>\n    <!-- ngRepeat: pageNumber in pages --><li ng-repeat=\"pageNumber in pages\" ng-click=\"nthPage(pageNumber)\" ng-class=\"{'active': cu"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "hidden",
+          "text": "\u00ab Previous",
+          "href": null,
+          "ngClick": "previousPage()",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": false,
+          "outerHTML": "<li ng-class=\"{'hidden': currentPage === 1}\" ng-click=\"previousPage()\" class=\"hidden\">\u00ab Previous</li>"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "ng-binding ng-scope active",
+          "text": "1",
+          "href": null,
+          "ngClick": "nthPage(pageNumber)",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<li ng-repeat=\"pageNumber in pages\" ng-click=\"nthPage(pageNumber)\" ng-class=\"{'active': currentPage === pageNumber}\" class=\"ng-binding ng-scope active\">1</li>"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "ng-binding ng-scope",
+          "text": "2",
+          "href": null,
+          "ngClick": "nthPage(pageNumber)",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<li ng-repeat=\"pageNumber in pages\" ng-click=\"nthPage(pageNumber)\" ng-class=\"{'active': currentPage === pageNumber}\" class=\"ng-binding ng-scope\">2</li>"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "",
+          "text": "Next \u00bb",
+          "href": null,
+          "ngClick": "nextPage()",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<li ng-class=\"{'hidden': currentPage === pages[pages.length - 1]}\" ng-click=\"nextPage()\">Next \u00bb</li>"
+        }
+      ],
+      "loadMoreButtons": [],
+      "cardCount": 30,
+      "cards": [
+        {
+          "index": 0,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Oolka - Senior Software Engineer | Bangalore | Founded in 2023 | 10-50 employees | View job \u00bb | Not interested | Oolka partners with banks and financial institutions to offer co-branded products and helps consume",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 1,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "The Walt Disney Company - Product Software Engineer P2 - Fullstack | Bangalore | Founded in 1923 | 1000+ employees | View job \u00bb | Not interested | The Walt Disney Company creates entertainment and media, and oper",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 2,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "InMobi - SDE II  | Bangalore | Founded in 2007 | 1000+ employees | View job \u00bb | Not interested | InMobi develops advertising technology that connects brands with consumers and offers Glance, a shopping platform f",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 3,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Talview - Senior Software Engineer | Bangalore | Founded in 2017 | 50-200 employees | View job \u00bb | Not interested | Talview provides an AI-powered hiring platform that automates routine tasks, supports remote hir",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 4,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Snapmint - Backend SDE II | Gurgaon | Founded in 2016 | 200-500 employees | View job \u00bb | Not interested | Snapmint is a finance company that uses data and technology to assess creditworthiness, with data scientis",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 5,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Rakuten - Senior Software Engineer II | Bangalore | Founded in 1997 | 1000+ employees | View job \u00bb | Not interested | Rakuten operates businesses across e-commerce, banking, travel and media. Its India team provi",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 6,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Tekion - Senior Software Engineer  | Bangalore | Founded in 2016 | 1000+ employees | View job \u00bb | Not interested | Tekion develops AI-powered software for automotive retail, connecting dealers, manufacturers and ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 7,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Anaira AI - Senior Software Engineer 1 - FSD | Mumbai | Founded in 2025 | 0-10 employees | View job \u00bb | Not interested | Anaira AI builds software for insurers that connects operational data and supports faster d",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 8,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "GoGuardian - Software Engineer II | Bangalore, Work From Home | Founded in 2014 | 200-500 employees | View job \u00bb | Not interested | GoGuardian provides K-12 schools with digital tools for content filtering, class",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 9,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Porter - Software Development Engineer II | Bangalore | Founded in 2014 | 500-1000 employees | View job \u00bb | Not interested | Porter provides on-demand trucks and two-wheelers for deliveries, as well as logistics ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 10,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "ZenteiQ.ai - AI / ML Engineer | Bangalore | Founded in 2022 | 10-50 employees | View job \u00bb | Not interested | ZenteiQ.ai builds foundation models and scientific AI systems for engineering, industrial applications",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 11,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Piramal Finance Limited - SDE 1 | Bangalore | Founded in 2017 | 1000+ employees | View job \u00bb | Not interested | Piramal Finance Limited provides home, personal, used car and small business loans, as well as finan",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 12,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "The Financialist - Software Development Engineer 2 (Backend) | Bangalore | Founded in 2020 | 10-50 employees | View job \u00bb | Not interested | The Financialist provides financial planning for families, including in",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 13,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "YAL - AI Engineer | Hyderabad | Founded in 2024 | 50-200 employees | View job \u00bb | Not interested | YAL builds conversational, voice, and enterprise AI solutions that help individuals, businesses, and governments ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 14,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "LeadSquared - Senior Software Engineer - Notespark | Bangalore | Founded in 2012 | 200-500 employees | View job \u00bb | Not interested | LeadSquared develops software that automates sales execution and marketing proc",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 15,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "8byte - L3 Software Engineer | Bangalore | Founded in 2025 | 50-200 employees | View job \u00bb | Not interested | 8byte develops AI tools that automate financial workflows and support decision-making for banks, ventu",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 16,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Increff - SDE II | Bangalore | Founded in 2016 | 50-200 employees | View job \u00bb | Not interested | Increff uses data and technology to help retailers optimize their inventory. Its customers include Puma, Myntra, A",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 17,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Deepsa AI Automation - AI Engineer | Bangalore | Founded in 2024 | 10-50 employees | View job \u00bb | Not interested | Deepsa AI Automation develops software using machine learning, natural language processing, compu",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 18,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "LightMetrics - Sr. Full Stack Engineer (Frontend Focused) | Bangalore | Founded in 2015 | 10-50 employees | View job \u00bb | Not interested | LightMetrics provides an AI-based platform for driver coaching and safety ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 19,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "VerbaFlo - Senior Backend Engineer | Gurgaon | Founded in 2024 | 50-200 employees | View job \u00bb | Not interested | VerbaFlo provides an AI platform for real estate professionals to automate operations, manage prop",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 20,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Swiggy - SDE 2 - Backend | Bangalore | Founded in 2014 | 1000+ employees | View job \u00bb | Not interested | Swiggy operates a delivery platform offering restaurant food, instant groceries and concierge services, usi",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 21,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "NetSpring - AI Engineer | Bangalore | Founded in 2019 | 10-50 employees | View job \u00bb | Not interested | NetSpring provides a cloud platform that analyzes operational event data to support product analytics, custo",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 22,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Kutumb - Backend Developer (SDE 2) | Bangalore | Founded in 2020 | 50-200 employees | View job \u00bb | Not interested | Kutumb builds a social network for communities of different sizes, where members can share conte",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 23,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Aftershoot - Senior Backend Engineer | Delhi | Founded in 2020 | 10-50 employees | View job \u00bb | Not interested | Aftershoot develops software for photographers, using technology and community feedback to make the",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 24,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Navi - Tech Lead | Bangalore | Founded in 2019 | 50-200 employees | View job \u00bb | Not interested | Navi offers digital lending, health insurance, and microfinance services, aiming to make financial services simple",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 25,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Presolv360 - AI-Native Software Engineer | Work From Home | Founded in 2017 | 0-10 employees | View job \u00bb | Not interested | Presolv360 provides a cloud-based dispute management platform, offering agreement revie",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 26,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Medanta - Senior Software Engineer - Backend | Greater Noida, Noida | Founded in 2009 | 1000+ employees | View job \u00bb | Not interested | Medanta provides medical care across more than 20 specialties and supports c",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 27,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Wipro - Backend Engineer AI Security | Bangalore | Founded in 1945 | 1000+ employees | View job \u00bb | Not interested | Wipro provides technology services and consulting, combining design, engineering, and operation",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 28,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Disney India - Senior Software Engineer I - 1395 | Bangalore | Founded in 2004 | 10-50 employees | View job \u00bb | Not interested | Disney India is a subsidiary of The Walt Disney Company, providing entertainment th",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 29,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Acceldata - Senior Full-Stack Engineer | Bangalore, Delhi, Mumbai | Founded in 2018 | 50-200 employees | View job \u00bb | Not interested | Acceldata provides a data management platform that helps enterprises deliver ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        }
+      ],
+      "viewBtnCount": 30,
+      "viewBtns": [
+        {
+          "index": 0,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 1,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 2,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 3,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 4,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 5,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 6,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 7,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 8,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 9,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 10,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 11,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 12,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 13,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 14,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 15,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 16,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 17,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 18,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 19,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 20,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 21,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 22,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 23,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 24,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 25,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 26,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 27,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 28,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 29,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        }
+      ],
+      "angularScopes": [
+        {
+          "rootTag": "BODY",
+          "rootClass": "ng-scope",
+          "controller": null,
+          "keys": {},
+          "functions": [
+            "$$childScopeClass",
+            "showContactModal"
+          ]
+        },
+        {
+          "rootTag": "NAV",
+          "rootClass": "navbar navbar-default navbar-fixed-top candidate-navbar ng-scope affix",
+          "controller": "candidateNavbarCtrl",
+          "keys": {},
+          "functions": [
+            "$$childScopeClass",
+            "initData",
+            "submitResponse",
+            "closeResponse",
+            "askmeLater",
+            "setCandidateChoice"
+          ]
+        },
+        {
+          "rootTag": "DIV",
+          "rootClass": "candidate-opportunities",
+          "controller": null,
+          "keys": {},
+          "functions": [
+            "$$childScopeClass",
+            "showContactModal"
+          ]
+        },
+        {
+          "rootTag": "DIV",
+          "rootClass": "ng-scope",
+          "controller": "candidateOpportunitiesCtrl",
+          "keys": {
+            "opportunities": "array len=30",
+            "totalCount": 57,
+            "currentPage": 1
+          },
+          "functions": [
+            "$$childScopeClass",
+            "isContentInsideTags",
+            "toggleJobModalCloseButton",
+            "isJobFnSelected",
+            "openFiltersModal",
+            "closeFiltersModal",
+            "resetFilters",
+            "isDefaultFilterState",
+            "_loadOpps",
+            "photoClicked",
+            "applyExperienceFilter",
+            "populateInterestFilters",
+            "selectInterestFilter",
+            "prepData",
+            "handleUpdateAfterAction",
+            "addLeaveClass",
+            "nthPage",
+            "nextPage",
+            "previousPage",
+            "selectStatus",
+            "selectFilter",
+            "applyFilters",
+            "onApplyModalNavTabSelect",
+            "_detectActiveTab",
+            "applyModalScrollHandler",
+            "openApplyModal",
+            "swipeOpp",
+            "trackByForCanOpps",
+            "paginateToPreviousPage",
+            "seen_whatsapp_enable_modal",
+            "onShowGoPremiumModal",
+            "onShowFollowPremiumModal",
+            "handleApplyModalAnimation",
+            "newSearch",
+            "saveSearch",
+            "onSaveInputKeyPress",
+            "showUpdateLink",
+            "detachModifiedSavedSearch",
+            "updateSearch",
+            "cleanSavedSearch"
+          ]
+        },
+        {
+          "rootTag": "DIV",
+          "rootClass": "container opp-page-container ng-scope",
+          "controller": "opportunitiesListCtrl",
+          "keys": {
+            "opportunities": "array len=30",
+            "totalCount": 57,
+            "currentPage": 1
+          },
+          "functions": [
+            "$$childScopeClass",
+            "isNumeric"
+          ]
+        }
+      ],
+      "scopeChain": [
+        {
+          "depth": 0,
+          "fns": [],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 1,
+          "fns": [],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 2,
+          "fns": [],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 3,
+          "fns": [
+            "_loadOpps",
+            "nthPage",
+            "nextPage",
+            "previousPage",
+            "applyModalScrollHandler",
+            "paginateToPreviousPage",
+            "newSearch",
+            "saveSearch",
+            "detachModifiedSavedSearch",
+            "updateSearch",
+            "cleanSavedSearch",
+            "selectSearch",
+            "searchJobWrapper",
+            "toggleSaveJobSearchModal",
+            "editSearchFromModal",
+            "updateSearchFromModal",
+            "deleteSearch",
+            "toggleDeleteSearchModal",
+            "deleteSearchDirect",
+            "editSearch",
+            "editCurrentSearch",
+            "checkIfShowScroll",
+            "scrollLeft",
+            "scrollRight",
+            "canShowJobSearchModalScroll",
+            "leftScroll",
+            "rightScroll",
+            "openJobSearchModal",
+            "closeJobSearchModal",
+            "toggleSavedJobSearchAlerts"
+          ],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 4,
+          "fns": [],
+          "vals": {}
+        }
+      ],
+      "hasSkillsInput": true,
+      "hasSearchBtn": true,
+      "sessionStorage": {}
+    },
+    "after_scroll_2": {
+      "url": "https://www.instahyre.com/candidate/opportunities/?matching=true",
+      "title": "Opportunities - Instahyre",
+      "bodySnippet": "GO PREMIUM\nACTIVITY\n3\nOPPORTUNITIES\n57\nINBOX\nPROFILE\nSETTINGS\nSIGN OUT\n\nShowing 1 - 30 out of 57 jobs\n\nthat are recommended for you\n\nFilters\nReset all\nExperience Level\nAll\n0 years\n25+\nLocation\nAll (57)\nBangalore (42)\nWork From Home (6)\nGurgaon (3)\nMumbai (3)\nJob Function\nAll (57)\nFull-Stack Development (57)\nBackend Development (49)\nOther Software Development (16)\nFrontend Development (15)\nIndustry\nAll (57)\nComputer Software / IT / Internet (40)\nBanking / Financial Services (12)\nMedia / Entertainment (4)\nFreight / Logistics / Transportation (2)\nCompany Size\nAll (57)\nSmall (20)\nLarge (23)\nMedium (14)\nCompanies\nAll (57)\nOolka (3)\nInMobi (2)\nSwiggy (2)\nLeadSquared (2)\nOnline Events\n Learn about UX Design by watching this webinar recording.\nFrom our Blog\n Salary Negotiation 101: The Secret to Getting the Salary You Ask\nSearch\nRecommended jobs\n57\nApplied jobs\n9984\nNot interested\n7\nSearch Results\n0\nOolka - Senior Software Engineer\nBangalore\nFounded in 2023\n10-50 employees\nView job \u00bb\nNot interested\nOolka partners with banks and financial institutions to offer co-branded products and helps consumers understand and manage their credit profiles.\nJava\nSpring Boot\nDjango\nFastAPI\nMySQL\nPostgreSQL\nPython\nThe Walt Disney Company - Product Software Engineer P2 - Fullstack\nBangalore\nFounded in 1923\n1000+ employees\nView job \u00bb\nNot interested\nThe Walt Disney Company creates entertainment and media, and operates theme parks, resorts, cruises, and consumer products through its business divisions.\nJava\nAngular\nPython\nReact\nVue\nInMobi - SDE II \nBangalore\nFounded in 2007\n1000+ employees\nView job \u00bb\nNot interested\nInMobi develops advertising technology that connects brands with consumers and offers Glance, a shopping platform for mobile and smart TV devices.\nJavaScript\nNode.js\nTypeScript\nReact\nSQL\nTalview - Senior Software Engineer\nBangalore\nFounded in 2017\n50-200 employees\nView job \u00bb\nNot interested\nTalview provides an AI-powered hiring platform that automates routine tasks, supports remote hi",
+      "showingLine": "Showing 1 - 30 out of 57 jobs\n\nthat are recomme",
+      "resultsLine": "Search Results\n0\nOolka - Se",
+      "scrollHeight": 6932,
+      "innerHeight": 739,
+      "pagination": [
+        {
+          "selectorHint": ".pagination",
+          "tag": "DIV",
+          "id": null,
+          "className": "pagination ng-scope",
+          "text": "12 Next \u00bb",
+          "href": null,
+          "ngClick": null,
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<div class=\"pagination ng-scope\" ng-if=\"pages.length &gt; 1\">\n    <li ng-class=\"{'hidden': currentPage === 1}\" ng-click=\"previousPage()\" class=\"hidden\">\u00ab Previous</li>\n    <!-- ngRepeat: pageNumber in pages --><li ng-repeat=\"pageNumber in pages\" ng-click=\"nthPage(pageNumber)\" ng-class=\"{'active': cu"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "hidden",
+          "text": "\u00ab Previous",
+          "href": null,
+          "ngClick": "previousPage()",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": false,
+          "outerHTML": "<li ng-class=\"{'hidden': currentPage === 1}\" ng-click=\"previousPage()\" class=\"hidden\">\u00ab Previous</li>"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "ng-binding ng-scope active",
+          "text": "1",
+          "href": null,
+          "ngClick": "nthPage(pageNumber)",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<li ng-repeat=\"pageNumber in pages\" ng-click=\"nthPage(pageNumber)\" ng-class=\"{'active': currentPage === pageNumber}\" class=\"ng-binding ng-scope active\">1</li>"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "ng-binding ng-scope",
+          "text": "2",
+          "href": null,
+          "ngClick": "nthPage(pageNumber)",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<li ng-repeat=\"pageNumber in pages\" ng-click=\"nthPage(pageNumber)\" ng-class=\"{'active': currentPage === pageNumber}\" class=\"ng-binding ng-scope\">2</li>"
+        },
+        {
+          "selectorHint": ".pagination *",
+          "tag": "LI",
+          "id": null,
+          "className": "",
+          "text": "Next \u00bb",
+          "href": null,
+          "ngClick": "nextPage()",
+          "ngDisabled": null,
+          "disabled": false,
+          "ariaLabel": null,
+          "visible": true,
+          "outerHTML": "<li ng-class=\"{'hidden': currentPage === pages[pages.length - 1]}\" ng-click=\"nextPage()\">Next \u00bb</li>"
+        }
+      ],
+      "loadMoreButtons": [],
+      "cardCount": 30,
+      "cards": [
+        {
+          "index": 0,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Oolka - Senior Software Engineer | Bangalore | Founded in 2023 | 10-50 employees | View job \u00bb | Not interested | Oolka partners with banks and financial institutions to offer co-branded products and helps consume",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 1,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "The Walt Disney Company - Product Software Engineer P2 - Fullstack | Bangalore | Founded in 1923 | 1000+ employees | View job \u00bb | Not interested | The Walt Disney Company creates entertainment and media, and oper",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 2,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "InMobi - SDE II  | Bangalore | Founded in 2007 | 1000+ employees | View job \u00bb | Not interested | InMobi develops advertising technology that connects brands with consumers and offers Glance, a shopping platform f",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 3,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Talview - Senior Software Engineer | Bangalore | Founded in 2017 | 50-200 employees | View job \u00bb | Not interested | Talview provides an AI-powered hiring platform that automates routine tasks, supports remote hir",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 4,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Snapmint - Backend SDE II | Gurgaon | Founded in 2016 | 200-500 employees | View job \u00bb | Not interested | Snapmint is a finance company that uses data and technology to assess creditworthiness, with data scientis",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 5,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Rakuten - Senior Software Engineer II | Bangalore | Founded in 1997 | 1000+ employees | View job \u00bb | Not interested | Rakuten operates businesses across e-commerce, banking, travel and media. Its India team provi",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 6,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Tekion - Senior Software Engineer  | Bangalore | Founded in 2016 | 1000+ employees | View job \u00bb | Not interested | Tekion develops AI-powered software for automotive retail, connecting dealers, manufacturers and ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 7,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Anaira AI - Senior Software Engineer 1 - FSD | Mumbai | Founded in 2025 | 0-10 employees | View job \u00bb | Not interested | Anaira AI builds software for insurers that connects operational data and supports faster d",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 8,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "GoGuardian - Software Engineer II | Bangalore, Work From Home | Founded in 2014 | 200-500 employees | View job \u00bb | Not interested | GoGuardian provides K-12 schools with digital tools for content filtering, class",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 9,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Porter - Software Development Engineer II | Bangalore | Founded in 2014 | 500-1000 employees | View job \u00bb | Not interested | Porter provides on-demand trucks and two-wheelers for deliveries, as well as logistics ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 10,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "ZenteiQ.ai - AI / ML Engineer | Bangalore | Founded in 2022 | 10-50 employees | View job \u00bb | Not interested | ZenteiQ.ai builds foundation models and scientific AI systems for engineering, industrial applications",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 11,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Piramal Finance Limited - SDE 1 | Bangalore | Founded in 2017 | 1000+ employees | View job \u00bb | Not interested | Piramal Finance Limited provides home, personal, used car and small business loans, as well as finan",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 12,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "The Financialist - Software Development Engineer 2 (Backend) | Bangalore | Founded in 2020 | 10-50 employees | View job \u00bb | Not interested | The Financialist provides financial planning for families, including in",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 13,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "YAL - AI Engineer | Hyderabad | Founded in 2024 | 50-200 employees | View job \u00bb | Not interested | YAL builds conversational, voice, and enterprise AI solutions that help individuals, businesses, and governments ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 14,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "LeadSquared - Senior Software Engineer - Notespark | Bangalore | Founded in 2012 | 200-500 employees | View job \u00bb | Not interested | LeadSquared develops software that automates sales execution and marketing proc",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 15,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "8byte - L3 Software Engineer | Bangalore | Founded in 2025 | 50-200 employees | View job \u00bb | Not interested | 8byte develops AI tools that automate financial workflows and support decision-making for banks, ventu",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 16,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Increff - SDE II | Bangalore | Founded in 2016 | 50-200 employees | View job \u00bb | Not interested | Increff uses data and technology to help retailers optimize their inventory. Its customers include Puma, Myntra, A",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 17,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Deepsa AI Automation - AI Engineer | Bangalore | Founded in 2024 | 10-50 employees | View job \u00bb | Not interested | Deepsa AI Automation develops software using machine learning, natural language processing, compu",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 18,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "LightMetrics - Sr. Full Stack Engineer (Frontend Focused) | Bangalore | Founded in 2015 | 10-50 employees | View job \u00bb | Not interested | LightMetrics provides an AI-based platform for driver coaching and safety ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 19,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "VerbaFlo - Senior Backend Engineer | Gurgaon | Founded in 2024 | 50-200 employees | View job \u00bb | Not interested | VerbaFlo provides an AI platform for real estate professionals to automate operations, manage prop",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 20,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Swiggy - SDE 2 - Backend | Bangalore | Founded in 2014 | 1000+ employees | View job \u00bb | Not interested | Swiggy operates a delivery platform offering restaurant food, instant groceries and concierge services, usi",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 21,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "NetSpring - AI Engineer | Bangalore | Founded in 2019 | 10-50 employees | View job \u00bb | Not interested | NetSpring provides a cloud platform that analyzes operational event data to support product analytics, custo",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 22,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Kutumb - Backend Developer (SDE 2) | Bangalore | Founded in 2020 | 50-200 employees | View job \u00bb | Not interested | Kutumb builds a social network for communities of different sizes, where members can share conte",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 23,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Aftershoot - Senior Backend Engineer | Delhi | Founded in 2020 | 10-50 employees | View job \u00bb | Not interested | Aftershoot develops software for photographers, using technology and community feedback to make the",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 24,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Navi - Tech Lead | Bangalore | Founded in 2019 | 50-200 employees | View job \u00bb | Not interested | Navi offers digital lending, health insurance, and microfinance services, aiming to make financial services simple",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 25,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Presolv360 - AI-Native Software Engineer | Work From Home | Founded in 2017 | 0-10 employees | View job \u00bb | Not interested | Presolv360 provides a cloud-based dispute management platform, offering agreement revie",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 26,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Medanta - Senior Software Engineer - Backend | Greater Noida, Noida | Founded in 2009 | 1000+ employees | View job \u00bb | Not interested | Medanta provides medical care across more than 20 specialties and supports c",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 27,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Wipro - Backend Engineer AI Security | Bangalore | Founded in 1945 | 1000+ employees | View job \u00bb | Not interested | Wipro provides technology services and consulting, combining design, engineering, and operation",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 28,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Disney India - Senior Software Engineer I - 1395 | Bangalore | Founded in 2004 | 10-50 employees | View job \u00bb | Not interested | Disney India is a subsidiary of The Walt Disney Company, providing entertainment th",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        },
+        {
+          "index": 29,
+          "tag": "DIV",
+          "id": null,
+          "className": "employer-row",
+          "ngRepeat": null,
+          "dataAttrs": [],
+          "textSnippet": "Acceldata - Senior Full-Stack Engineer | Bangalore, Delhi, Mumbai | Founded in 2018 | 50-200 employees | View job \u00bb | Not interested | Acceldata provides a data management platform that helps enterprises deliver ",
+          "viewBtn": {
+            "tag": "BUTTON",
+            "id": null,
+            "className": "btn-success btn-md btn-interested",
+            "text": "View job \u00bb",
+            "ngClick": null,
+            "href": null,
+            "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+          }
+        }
+      ],
+      "viewBtnCount": 30,
+      "viewBtns": [
+        {
+          "index": 0,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 1,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 2,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 3,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 4,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 5,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 6,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 7,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 8,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 9,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 10,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 11,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 12,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 13,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 14,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 15,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 16,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 17,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 18,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 19,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 20,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 21,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 22,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 23,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 24,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 25,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 26,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 27,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 28,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        },
+        {
+          "index": 29,
+          "id": null,
+          "className": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "ngClick": null,
+          "disabled": false,
+          "visible": true,
+          "cardDataAttrs": [],
+          "outerHTML": "<button type=\"button\" class=\"btn-success btn-md btn-interested\"><i class=\"fa fa-briefcase\"></i>View job \u00bb</button>"
+        }
+      ],
+      "angularScopes": [
+        {
+          "rootTag": "BODY",
+          "rootClass": "ng-scope",
+          "controller": null,
+          "keys": {},
+          "functions": [
+            "$$childScopeClass",
+            "showContactModal"
+          ]
+        },
+        {
+          "rootTag": "NAV",
+          "rootClass": "navbar navbar-default navbar-fixed-top candidate-navbar ng-scope affix",
+          "controller": "candidateNavbarCtrl",
+          "keys": {},
+          "functions": [
+            "$$childScopeClass",
+            "initData",
+            "submitResponse",
+            "closeResponse",
+            "askmeLater",
+            "setCandidateChoice"
+          ]
+        },
+        {
+          "rootTag": "DIV",
+          "rootClass": "candidate-opportunities",
+          "controller": null,
+          "keys": {},
+          "functions": [
+            "$$childScopeClass",
+            "showContactModal"
+          ]
+        },
+        {
+          "rootTag": "DIV",
+          "rootClass": "ng-scope",
+          "controller": "candidateOpportunitiesCtrl",
+          "keys": {
+            "opportunities": "array len=30",
+            "totalCount": 57,
+            "currentPage": 1
+          },
+          "functions": [
+            "$$childScopeClass",
+            "isContentInsideTags",
+            "toggleJobModalCloseButton",
+            "isJobFnSelected",
+            "openFiltersModal",
+            "closeFiltersModal",
+            "resetFilters",
+            "isDefaultFilterState",
+            "_loadOpps",
+            "photoClicked",
+            "applyExperienceFilter",
+            "populateInterestFilters",
+            "selectInterestFilter",
+            "prepData",
+            "handleUpdateAfterAction",
+            "addLeaveClass",
+            "nthPage",
+            "nextPage",
+            "previousPage",
+            "selectStatus",
+            "selectFilter",
+            "applyFilters",
+            "onApplyModalNavTabSelect",
+            "_detectActiveTab",
+            "applyModalScrollHandler",
+            "openApplyModal",
+            "swipeOpp",
+            "trackByForCanOpps",
+            "paginateToPreviousPage",
+            "seen_whatsapp_enable_modal",
+            "onShowGoPremiumModal",
+            "onShowFollowPremiumModal",
+            "handleApplyModalAnimation",
+            "newSearch",
+            "saveSearch",
+            "onSaveInputKeyPress",
+            "showUpdateLink",
+            "detachModifiedSavedSearch",
+            "updateSearch",
+            "cleanSavedSearch"
+          ]
+        },
+        {
+          "rootTag": "DIV",
+          "rootClass": "container opp-page-container ng-scope",
+          "controller": "opportunitiesListCtrl",
+          "keys": {
+            "opportunities": "array len=30",
+            "totalCount": 57,
+            "currentPage": 1
+          },
+          "functions": [
+            "$$childScopeClass",
+            "isNumeric"
+          ]
+        }
+      ],
+      "scopeChain": [
+        {
+          "depth": 0,
+          "fns": [],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 1,
+          "fns": [],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 2,
+          "fns": [],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 3,
+          "fns": [
+            "_loadOpps",
+            "nthPage",
+            "nextPage",
+            "previousPage",
+            "applyModalScrollHandler",
+            "paginateToPreviousPage",
+            "newSearch",
+            "saveSearch",
+            "detachModifiedSavedSearch",
+            "updateSearch",
+            "cleanSavedSearch",
+            "selectSearch",
+            "searchJobWrapper",
+            "toggleSaveJobSearchModal",
+            "editSearchFromModal",
+            "updateSearchFromModal",
+            "deleteSearch",
+            "toggleDeleteSearchModal",
+            "deleteSearchDirect",
+            "editSearch",
+            "editCurrentSearch",
+            "checkIfShowScroll",
+            "scrollLeft",
+            "scrollRight",
+            "canShowJobSearchModalScroll",
+            "leftScroll",
+            "rightScroll",
+            "openJobSearchModal",
+            "closeJobSearchModal",
+            "toggleSavedJobSearchAlerts"
+          ],
+          "vals": {
+            "currentPage": 1
+          }
+        },
+        {
+          "depth": 4,
+          "fns": [],
+          "vals": {}
+        }
+      ],
+      "hasSkillsInput": true,
+      "hasSearchBtn": true,
+      "sessionStorage": {}
+    }
+  },
+  "next_candidates": {
+    "candidates": [],
+    "scopeInfo": null
+  },
+  "clicked_next": null
+}

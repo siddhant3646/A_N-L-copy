@@ -251,7 +251,8 @@ PHASE 3 - APPLY TO JOBS (Loop 5 times):
 3. If modal shows "View active jobs" button (or job is inactive/closed), or indicates an external redirect / ATS job (external link arrow, "via company site", or "not available for external jobs"), close modal and proceed to next job in search results
 4. Click "Apply" button (button.btn-primary.new-btn) in the modal
 5. Wait for confirmation, close modal if needed
-6. Repeat for next job until 5 applications completed
+6. If every job on the current page is applied/skipped, click "Next »" (li[ng-click="nextPage()"] inside div.pagination) to load the next page of results and continue there. Instahyre shows 30 jobs per page ("Showing 1 - 30 out of N jobs") — scrolling does not load more.
+7. Repeat for next job until 5 applications completed
 
 TASK COMPLETE: After 5 applications submitted.
 
@@ -263,6 +264,7 @@ DOM Selectors:
 - Job Functions "All": label.ui-checkbox:has-text("All") input[ng-click*="job_functions"]
 - View Button: button.btn-interested.btn-success, button.btn-success.btn-md.btn-interested, button.btn-interested, button#interested-btn
 - Apply Button: button.btn-primary.new-btn, button.btn-lg.btn-primary, button.btn.btn-lg.btn-primary.new-btn
+- Pagination Next: .pagination li[ng-click="nextPage()"], .pagination li:has-text("Next »")
 """
 
 # Intersession task - runs during wait period between cycles (20 jobs)
@@ -286,7 +288,8 @@ PHASE 3 - APPLY TO 20 JOBS (High Volume Session):
 3. If modal shows "View active jobs" button (or job is inactive/closed), or indicates an external redirect / ATS job (external link arrow, "via company site", or "not available for external jobs"), close modal and proceed to next job in search results
 4. Click "Apply" button (button.btn-primary.new-btn) in the modal
 5. Wait for confirmation, close modal if needed
-6. Repeat until 20 applications completed
+6. If every job on the current page is applied/skipped, click "Next »" (li[ng-click="nextPage()"] inside div.pagination) to load the next page of results and continue there. Instahyre shows 30 jobs per page ("Showing 1 - 30 out of N jobs") — scrolling does not load more.
+7. Repeat until 20 applications completed
 
 TASK COMPLETE: After 20 applications submitted.
 
@@ -299,6 +302,7 @@ DOM Selectors:
 - Job Functions "All": label.ui-checkbox:has-text("All") input[ng-click*="job_functions"]
 - View Button: button.btn-interested.btn-success, button.btn-success.btn-md.btn-interested, button.btn-interested, button#interested-btn
 - Apply Button: button.btn-primary.new-btn, button.btn-lg.btn-primary, button.btn.btn-lg.btn-primary.new-btn
+- Pagination Next: .pagination li[ng-click="nextPage()"], .pagination li:has-text("Next »")
 """
 
 INSTAHYRE_INBOX_QUESTIONNAIRE_TASK = COMMON_CONTEXT + """
@@ -466,6 +470,66 @@ DOM Selectors (hirist.tech):
 - Apply button (floating/sticky): button:has-text("Apply"), a:has-text("Apply"), [aria-label*="Apply"]
 - Resume upload: input[type="file"]
 - Confirmation text: "Applied", "Application sent", "Already applied"
+"""
+
+
+FOUNDIT_JOB_APPLY_TASK = COMMON_CONTEXT + """
+NAVIGATE to https://www.foundit.in/home/user immediately.
+
+GOAL: Apply to jobs on foundit (foundit.in, formerly Monster India) using the
+in-site apply flow. Skip jobs posted on an external company site.
+
+PHASE 1 - SEARCH:
+1. On the home page type the target role into
+   `#heroSectionDesktop-skillsAutoComplete--input` (e.g. "Java Developer") and
+   the city into `#heroSectionDesktop-locationAutoComplete--input`
+   (e.g. "Bengaluru").
+2. Click the `Search` button (`button[type="submit"]`) and wait for the search
+   results page (`/search/<slug>-jobs-in-<city>`).
+
+PHASE 2 - COLLECT JOBS:
+1. Each result card is `.job-card`; the title link is `h2.jobCardTitle a[href*="/job/"]`
+   and the job id is the trailing number of the URL.
+2. The page also embeds `script[type="application/ld+json"]` with an ItemList of
+   job URLs - use it as a reliable harvest source.
+3. Paginate with `.searchPagination_arrowBtn` (Prev/Next) and dedupe jobs by id.
+
+PHASE 3 - APPLY (per job):
+1. Open the job detail page by navigating in place (job links open a NEW TAB,
+   which the runner may auto-close).
+2. Skip when already applied (apply button has class `applyJob__btn--applied`
+   or says "Applied"/"Application Sent") or when the job is posted on an
+   external site.
+3. Click the main apply button `#applyBtn.jobMainInfoCard__applyButton`
+   (text "Apply Now" or "Quick Apply"). NOTE: `#applyBtn` is duplicated in the
+   similar-jobs carousel - always scope by `jobMainInfoCard`.
+4. Handle popups when they appear (classes are `applyJobLogic__*`):
+   - "Screen Questionnaire": answer EVERY question (radio / checkbox / select /
+     textarea) until the Apply button is enabled, then click Apply.
+   - "Manage Profile": exactly one profile must be active, then click Apply.
+   - identity form (name / email / mobile): fill from the profile, click Apply.
+   - "Profile not found" or a reCAPTCHA: skip this job.
+5. Verify success: the apply button becomes `applyJob__btn--applied`, the text
+   becomes "Applied"/"Application Sent", or the page redirects to
+   `/applied-success`.
+
+TASK COMPLETE: After the configured number of applications is submitted
+(default 15).
+
+DOM Selectors (foundit.in):
+- Home search: #heroSectionDesktop-skillsAutoComplete--input,
+  #heroSectionDesktop-locationAutoComplete--input, button[type="submit"]
+- SRP search: #Desktop-skillsAutoComplete--input, .search-submit-button
+- Result card: .job-card, h2.jobCardTitle a[href*="/job/"]
+- Card apply: #applyBtn.applyJob__btn, save: #saveJob.jobCardSaveUnsaveBtn
+- Experience filter: input[name="experienceFilter"]
+- Pagination: .searchPagination_pageBtn, .searchPagination_arrowBtn
+- Detail apply: #applyBtn.jobMainInfoCard__applyButton
+- Apply popup: .applyJobLogic__title, .applyJobLogic__questionRow,
+  .applyJobLogic__radioRow, .applyJobLogic__textarea,
+  .applyJobLogic__profileCard, .applyJobLogic__actions
+- Applied marker: .applyJob__btn--applied, text "Application Sent"
+- Applied-jobs list: https://www.foundit.in/seeker/dashboard?activeTab=applied
 """
 
 

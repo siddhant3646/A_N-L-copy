@@ -316,8 +316,9 @@ class SentinelAgent:
     enhanced with Google AI Studio Gemma for intelligent questionnaire answering.
     """
     
-    MAX_STEPS_LINKEDIN = 120  # LinkedIn tasks get more steps
-    MAX_STEPS_DEFAULT = 120   # All other tasks (Naukri, etc.)
+    MAX_STEPS_LINKEDIN = 120   # LinkedIn tasks get more steps
+    MAX_STEPS_INSTAHYRE = 50   # Instahyre tasks are capped at 50 steps
+    MAX_STEPS_DEFAULT = 120    # All other tasks (Naukri, Hirist, Indeed, etc.)
     MEMORY_CLEANUP_INTERVAL = 50  # Refresh context every N steps
 
     # After this many consecutive "No jobs found (Legacy)" results — the
@@ -573,7 +574,7 @@ class SentinelAgent:
         # Platforms like Instahyre, Hirist, and Indeed do not use window.__SENTINEL_PATTERNS__;
         # injecting patterns on them wastes memory and risks crashing page/CDP contexts.
         url = (self._page.url if hasattr(self._page, 'url') and self._page.url else '').lower()
-        if 'instahyre' in url or 'hirist' in url or 'indeed' in url or 'profile' in url or 'earjobs' in url:
+        if 'instahyre' in url or 'hirist' in url or 'indeed' in url or 'profile' in url or 'earjobs' in url or 'foundit' in url:
             return
         
         try:
@@ -653,6 +654,7 @@ class SentinelAgent:
         Resets: page/browser refs, step counters, loop-detection counters,
         rate-limit flags, metrics, and injected-context tracking.
         """
+        self._task_description = ""
         self._page = None
         self.browser = None
         self._console_listening = False
@@ -683,6 +685,9 @@ class SentinelAgent:
         self._instahyre_skills = None
         self._instahyre_skills_is_intersession = None
         self._last_instahyre_no_more_jobs = False
+        self._instahyre_apply_count = 0
+        self._instahyre_consecutive_views = 0
+        self._instahyre_consecutive_skips = 0
         self._instahyre_consecutive_scrolls = 0
         self._instahyre_wait_count = 0
         self._script_error_count = 0
@@ -816,6 +821,8 @@ class SentinelAgent:
                         return 'indeed'
                     elif 'hirist.tech' in url:
                         return 'hirist'
+                    elif 'foundit.in' in url or 'monsterindia.com' in url:
+                        return 'foundit'
                 elif callable(page_url) and not inspect.iscoroutinefunction(page_url):
                     val = page_url()
                     if isinstance(val, str):
@@ -830,6 +837,8 @@ class SentinelAgent:
                             return 'indeed'
                         elif 'hirist.tech' in url:
                             return 'hirist'
+                        elif 'foundit.in' in url or 'monsterindia.com' in url:
+                            return 'foundit'
         except:
             pass
         return self._current_platform
@@ -1051,6 +1060,10 @@ class SentinelAgent:
             'and services', 'mention strong experience skills',
             'which database experience', 'what database experience',
             'mention if it\'s sql', 'database experience do you have',
+            # Descriptive asks ("Which option best describes your backend
+            # experience?") want a description for option matching, not a
+            # bare year count (qa_results.csv 2026-12-07).
+            'best describes', 'describe your',
         )):
             return False
 
@@ -1811,8 +1824,14 @@ class SentinelAgent:
         if ('background check' in question_lower or 'background verification' in question_lower or 'background investigation' in question_lower or 'bgv' in question_lower) and any(w in question_lower for w in ['willing', 'consent', 'agree', 'undergo', 'subject to', 'comfortable', 'clear', 'accordance']):
             return 'Yes', 0.99
 
-        # Secondary education / acknowledgement / consent statements
-        if 'secondary education' in question_lower and any(w in question_lower for w in ['completed', 'equivalent', 'have you']):
+        # Secondary education / high school completion / acknowledgement / consent statements
+        if (
+            'secondary education' in question_lower
+            or 'high school diploma' in question_lower
+            or 'level of education: high school' in question_lower
+        ) and any(w in question_lower for w in ['completed', 'equivalent', 'have you']) and not any(
+            w in question_lower for w in ('year', 'percentage', 'cgpa', 'gpa', 'marks', 'name', 'board')
+        ):
             return 'Yes', 0.99
         if question_lower.strip() in ('i acknowledge', 'confirmed', 'i confirm', 'acknowledge') or (
             question_lower.startswith(('i acknowledge', 'i understand', 'i confirm', 'i agree'))
@@ -1907,8 +1926,13 @@ class SentinelAgent:
         ):
             return '8.8', 0.98
 
-        # Postgraduate degree gate
-        if 'postgraduate' in question_lower or 'post graduate' in question_lower or 'master' in question_lower and 'degree' in question_lower:
+        # Postgraduate degree gate (exclude Bachelor's/B.Tech equivalents and non-yes/no degree queries)
+        _has_bachelor_equiv = any(b in question_lower for b in ('bachelor', 'undergraduate', 'b.tech', 'btech', 'b.e.', 'b.e '))
+        if (
+            ('postgraduate' in question_lower or 'post graduate' in question_lower or ('master' in question_lower and 'degree' in question_lower))
+            and not _has_bachelor_equiv
+            and not any(w in question_lower for w in ('what is your highest', 'which degree', 'year of passing', 'passing year', 'percentage', 'cgpa', 'gpa', 'highest qualification', 'highest level of education'))
+        ):
             return 'No', 0.98
 
         # Monthly gross salary expectation (INR only; USD questions are handled
@@ -2064,7 +2088,11 @@ class SentinelAgent:
             return 'LinkedIn', 0.99
 
         # Bachelor's degree / College degree Yes/No question
-        if ('degree' in question_lower or 'bachelor' in question_lower or 'undergraduate' in question_lower or 'college degree' in question_lower or 'graduation degree' in question_lower) and any(kw in question_lower for kw in ['do you have', 'have you', 'completed', 'hold a', 'possess', 'require']):
+        if (
+            ('degree' in question_lower or 'bachelor' in question_lower or 'undergraduate' in question_lower or 'college degree' in question_lower or 'graduation degree' in question_lower)
+            and any(kw in question_lower for kw in ['do you have', 'have you', 'completed', 'hold a', 'possess', 'require'])
+            and not any(w in question_lower for w in ('what is', 'which', 'highest', 'year', 'percentage', 'cgpa', 'gpa', '2025', '2026', 'field of study', 'major', 'discipline', 'specialization'))
+        ):
             return 'Yes', 0.99
 
         # Career break / Employment gap Yes/No questions -> Always "No"
@@ -2120,6 +2148,12 @@ class SentinelAgent:
         # AI technologies, tools, or concepts worked with (select all that apply)
         if ('ai technologies' in question_lower or 'ai tools' in question_lower or 'ai concepts' in question_lower) and 'worked with' in question_lower:
             return 'Open AI, OpenAI, Azure Open AI, Azure OpenAI, Claude, Anthropic Claude, Gemini, Google Gemini, Github Copilot, GitHub Copilot, Cursor, Retrieval-Augmented Generation (RAG), RAG, AI agents, Prompt Engineering, LangChain, ChatGPT, LLMs, Large Language Models, Generative AI, Vector Databases', 0.99
+
+        # How the candidate uses AI tools in the workflow (essay, not a list):
+        # "How do you currently use AI tools such as GitHub Copilot, Cursor,
+        # Claude, or similar tools in your development workflow?" (2026-12-07)
+        if 'ai tools' in question_lower and 'worked with' not in question_lower and any(w in question_lower for w in ['how do you', 'workflow', 'in your development', 'currently use']):
+            return 'Yes, I use AI coding assistants such as GitHub Copilot and Cursor daily for code generation, refactoring, and boilerplate reduction, and Claude/ChatGPT for design discussions, debugging, and documentation. I review and validate all AI-generated code, use it to accelerate unit-test and query drafting, and keep architecture and production decisions manual.', 0.98
 
 
         # Most recent AI feature/system shipped to production
@@ -3341,6 +3375,26 @@ class SentinelAgent:
         if 'role category' in question_lower:
             return 'Software Engineering & Development', 0.95
 
+        # Frontend/backend work split ("In your most recent role, how was your
+        # work generally divided between frontend and backend development?",
+        # qa_results.csv 2026-12-07 safe_fallback row) - descriptive answer,
+        # not Yes/No and not a bare year count.
+        if (
+            'frontend' in question_lower
+            and 'backend' in question_lower
+            and 'how many years' not in question_lower
+            and any(w in question_lower for w in ['divided', 'split', 'allocation', 'percentage', 'proportion', 'how much of your work', 'breakdown'])
+        ):
+            return 'Mostly backend (Java Spring Boot microservices) with React frontend - about 70% backend, 30% frontend', 0.95
+
+        # Backend-experience description ("Which option best describes your
+        # backend experience?") - descriptive answer for option matching,
+        # not the bare "4" years count this used to fall through to.
+        if 'backend experience' in question_lower and any(
+            w in question_lower for w in ['describe', 'best describes', 'which option']
+        ):
+            return 'I have 4.5 years of backend experience building Java Spring Boot microservices and REST APIs with Kafka, PostgreSQL and MongoDB, owning services end-to-end from design to production.', 0.95
+
         if is_position_question:
             return 'Backend', 0.95
         
@@ -4524,6 +4578,10 @@ class SentinelAgent:
             if dedupe_key in self._qa_logged_keys:
                 continue
             self._qa_logged_keys.add(dedupe_key)
+            if source == "prefill_validation" and status == "validation_error":
+                self.metrics["prefill_corrections"] = (
+                    self.metrics.get("prefill_corrections", 0) + 1
+                )
             self._log_qa_result(
                 question=question,
                 answer=answer,
@@ -4883,6 +4941,26 @@ class SentinelAgent:
                 
                 if login_required:
                     print("⚠️ Instahyre session expired - waiting 60s for re-login...")
+                    self.metrics['login_prompts'] += 1
+                    await asyncio.sleep(60)
+                    return False
+            
+            # Foundit login detection
+            elif 'foundit' in current_url or 'monsterindia' in current_url:
+                login_required = await self._page.evaluate("""() => {
+                    if (location.href.includes('/rio/login')) return true;
+                    const text = (document.body ? document.body.innerText : '') || '';
+                    const greeting = /Hi,\\s*[A-Za-z]/.test(text);
+                    const loginBtn = [...document.querySelectorAll('a, button')].find(el => {
+                        const t = (el.innerText || '').trim().toLowerCase();
+                        return t === 'login' || t === 'register' || t === 'sign in';
+                    });
+                    if (greeting) return false;
+                    if (loginBtn) return true;
+                    return text.includes('login to continue') || text.includes('please login');
+                }""")
+                if login_required:
+                    print("⚠️ Foundit session expired - waiting 60s for re-login...")
                     self.metrics['login_prompts'] += 1
                     await asyncio.sleep(60)
                     return False
@@ -5364,18 +5442,30 @@ class SentinelAgent:
         print(f"   🖥️ JS: {text[:200]}")  # Limit length to prevent spam
 
     def _get_max_steps(self) -> int:
-        """Determine max steps based on task type - LinkedIn gets 120, others get 50."""
+        """Determine max steps based on task type - Instahyre gets 50, all other tasks get 120."""
+        raw_desc = getattr(self, '_task_description', '')
+        task_desc = raw_desc if isinstance(raw_desc, str) else ''
+        task_desc_lower = task_desc.lower()
+
+        page_url = getattr(self._page, 'url', None) if self._page else None
+        current_url = page_url.lower() if isinstance(page_url, str) else ''
+
+        # Instahyre tasks (search, intersession, inbox) are capped at 50 steps
+        is_instahyre_task = (
+            'instahyre' in current_url
+            or 'instahyre' in task_desc_lower
+            or getattr(self, '_current_platform', '') == 'instahyre'
+        )
+        if is_instahyre_task:
+            return self.MAX_STEPS_INSTAHYRE
+
         # Use a more specific check for LinkedIn to avoid false positives from common context
-        task_desc = getattr(self, '_task_description', '')
-        current_url = self._page.url.lower() if self._page else ''
-        
-        # Check if the task is explicitly for LinkedIn based on URL or specific LinkedIn keywords
         is_linkedin_task = (
-            'linkedin.com/jobs' in current_url or 
+            'linkedin.com/jobs' in current_url or
             'linkedin.com/search' in current_url or
             ('LINKEDIN_JOB_APPLY_TASK' in task_desc and 'linkedin' in current_url)
         )
-        
+
         if is_linkedin_task:
             return self.MAX_STEPS_LINKEDIN
         return self.MAX_STEPS_DEFAULT
@@ -5506,6 +5596,13 @@ class SentinelAgent:
                 if 'hirist' in current_url or 'hirist' in task_desc_lower:
                     print("🚀 Hirist Apply Task Detected...")
                     await self._handle_hirist_apply_task()
+                    self.state.task_complete = True
+                    break
+
+                # Foundit in-app apply (one-click apply, optional screening questionnaire).
+                if 'foundit' in current_url or 'foundit' in task_desc_lower or 'monsterindia' in current_url:
+                    print("🚀 Foundit Apply Task Detected...")
+                    await self._handle_foundit_apply_task()
                     self.state.task_complete = True
                     break
 
@@ -7788,6 +7885,28 @@ class SentinelAgent:
                     await asyncio.sleep(random.uniform(2, 3))
                     continue
                 
+                # Instahyre: Page exhausted — JS clicked pagination Next (30 jobs/page, no infinite scroll)
+                if 'INSTAHYRE_NEXT_PAGE_CLICKED' in result:
+                    self._instahyre_wait_count = 0
+                    self._instahyre_consecutive_scrolls = 0
+                    self._instahyre_consecutive_views = 0
+                    self._instahyre_consecutive_skips = 0
+                    print("📄 Instahyre: Advanced to next page of jobs — waiting for results to load...")
+                    await asyncio.sleep(random.uniform(4, 6))  # Wait for next page to load
+                    continue
+
+                # Instahyre: Next page click sent, page still loading (avoid double-click skipping a page)
+                if 'INSTAHYRE_NEXT_PAGE_LOADING' in result:
+                    print("   ⏳ Instahyre: Next page loading...")
+                    await asyncio.sleep(random.uniform(2, 3))
+                    continue
+
+                # Instahyre: Next page finished loading — process the fresh page
+                if 'INSTAHYRE_NEXT_PAGE_LOADED' in result:
+                    print("   📄 Instahyre: Next page loaded, scanning jobs...")
+                    await asyncio.sleep(random.uniform(2, 3))
+                    continue
+
                 # Instahyre: All visible jobs already applied or scrolling for more
                 if 'INSTAHYRE_ALL_APPLIED_SCROLLING' in result or 'INSTAHYRE_SCROLLING_FOR_MORE' in result:
                     self._instahyre_wait_count = 0
@@ -12053,6 +12172,632 @@ class SentinelAgent:
         except Exception:
             return False
 
+    # ------------------------------------------------------------------
+    # Foundit (foundit.in) in-app apply
+    # ------------------------------------------------------------------
+    FOUNDIT_HOME_URL = "https://www.foundit.in/home/user"
+    FOUNDIT_DEFAULT_SEARCH_URL = (
+        "https://www.foundit.in/search/java-developer-jobs-in-bengaluru-bangalore"
+        "?query=java%20developer&locations=Bengaluru%20/%20Bangalore&queryDerived=true"
+    )
+
+    @staticmethod
+    def _foundit_job_id(url: str) -> str:
+        """Extract the numeric foundit job id from a job URL."""
+        m = re.search(r'/job/[^?#]*?-(\d+)(?:[?#]|$)', url or '')
+        return m.group(1) if m else (url or '')
+
+    async def _handle_foundit_apply_task(self) -> bool:
+        """Autonomous foundit.in in-app apply workflow (per-job, verified).
+
+        Applies one job at a time so every application can be verified and
+        logged. The apply flow is a single API call, optionally preceded by
+        popups (screening questionnaire / profile selection / identity form).
+        """
+        page = self._page
+        if not page:
+            return False
+
+        self._current_platform = "foundit"
+        self.metrics['task_name'] = 'Foundit Application'
+        max_applications = self._env_int('FOUNDIT_MAX_APPLICATIONS', 15)
+        max_pages = self._env_int('FOUNDIT_MAX_PAGES', 5)
+        search_url = os.getenv('FOUNDIT_SEARCH_URL', self.FOUNDIT_DEFAULT_SEARCH_URL)
+        print(f"🟣 Starting Foundit Apply automation (max {max_applications} applications)...")
+
+        applied = 0
+        skipped = 0
+        scanned = 0
+        attempts = 0
+        seen = set()
+
+        if '/search/' not in (page.url or ''):
+            try:
+                await page.goto(search_url, wait_until='domcontentloaded', timeout=45000)
+                await asyncio.sleep(random.uniform(3.0, 5.0))
+            except Exception as e:
+                print(f"   ⚠️ Foundit navigation failed: {e}")
+                self.state.task_complete = True
+                return False
+
+        for page_no in range(1, max_pages + 1):
+            if applied >= max_applications:
+                break
+            srp_url = page.url or search_url
+            jobs = await self._foundit_collect_jobs(page)
+            print(f"🔎 Foundit page {page_no}: {len(jobs)} job(s)")
+            if not jobs:
+                break
+
+            for job in jobs:
+                if applied >= max_applications or attempts >= max_applications:
+                    break
+                url = job.get('url')
+                job_id = job.get('id') or self._foundit_job_id(url)
+                if not url or job_id in seen:
+                    continue
+                seen.add(job_id)
+                scanned += 1
+                self._current_job_url = url
+                title = job.get('title') or job_id
+
+                try:
+                    await page.goto(url, wait_until='domcontentloaded', timeout=45000)
+                    await asyncio.sleep(random.uniform(2.0, 3.5))
+                    state = await self._foundit_job_state(page)
+                    if state.get('login_wall'):
+                        print("   ⚠️ Foundit login wall detected - stopping task.")
+                        self.state.task_complete = True
+                        self._current_job_url = ""
+                        return applied > 0
+                    if state.get('applied'):
+                        skipped += 1
+                        print(f"   ↩️ Already applied: {title}")
+                        continue
+                    if state.get('external'):
+                        skipped += 1
+                        print(f"   ⏭️ External apply: {title}")
+                        continue
+                    # Capture the apply API response - the JD button does not
+                    # always flip to the applied state (external jobs especially).
+                    apply_responses = []
+
+                    def _capture_apply_response(resp, _sink=apply_responses):
+                        try:
+                            if '/jobApply' in resp.url and resp.request.method == 'POST':
+                                _sink.append(resp)
+                        except Exception:
+                            pass
+
+                    try:
+                        page.on('response', _capture_apply_response)
+                    except Exception:
+                        pass
+                    try:
+                        if not await self._foundit_click_apply(page):
+                            print(f"   ⚠️ No apply control found: {title}")
+                            continue
+                        attempts += 1
+                        await asyncio.sleep(random.uniform(1.5, 3.0))
+                        ok = await self._foundit_handle_apply_popups(page)
+                        if not ok and apply_responses:
+                            ok = any(200 <= r.status < 300 for r in apply_responses)
+                        if not ok:
+                            ok = await self._foundit_verify_applied(page)
+                    finally:
+                        try:
+                            page.remove_listener('response', _capture_apply_response)
+                        except Exception:
+                            pass
+                    if ok:
+                        applied += 1
+                        self.metrics['applications_submitted'] = applied
+                        print(f"   ✅ Applied ({applied}/{max_applications}): {title}")
+                    else:
+                        statuses = [r.status for r in apply_responses]
+                        print(f"   ⚠️ Apply not confirmed: {title} ({url}) api_status={statuses}")
+                    await asyncio.sleep(random.uniform(3.0, 7.0))
+                except Exception as e:
+                    print(f"   ⚠️ Foundit job error ({url}): {e}")
+
+            if applied >= max_applications or attempts >= max_applications:
+                break
+            # The inner loop left us on a job detail page - go back to the SRP
+            # before paginating.
+            try:
+                if (page.url or '') != srp_url:
+                    await page.goto(srp_url, wait_until='domcontentloaded', timeout=45000)
+                    await asyncio.sleep(random.uniform(2.0, 3.5))
+            except Exception as e:
+                print(f"   ⚠️ Foundit SRP return failed: {e}")
+                break
+            if not await self._foundit_next_page(page):
+                break
+            await asyncio.sleep(random.uniform(2.5, 4.5))
+
+        self._current_job_url = ""
+        print(f"\n🟣 Foundit task finished: {applied} applied, {skipped} skipped, {scanned} scanned.")
+        self.state.task_complete = True
+        return applied > 0
+
+    async def _foundit_collect_jobs(self, page) -> List[Dict[str, str]]:
+        """Harvest job links from the SRP (JSON-LD ItemList first, cards second)."""
+        try:
+            return await page.evaluate(r"""() => {
+                const out = [];
+                const seen = new Set();
+                const push = (url, title) => {
+                    if (!url || !/\/job\//.test(url)) return;
+                    const id = (url.match(/-(\d+)(?:[?#]|$)/) || [])[1] || url;
+                    if (seen.has(id)) return;
+                    seen.add(id);
+                    out.push({id: id, url: url.split('?')[0], title: (title || '').trim().slice(0, 200)});
+                };
+                document.querySelectorAll('script[type="application/ld+json"]').forEach(s => {
+                    try {
+                        const parsed = JSON.parse(s.textContent || '');
+                        const lists = Array.isArray(parsed) ? parsed : [parsed];
+                        for (const item of lists) {
+                            if (!item || !Array.isArray(item.itemListElement)) continue;
+                            for (const el of item.itemListElement) {
+                                const it = el.item || el;
+                                push(it.url || '', it.name || '');
+                            }
+                        }
+                    } catch (e) {}
+                });
+                document.querySelectorAll('h2.jobCardTitle a[href*="/job/"], .job-card a[href*="/job/"]').forEach(a => {
+                    push(a.href, (a.innerText || '').trim());
+                });
+                return out;
+            }""") or []
+        except Exception as e:
+            print(f"   ⚠️ Foundit job harvest failed: {e}")
+            return []
+
+    async def _foundit_job_state(self, page) -> Dict[str, Any]:
+        """Read the current job page state (applied / external / login wall)."""
+        try:
+            return await page.evaluate(r"""() => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const candidates = [...document.querySelectorAll('#applyBtn, button, a[role="button"]')]
+                    .filter(b => vis(b) && /apply/i.test(b.innerText || ''));
+                const main = candidates.find(b => b.closest('[class*="jobMainInfoCard"]')) || candidates[0] || null;
+                const text = ((document.body ? document.body.innerText : '') || '').toLowerCase();
+                const cls = main ? (main.className || '').toString() : '';
+                const label = main ? (main.innerText || '').trim() : '';
+                return {
+                    url: location.href,
+                    applyLabel: label,
+                    applyClass: cls,
+                    hasApply: !!main,
+                    applied: /applyJob__btn--applied/i.test(cls) ||
+                             /^(applied|application sent)$/i.test(label) ||
+                             text.includes('already applied'),
+                    external: text.includes('posted on the external site') ||
+                              text.includes('apply on company site') ||
+                              text.includes('company website'),
+                    login_wall: location.href.includes('/rio/login') ||
+                                !!document.querySelector('input[type="password"]'),
+                };
+            }""") or {}
+        except Exception:
+            return {}
+
+    async def _foundit_click_apply(self, page) -> bool:
+        """Click the MAIN apply button (scoped away from the similar-jobs carousel)."""
+        try:
+            return bool(await page.evaluate(r"""() => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const candidates = [...document.querySelectorAll('#applyBtn, button, a[role="button"]')]
+                    .filter(b => vis(b) && /apply/i.test(b.innerText || ''));
+                const main = candidates.find(b => b.closest('[class*="jobMainInfoCard"]')) || candidates[0];
+                if (!main) return false;
+                if (/applyJob__btn--applied/i.test(main.className || '')) return false;
+                main.scrollIntoView({block: 'center'});
+                main.click();
+                return true;
+            }"""))
+        except Exception:
+            return False
+
+    async def _foundit_detect_popup(self, page) -> Dict[str, Any]:
+        """Detect an apply popup and, for questionnaires, its questions."""
+        try:
+            return await page.evaluate(r"""() => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const titles = [...document.querySelectorAll('.applyJobLogic__title')].filter(vis);
+                if (!titles.length) {
+                    const toast = [...document.querySelectorAll('[class*="toast"], [class*="Toast"], [role="alert"]')]
+                        .filter(vis).map(e => (e.innerText || '').toLowerCase()).join(' | ');
+                    if (/something went wrong|error/.test(toast)) return {kind: 'error_toast', text: toast.slice(0, 200)};
+                    return {kind: 'none'};
+                }
+                const title = (titles[0].innerText || '').trim();
+                const t = title.toLowerCase();
+                if (t.includes('screen questionnaire')) {
+                    const questions = [...document.querySelectorAll('.applyJobLogic__questionRow')].map((row, i) => {
+                        const body = row.querySelector('.applyJobLogic__questionBody') || row;
+                        const textEl = [...body.children].find(ch =>
+                            !ch.matches('.applyJobLogic__radioRow, textarea, input, select'));
+                        const inputs = [...body.querySelectorAll('input[type="radio"], input[type="checkbox"]')];
+                        const options = inputs.map(inp => {
+                            const lbl = inp.closest('label') || inp.parentElement;
+                            return ((lbl ? lbl.innerText : inp.value) || '').trim();
+                        });
+                        const hasTextarea = !!body.querySelector('textarea');
+                        const hasSelect = !!body.querySelector('select');
+                        const type = inputs.length
+                            ? (inputs[0].type === 'checkbox' ? 'checkbox' : 'radio')
+                            : (hasTextarea ? 'textarea' : (hasSelect ? 'select' : 'text'));
+                        return {
+                            index: i,
+                            text: ((textEl ? textEl.innerText : body.innerText) || '').trim().slice(0, 500),
+                            type: type,
+                            options: options,
+                        };
+                    });
+                    return {kind: 'questionnaire', title: title, questions: questions};
+                }
+                if (t.includes('manage profile')) return {kind: 'manage_profile', title: title};
+                if (t.includes('profile not found')) return {kind: 'profile_not_found', title: title};
+                if (t.includes('captcha') || t.includes('verify')) return {kind: 'captcha', title: title};
+                if (document.querySelector('.applyJobLogic__fields input')) return {kind: 'identity_form', title: title};
+                return {kind: 'unknown', title: title};
+            }""") or {'kind': 'none'}
+        except Exception:
+            return {'kind': 'none'}
+
+    async def _foundit_handle_apply_popups(self, page) -> bool:
+        """Resolve apply popups (questionnaire / profile / identity) then verify."""
+        for _ in range(4):
+            popup = await self._foundit_detect_popup(page)
+            kind = popup.get('kind')
+            if kind == 'questionnaire':
+                questions = popup.get('questions') or []
+                answered = await self._foundit_answer_questionnaire(page, questions)
+                if answered < len(questions):
+                    print(f"   ⚠️ Foundit questionnaire incomplete ({answered}/{len(questions)}) - closing popup.")
+                    await self._foundit_close_popup(page)
+                    return False
+                result = await self._foundit_click_popup_apply(page)
+                print(f"   📝 Questionnaire submitted: {result}")
+                return bool(result.get('clicked'))
+            if kind == 'manage_profile':
+                await self._foundit_select_single_profile(page)
+                result = await self._foundit_click_popup_apply(page)
+                print(f"   👤 Manage Profile: {result}")
+                if not result.get('clicked'):
+                    return False
+                continue
+            if kind == 'identity_form':
+                await self._foundit_fill_identity_form(page)
+                result = await self._foundit_click_popup_apply(page)
+                print(f"   📇 Identity form: {result}")
+                if not result.get('clicked'):
+                    return False
+                continue
+            if kind in ('profile_not_found', 'captcha'):
+                print(f"   ⚠️ Foundit popup '{kind}' - skipping job.")
+                await self._foundit_close_popup(page)
+                return False
+            if kind == 'error_toast':
+                print(f"   ⚠️ Foundit error toast: {popup.get('text')}")
+                return False
+            break
+        return await self._foundit_verify_applied(page)
+
+    async def _foundit_answer_questionnaire(self, page, questions: List[Dict[str, Any]]) -> int:
+        """Answer every screening question; log each to qa_results.csv. Returns count answered."""
+        answered = 0
+        llm = self._get_llm_client()
+        llm_budget = 10
+        current_job_url = getattr(self, '_current_job_url', '') or (page.url if page else '')
+
+        for q in questions:
+            qtext = q.get('text') or ''
+            options = q.get('options') or []
+            qtype = q.get('type') or 'text'
+            answer, conf = self._fuzzy_match_question(qtext)
+            source = 'pattern_match' if answer else 'unknown'
+
+            if options and answer:
+                picked = self._foundit_pick_option(answer, options, qtext)
+                if picked:
+                    answer = picked
+
+            if (not answer or conf < 0.5) and llm is not None and llm_budget > 0:
+                llm_budget -= 1
+                try:
+                    llm_ans = await asyncio.wait_for(
+                        llm.answer_question(
+                            qtext,
+                            options=options or None,
+                            input_type='radio' if qtype in ('radio', 'checkbox') else qtype,
+                        ),
+                        timeout=10.0,
+                    )
+                    if llm_ans:
+                        if options:
+                            answer = self._foundit_pick_option(llm_ans, options, qtext) or llm_ans
+                        else:
+                            answer = llm_ans
+                        source = 'llm_gemma'
+                        conf = 0.95
+                except Exception:
+                    pass
+
+            filled = bool(answer) and await self._foundit_fill_question(page, q.get('index', 0), str(answer))
+            if filled:
+                answered += 1
+
+            self.log_qa_result(
+                question=qtext,
+                answer=str(answer or ''),
+                input_type=qtype,
+                options=options,
+                selected_option=str(answer or ''),
+                confidence=conf if conf is not None else '',
+                status='submitted' if filled else 'unknown',
+                error_message='' if filled else 'foundit question could not be filled',
+                platform='foundit',
+                url=current_job_url,
+                source=source,
+                job_id_or_url=current_job_url,
+            )
+            print(f"      Q: '{qtext[:90]}' -> A: '{answer}' (conf: {conf}, source: {source})")
+            await asyncio.sleep(0.35)
+        return answered
+
+    @staticmethod
+    def _foundit_pick_option(answer: str, options: List[str], question: str = "") -> Optional[str]:
+        """Pick the option closest to an answer (exact first, then substring)."""
+        if not options:
+            return None
+        target = (answer or '').lower().strip()
+        if not target:
+            return None
+        norm = lambda s: re.sub(r'\s+', ' ', (s or '').lower()).strip()
+        target = norm(target)
+        for opt in options:
+            if norm(opt) == target:
+                return opt
+        for opt in options:
+            o = norm(opt)
+            if o and (o in target or target in o):
+                return opt
+        # Yes/No style answers against options like "Yes, I am authorized"
+        if target in ('yes', 'no'):
+            for opt in options:
+                if norm(opt).startswith(target):
+                    return opt
+        return None
+
+    async def _foundit_fill_question(self, page, index: int, answer: str) -> bool:
+        """Fill one questionnaire row (radio/checkbox/select/textarea/text)."""
+        try:
+            return bool(await page.evaluate(r"""([index, answer]) => {
+                const rows = [...document.querySelectorAll('.applyJobLogic__questionRow')];
+                const row = rows[index];
+                if (!row) return false;
+                const body = row.querySelector('.applyJobLogic__questionBody') || row;
+                const target = (answer || '').toLowerCase().trim();
+                if (!target) return false;
+                const norm = t => (t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                const close = t => {
+                    t = norm(t);
+                    return !!t && (t === target || t.includes(target) || target.includes(t));
+                };
+                const inputs = [...body.querySelectorAll('input[type="radio"], input[type="checkbox"]')];
+                for (const pass of ['exact', 'close']) {
+                    for (const inp of inputs) {
+                        const lbl = inp.closest('label') || inp.parentElement;
+                        const t = norm(lbl ? lbl.innerText : inp.value);
+                        if (pass === 'exact' ? t === target : close(t)) {
+                            try { if (lbl && lbl !== inp) lbl.click(); else inp.click(); } catch (e) {}
+                            if (!inp.checked) {
+                                const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'checked')?.set;
+                                if (setter) setter.call(inp, true); else inp.checked = true;
+                                inp.dispatchEvent(new Event('input', { bubbles: true }));
+                                inp.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                            return true;
+                        }
+                    }
+                }
+                const select = body.querySelector('select');
+                if (select) {
+                    const opt = [...select.options].find(o => close(o.text) || close(o.value));
+                    if (opt) {
+                        select.value = opt.value;
+                        select.dispatchEvent(new Event('input', { bubbles: true }));
+                        select.dispatchEvent(new Event('change', { bubbles: true }));
+                        return true;
+                    }
+                }
+                const field = body.querySelector('textarea, input[type="text"], input[type="number"], input:not([type])');
+                if (field) {
+                    const proto = field.tagName === 'TEXTAREA'
+                        ? window.HTMLTextAreaElement.prototype
+                        : window.HTMLInputElement.prototype;
+                    const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+                    if (setter) setter.call(field, answer); else field.value = answer;
+                    field.dispatchEvent(new Event('input', { bubbles: true }));
+                    field.dispatchEvent(new Event('change', { bubbles: true }));
+                    return true;
+                }
+                return false;
+            }""", [index, answer]))
+        except Exception:
+            return False
+
+    async def _foundit_click_popup_apply(self, page) -> Dict[str, Any]:
+        """Click the Apply/Submit button inside an apply popup."""
+        try:
+            return await page.evaluate(r"""() => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const actions = [...document.querySelectorAll('.applyJobLogic__actions, .applyJobLogic__actions--spaced')];
+                for (const a of actions) {
+                    const btn = [...a.querySelectorAll('button, a')]
+                        .find(b => vis(b) && /apply|submit|confirm/i.test(b.innerText || ''));
+                    if (!btn) continue;
+                    if (btn.disabled || /disabled/.test(btn.className || '')) {
+                        return {clicked: false, reason: 'disabled', text: (btn.innerText || '').trim()};
+                    }
+                    btn.scrollIntoView({block: 'center'});
+                    btn.click();
+                    return {clicked: true, text: (btn.innerText || '').trim()};
+                }
+                return {clicked: false, reason: 'not_found'};
+            }""") or {'clicked': False}
+        except Exception:
+            return {'clicked': False}
+
+    async def _foundit_select_single_profile(self, page) -> bool:
+        """Ensure exactly one profile toggle is active in the Manage Profile popup."""
+        try:
+            return bool(await page.evaluate(r"""() => {
+                const cards = [...document.querySelectorAll('.applyJobLogic__profileCard')];
+                if (!cards.length) return false;
+                const inputs = cards.map(c => c.querySelector('input')).filter(Boolean);
+                const active = inputs.filter(i => i.checked);
+                if (active.length === 1) return true;
+                if (active.length === 0) { inputs[0]?.click(); return true; }
+                for (let i = 1; i < inputs.length; i++) {
+                    if (inputs[i].checked) inputs[i].click();
+                }
+                return true;
+            }"""))
+        except Exception:
+            return False
+
+    async def _foundit_fill_identity_form(self, page) -> bool:
+        """Fill name/email/mobile on the identity popup from the candidate profile."""
+        store = self._profile_store
+        name = store.get('personal.name', '') if store else ''
+        email = store.get('personal.email', '') if store else ''
+        phone = store.get('personal.phone', '') if store else ''
+        try:
+            return bool(await page.evaluate(r"""([name, email, phone]) => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const set = (el, v) => {
+                    if (!el || !v) return false;
+                    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+                    if (setter) setter.call(el, v); else el.value = v;
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                    el.dispatchEvent(new Event('blur', { bubbles: true }));
+                    return true;
+                };
+                const inputs = [...document.querySelectorAll('.applyJobLogic__fields input, .applyJobLogic__section input')].filter(vis);
+                let n = false, e = false, p = false;
+                for (const inp of inputs) {
+                    const key = ((inp.name || '') + ' ' + (inp.placeholder || '') + ' ' + (inp.type || '')).toLowerCase();
+                    if (!n && /name/.test(key)) n = set(inp, name);
+                    else if (!e && (/email/.test(key) || inp.type === 'email')) e = set(inp, email);
+                    else if (!p && (/mobile|phone/.test(key) || inp.type === 'tel')) p = set(inp, phone);
+                }
+                return n && e;
+            }""", [name, email, phone]))
+        except Exception:
+            return False
+
+    async def _foundit_close_popup(self, page) -> None:
+        """Close an apply popup without submitting."""
+        try:
+            await page.evaluate(r"""() => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const title = [...document.querySelectorAll('.applyJobLogic__title')].find(vis);
+                if (!title) return;
+                const root = title.closest('[class*="modal"], [class*="Modal"], [role="dialog"]') || title.parentElement;
+                const close = [...root.querySelectorAll('button, [role="button"], span')]
+                    .find(b => vis(b) && (/^(close|×|x)$/i.test((b.innerText || '').trim()) || /close/i.test(b.getAttribute('aria-label') || '')));
+                if (close) close.click();
+            }""")
+        except Exception:
+            pass
+
+    async def _foundit_verify_applied(self, page, retries: int = 2) -> bool:
+        """Verify the application was recorded (button state, success URL or toast).
+
+        The apply POST is async, so poll briefly instead of reading the UI once.
+        foundit does not always update the apply button in place (external jobs
+        keep "Quick Apply" until the page is reloaded), so reload once as a
+        last resort and re-read the server-rendered state.
+        """
+        for attempt in range(retries):
+            try:
+                state = await self._foundit_job_state(page)
+                if state.get('applied'):
+                    return True
+            except Exception:
+                pass
+            try:
+                if '/applied-success' in (page.url or ''):
+                    return True
+                toast = await page.evaluate(r"""() => {
+                    const vis = el => {
+                        const r = el.getBoundingClientRect();
+                        return r.width > 0 && r.height > 0;
+                    };
+                    return [...document.querySelectorAll('[class*="toast"], [class*="Toast"], [role="alert"]')]
+                        .filter(vis).map(e => (e.innerText || '').toLowerCase()).join(' | ');
+                }""")
+                toast = toast or ''
+                if ('applied' in toast or 'application sent' in toast) and 'error' not in toast:
+                    return True
+            except Exception:
+                pass
+            if attempt < retries - 1:
+                await asyncio.sleep(1.5)
+        # Final fallback: reload the job page and read the server-rendered state.
+        try:
+            await page.reload(wait_until='domcontentloaded', timeout=30000)
+            await asyncio.sleep(2.0)
+            state = await self._foundit_job_state(page)
+            return bool(state.get('applied'))
+        except Exception:
+            return False
+
+    async def _foundit_next_page(self, page) -> bool:
+        """Click the SRP Next pagination arrow. Returns False when exhausted."""
+        try:
+            clicked = await page.evaluate(r"""() => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const btns = [...document.querySelectorAll('.searchPagination_arrowBtn')].filter(vis);
+                const next = btns.find(b => /next/i.test((b.innerText || '') + ' ' + (b.getAttribute('aria-label') || '')));
+                if (!next || next.disabled || /disabled/.test(next.className || '')) return false;
+                next.scrollIntoView({block: 'center'});
+                next.click();
+                return true;
+            }""")
+            if clicked:
+                await asyncio.sleep(random.uniform(2.5, 4.5))
+            return bool(clicked)
+        except Exception:
+            return False
+
     async def _answer_instahyre_questionnaire(self, q_page, q_url: str) -> bool:
         """Extract all questions from the questionnaire page, answer using QA patterns,
         update Angular scope and DOM inputs, submit via Angular controller, and verify confirmation."""
@@ -13355,6 +14100,39 @@ class SentinelAgent:
                     }}
                     if (/(?:graduation|highest\s*educational).*(?:passed\s*out\s*year|year\s*and\s*percentage|year\s*of\s*passing|percentage\/cgpa)/i.test(qLower)) {{
                         return 'B.Tech - 2018 to 2022 - 8.51 CGPA';
+                    }}
+                    if (/have\s+you\s+completed\s+the\s+following\s+level\s+of\s+education\b/i.test(qNormalized) ||
+                        (/(?:\bdegree\b|\bbachelor'?s?\b|\bundergraduate\b|\bmaster'?s?\b|\bpost\s*graduate\b|\bpostgraduate\b|\bdoctorate\b|\bphd\b|\bmba\b|\bsecondary\s+education\b|\bhigh\s+school\s+diploma\b)/i.test(qNormalized) &&
+                         /\b(?:do\s+you\s+have|have\s+you|completed|hold\s+a|possess)\b/i.test(qNormalized) &&
+                         !/\b(?:what|which|highest|specify|mention|enter|year|percentage|cgpa|gpa|score|marks|institution|college|university|school\s+name|major|discipline|field\s+of\s+study|course|stream|specialization|board|2025|2026)\b/i.test(qNormalized))) {{
+                        const hasBachelorsOrLower = /\b(?:bachelor'?s?|undergraduate|b\.?\s*tech|b\.?\s*e\.?|secondary\s+education|high\s+school|college\s+degree|graduation\s+degree|associate'?s?)\b/i.test(qNormalized);
+                        const hasHigherOnly = /\b(?:master'?s?|m\.?\s*tech|m\.?\s*e\.?|mba|master\s+of\s+business|post\s*graduate|postgraduate|doctorate|ph\.?\s*d)\b/i.test(qNormalized) && !hasBachelorsOrLower;
+                        if (hasHigherOnly) return 'No';
+                        if (hasBachelorsOrLower || /\b(?:have\s+you\s+completed\s+(?:a|your|the)?\s*degree|hold\s+a\s+degree)\b/i.test(qNormalized)) return 'Yes';
+                    }}
+                    if (/\ban?\s+ex[\s\-][a-z]/i.test(qNormalized) || /\bex[\s\-]?employee\b/i.test(qNormalized) || /\bformer\s+(?:employee|worker)\s+of\b/i.test(qNormalized)) {{
+                        return (detectedType === 'number') ? '0' : 'No';
+                    }}
+                    const nkStmtMin = qNormalized.match(/(?:\b(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\s*\+|\b(?:at least|minimum|min\.?|more than|over|above)\s*(\d+(?:\.\d+)?)\s*(?:years?|yrs?))/i);
+                    if (nkStmtMin && /experience|proficiency/i.test(qNormalized) && !/how many|how much|what is your|total years|mention/i.test(qNormalized) && !/rate|rating|scale/i.test(qNormalized)) {{
+                        const __stmtYears = parseFloat(nkStmtMin[1] || nkStmtMin[2]);
+                        if (__stmtYears > 4.5) return (detectedType === 'number') ? '0' : 'No';
+                        return (detectedType === 'text') ? '4.5 Years' : 'Yes';
+                    }}
+                    if ((/^\s*[•\-\*]?\s*(?:proficiency|experience)\s+(?:with|in)\b/i.test(qNormalized) || /^\s*[•\-\*]?\s*hands[\s\-]?on experience\b/i.test(qNormalized) || /^\s*(?:working knowledge of|familiarity with|understanding of|knowledge of)\b/i.test(qNormalized) || /^(?:strong|good|db working)\b[^?]*\bskills\b/i.test(qNormalized)) && !/how many|how much|what is your|rate|rating|scale|mention/i.test(qNormalized)) {{
+                        return (detectedType === 'text') ? '4.5 Years' : 'Yes';
+                    }}
+                    if (/role\s*categor(y|ies)/i.test(qNormalized)) {{
+                        return 'Software Engineering & Development';
+                    }}
+                    if (!/how many years/i.test(qNormalized) && /(?:divided|split|allocation)[^?]*front[\s\-]?end[^?]*back[\s\-]?end|front[\s\-]?end[^?]*back[\s\-]?end[^?]*(?:divided|split|percentage|proportion)|how much of your work is frontend/i.test(qNormalized)) {{
+                        return 'Mostly backend (Java Spring Boot microservices) with React frontend - about 70% backend, 30% frontend';
+                    }}
+                    if (/how do you[^?]*\b(?:use|using|leverage|utilize)\b[^?]*\bai\b/i.test(qNormalized) && !/worked with|which ai/i.test(qNormalized)) {{
+                        return (detectedType === 'radio' || detectedType === 'checkbox' || detectedType === 'button') ? 'Yes' : 'Yes, I use AI coding assistants such as GitHub Copilot and Cursor daily for code generation, refactoring, and boilerplate reduction, and Claude/ChatGPT for design discussions, debugging, and documentation. I review and validate all AI-generated code, use it to accelerate unit-test and query drafting, and keep architecture and production decisions manual.';
+                    }}
+                    if (/which (?:option|of the following)[^?]*best describes[^?]*backend|best describes your backend experience|describe your backend experience/i.test(qNormalized)) {{
+                        return 'Backend services with Java Spring Boot microservices, REST APIs, Kafka, PostgreSQL and MongoDB (4.5 years)';
                     }}
                     if ((/\b(?:product\s*design(?:er)?|technical\s+project\s+manager|group\s+manager|delivery\s+management|program\s+management|hedis)\b/i.test(qNormalized) || (/\bscrum\s+master\b/i.test(qNormalized) && !/certif|csm|psm|agile|ceremon/i.test(qNormalized))) && /experience|years|how many/i.test(qNormalized)) {{
                         return (detectedType === 'radio' || detectedType === 'number') ? '0' : '0 Years';
@@ -17301,7 +18079,7 @@ class SentinelAgent:
                 };
 
                 // Multi-pass Fuzzy Matcher implementation with robust pattern matching
-                const fuzzyMatch = (question) => {
+                const fuzzyMatch = (question, strictPrefill = false) => {
                     if (!question) return null;
                     const qLower = question.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, '-').trim();
                     const cleanQ = qLower.replace(/[*?:!_\\-\\(\\)\\/]/g, ' ').replace(/\\s+/g, ' ').trim();
@@ -17645,6 +18423,26 @@ class SentinelAgent:
                     // "are you located/based/living in X?" answers Yes for any city.
                     if (/(?:are\\s*you|is\\s*your)\\s*(?:currently\\s*)?(?:located|based|living|residing|current\\s*location)\\s*(?:in|at)?\\s*(bangalore|bengaluru|ahmedabad|gandhinagar|hyderabad|pune|delhi|mumbai|gurgaon|gurugram|noida|chennai|kolkata|jaipur|kochi|coimbatore|chandigarh|indore)/i.test(qLower)) return 'Yes';
 
+                    // Education completion Yes/No intercepts (mirrors Python PHASE 0.1).
+                    // Must precede sortedPatterns so "level of education" ("Bachelor's Degree") does not steal Yes/No radios.
+                    if (/have\\s+you\\s+completed\\s+the\\s+following\\s+level\\s+of\\s+education\\b/i.test(qLower) ||
+                        (/(?:\\bdegree\\b|\\bbachelor'?s?\\b|\\bundergraduate\\b|\\bmaster'?s?\\b|\\bpost\\s*graduate\\b|\\bpostgraduate\\b|\\bdoctorate\\b|\\bphd\\b|\\bmba\\b|\\bsecondary\\s+education\\b|\\bhigh\\s+school\\s+diploma\\b)/i.test(qLower) &&
+                         /\\b(?:do\\s+you\\s+have|have\\s+you|completed|hold\\s+a|possess)\\b/i.test(qLower) &&
+                         !/\\b(?:what|which|highest|specify|mention|enter|year|percentage|cgpa|gpa|score|marks|institution|college|university|school\\s+name|major|discipline|field\\s+of\\s+study|course|stream|specialization|board|2025|2026)\\b/i.test(qLower))) {
+                        const hasBachelorsOrLower = /\\b(?:bachelor'?s?|undergraduate|b\\.?\\s*tech|b\\.?\\s*e\\.?|secondary\\s+education|high\\s+school|college\\s+degree|graduation\\s+degree|associate'?s?)\\b/i.test(qLower);
+                        const hasHigherOnly = /\\b(?:master'?s?|m\\.?\\s*tech|m\\.?\\s*e\\.?|mba|master\\s+of\\s+business|post\\s*graduate|postgraduate|doctorate|ph\\.?\\s*d)\\b/i.test(qLower) && !hasBachelorsOrLower;
+                        if (hasHigherOnly) return 'No';
+                        if (hasBachelorsOrLower || /\\b(?:have\\s+you\\s+completed\\s+(?:a|your|the)?\\s*degree|hold\\s+a\\s+degree)\\b/i.test(qLower)) return 'Yes';
+                    }
+
+                    // Ex-employee of another company ("Are you an Ex-Cognizant?",
+                    // "former employee of X?") -> No. The candidate is a current
+                    // Everbridge employee and an ex-employee nowhere
+                    // (qa_results.csv 2026-12-06: logged Yes, wrong).
+                    if (/\\ban?\\s+ex[-\\s][a-z]/i.test(qLower) || /\\bex[-\\s]?employee\\b/i.test(qLower) || /\\bformer\\s+(?:employee|worker)\\s+of\\b/i.test(qLower)) {
+                        return 'No';
+                    }
+
                     // Sort patterns by key length (descending) to prioritize longer, more specific matches
                     const sortedPatterns = Object.entries(KNOWN_PATTERNS).sort((a, b) => b[0].length - a[0].length);
                     
@@ -17657,6 +18455,7 @@ class SentinelAgent:
                     // --- PASS 2: Substring match (question contains entire pattern key) ---
                     for (const [key, val] of sortedPatterns) {
                         const keyLower = key.toLowerCase();
+                        if (strictPrefill && keyLower.length < 15) continue;
                         if (qLower.includes(keyLower) || cleanQ.includes(keyLower)) {
                             // Anti-collision for generic words
                             if (keyLower === 'years' && (qLower.includes('salary') || qLower.includes('ctc') || qLower.includes('pay') || qLower.includes('inr'))) continue;
@@ -17685,7 +18484,7 @@ class SentinelAgent:
                     
                     // --- PASS 3: Contains-words match (all significant pattern words exist in question) ---
                     // This handles: "owned backend architecture end to end" pattern vs "Have you owned backend architecture end to end, from design to production deployment?"
-                    if (!bestMatch) {
+                    if (!bestMatch && !strictPrefill) {
                         const qWords = new Set(qLower.split(/\\s+/));
                         for (const [key, val] of sortedPatterns) {
                             const keyLower = key.toLowerCase();
@@ -17713,7 +18512,7 @@ class SentinelAgent:
                     }
                     
                     // --- PASS 4: Keyword overlap (respect exact_match & negative_patterns, guard single-word overlap) ---
-                    if (!bestMatch) {
+                    if (!bestMatch && !strictPrefill) {
                         const qKeywords = extractKeywords(qLower);
                         if (qKeywords.size > 0) {
                             let bestKeywordScore = 0;
@@ -17793,6 +18592,10 @@ class SentinelAgent:
                         const isDisabilityPercentQ = /disabilit.*(%|percent)/i.test(qLower);
                         const isDisabilityTypeQ = /what\\s*kind\\s*of\\s*disability|disability\\s*type|type\\s*of\\s*disability/i.test(qLower);
                         const isDisabilityQ = /\\bdisabilit/i.test(qLower);
+                        const isRoleCategoryQ = /role\\s*categor(y|ies)|categor(y|ies)\\s+(?:most closely|best|that)\\s+(?:matches|describes)[^?]*\\b(?:current|recent|position|role)\\b|which\\s+(?:role\\s+)?category[^?]*\\b(?:current|recent)\\s+(?:position|role)\\b/i.test(qLower);
+                        const isFrontendBackendSplitQ = !/how many years/i.test(qLower) && /(divided|split|allocation|breakdown|percentage|proportion|ratio)[^?]*front[\\s\\-]?end[^?]*back[\\s\\-]?end|front[\\s\\-]?end[^?]*back[\\s\\-]?end[^?]*(divided|split|percentage|proportion|ratio)|frontend\\s*(?:vs\\.?|versus|or)\\s*backend[^?]*(work|development|experience)/i.test(qLower);
+                        const isAiToolsUsageQ = /how do you[^?]*\\b(?:use|using|leverage|utilize)\\b[^?]*\\bai\\b|ai tools[^?]*development workflow|use ai tools in your/i.test(qLower) && !/worked with|which ai|what ai (?:tools|technologies) have you used/i.test(qLower);
+                        const isBackendDescQ = /which (?:option|of the following)[^?]*best describes[^?]*backend|best describes your backend experience|describe your backend experience|how would you describe your backend experience/i.test(qLower);
 
                         if (isDisabilityPercentQ) {
                             bestMatch = '0';
@@ -17954,6 +18757,14 @@ class SentinelAgent:
                             bestMatch = 'No';
                         } else if (isHearAboutUsQ) {
                             bestMatch = 'LinkedIn';
+                        } else if (isRoleCategoryQ) {
+                            bestMatch = 'Software Engineering & Development';
+                        } else if (isFrontendBackendSplitQ) {
+                            bestMatch = 'Mostly backend (Java Spring Boot microservices) with React frontend - about 70% backend, 30% frontend';
+                        } else if (isAiToolsUsageQ) {
+                            bestMatch = 'Yes, I use AI coding assistants such as GitHub Copilot and Cursor daily for code generation, refactoring, and boilerplate reduction, and Claude/ChatGPT for design discussions, debugging, and documentation. I review and validate all AI-generated code, use it to accelerate unit-test and query drafting, and keep architecture and production decisions manual.';
+                        } else if (isBackendDescQ) {
+                            bestMatch = 'Backend services with Java Spring Boot microservices, REST APIs, Kafka, PostgreSQL and MongoDB (4.5 years)';
                         } else if (isExpQ) {
                             bestMatch = yearsDefault;
                         }
@@ -18326,72 +19137,118 @@ class SentinelAgent:
                     return false;
                 };
 
-                // Helper: Get label text associated with input (radio/checkbox)
-                const getInputLabelText = (input) => {
+                // Helper: Shared radio/checkbox option label extractor (guards against decorative spans and question text)
+                const extractInputLabelText = (input, scopeRoot) => {
                     if (!input) return '';
-                    const mRoot = (typeof modal !== 'undefined' && modal) ? modal : document;
+                    const mRoot = scopeRoot || ((typeof modal !== 'undefined' && modal) ? modal : document);
+                    const isQLabelEl = (el) => !el || (el.classList && (
+                        el.classList.contains('fb-dash-form-element__label') ||
+                        el.classList.contains('jobs-easy-apply-form-section__question-label') ||
+                        el.classList.contains('artdeco-form-field__label')
+                    ));
+                    const pickFromContainer = (container) => {
+                        if (!container) return '';
+                        const prioritySelectors = [
+                            '[data-test-text-selectable-option__label]',
+                            '[data-test-radio-button-label]',
+                            'label',
+                            'span',
+                            'p'
+                        ];
+                        for (const sel of prioritySelectors) {
+                            const els = container.querySelectorAll(sel);
+                            for (const el of els) {
+                                if (isQLabelEl(el)) continue;
+                                const txt = (el.innerText || el.textContent || '').trim();
+                                if (txt && !isQuestionText(txt)) return txt.toLowerCase();
+                            }
+                        }
+                        return '';
+                    };
 
                     // 1. Explicit <label for="input.id"> with CSS escaping
                     if (input.id) {
                         try {
                             const escapedId = (window.CSS && CSS.escape) ? CSS.escape(input.id) : input.id.replace(/([ #;?%&,.+*~':"!^$[\\]()=>|/@])/g, '\\$1');
-                            const labelEl = (typeof queryDeep === 'function' ? queryDeep(`label[for="${escapedId}"]`, mRoot) : null) || document.querySelector(`label[for="${escapedId}"]`);
-                            if (labelEl) {
+                            const labelEl = (typeof queryDeep === 'function' ? queryDeep(`label[for="${escapedId}"]`, mRoot) : null) || (typeof document !== 'undefined' && typeof document.querySelector === 'function' ? document.querySelector(`label[for="${escapedId}"]`) : null);
+                            if (labelEl && !isQLabelEl(labelEl)) {
                                 const txt = (labelEl.innerText || labelEl.textContent || '').trim();
                                 if (txt && !isQuestionText(txt)) return txt.toLowerCase();
                             }
                         } catch(e) {}
                     }
 
-                    // 2. Specific radio/checkbox option container (LinkedIn: [data-test-form-builder-radio-button], .fb-radio, .artdeco-radio, [role="radio"])
-                    const optionContainer = input.closest('[data-test-form-builder-radio-button], .fb-radio, .artdeco-radio, [role="radio"]');
-                    if (optionContainer) {
-                        const optLabel = optionContainer.querySelector('label, [data-test-radio-button-label], span, p');
-                        if (optLabel) {
-                            const txt = (optLabel.innerText || optLabel.textContent || '').trim();
-                            if (txt && !isQuestionText(txt)) return txt.toLowerCase();
+                    // 2. aria-labelledby
+                    const labelledBy = input.getAttribute && input.getAttribute('aria-labelledby');
+                    if (labelledBy) {
+                        for (const idPart of labelledBy.trim().split(/\\s+/)) {
+                            const el = (idPart && typeof document !== 'undefined' && typeof document.getElementById === 'function') ? document.getElementById(idPart) : null;
+                            if (el && !isQLabelEl(el)) {
+                                const txt = (el.innerText || el.textContent || '').trim();
+                                if (txt && !isQuestionText(txt)) return txt.toLowerCase();
+                            }
                         }
                     }
 
-                    // 3. Direct wrapping label (excluding question labels)
-                    const directLabel = input.closest('label');
-                    if (directLabel && !directLabel.classList.contains('fb-dash-form-element__label') && !directLabel.classList.contains('jobs-easy-apply-form-section__question-label')) {
+                    // 3. Specific radio/checkbox option container (Ember & 2026 LinkedIn SDUI)
+                    const optionContainer = input.closest ? input.closest('[data-test-form-builder-radio-button], [data-test-text-selectable-option], .fb-text-selectable__option, .fb-radio, .artdeco-radio, [role="radio"]') : null;
+                    if (optionContainer) {
+                        const picked = pickFromContainer(optionContainer);
+                        if (picked) return picked;
+                        const cTxt = (optionContainer.innerText || optionContainer.textContent || '').trim();
+                        if (cTxt && !isQuestionText(cTxt)) return cTxt.toLowerCase();
+                    }
+
+                    // 4. Direct wrapping label (excluding question labels)
+                    const directLabel = input.closest ? input.closest('label') : null;
+                    if (directLabel && !isQLabelEl(directLabel)) {
                         const txt = (directLabel.innerText || directLabel.textContent || '').trim();
                         if (txt && !isQuestionText(txt)) return txt.toLowerCase();
                     }
 
-                    // 4. Sibling elements
-                    let sib = input.nextElementSibling;
-                    while (sib) {
-                        if (sib.tagName === 'LABEL' || sib.tagName === 'SPAN' || sib.tagName === 'P') {
-                            const txt = (sib.innerText || sib.textContent || '').trim();
-                            if (txt && !isQuestionText(txt)) return txt.toLowerCase();
+                    // 5. Sibling elements (next, then previous; supports DIV/LABEL/SPAN/P)
+                    for (const dir of ['nextElementSibling', 'previousElementSibling']) {
+                        let sib = input[dir];
+                        while (sib) {
+                            if ((sib.tagName === 'LABEL' || sib.tagName === 'SPAN' || sib.tagName === 'P' || sib.tagName === 'DIV') &&
+                                !(sib.querySelector && sib.querySelector('input[type="radio"], input[type="checkbox"]')) &&
+                                !isQLabelEl(sib)) {
+                                const txt = (sib.innerText || sib.textContent || '').trim();
+                                if (txt && !isQuestionText(txt)) return txt.toLowerCase();
+                            }
+                            sib = sib[dir];
                         }
-                        sib = sib.nextElementSibling;
                     }
 
-                    // 5. aria-label (ONLY if it does not look like a question)
+                    // 6. aria-label (ONLY if it does not look like a question)
                     if (input.getAttribute('aria-label')) {
                         const al = input.getAttribute('aria-label').trim();
                         if (al && !isQuestionText(al)) return al.toLowerCase();
                     }
 
-                    // 6. Non-standard input.value
-                    if (input.value && input.value !== 'on' && input.value !== 'true' && !isQuestionText(input.value)) {
-                        return input.value.trim().toLowerCase();
+                    // 7. Single-input option wrapper (walk up max 2 levels while container holds only this input)
+                    let wrap = input.parentElement;
+                    for (let depth = 0; depth < 2 && wrap && wrap !== mRoot && wrap !== document.body; depth++) {
+                        if (wrap.matches && wrap.matches('fieldset, [role="radiogroup"], form')) break;
+                        const inputsInWrap = wrap.querySelectorAll ? wrap.querySelectorAll('input[type="radio"], input[type="checkbox"]').length : 1;
+                        if (inputsInWrap !== 1) break;
+                        const picked = pickFromContainer(wrap);
+                        if (picked) return picked;
+                        const wTxt = (wrap.innerText || wrap.textContent || '').trim();
+                        if (wTxt && wTxt.length <= 60 && !isQuestionText(wTxt)) return wTxt.toLowerCase();
+                        wrap = wrap.parentElement;
                     }
 
-                    // 7. Sibling label in parent (only if NOT question label)
-                    if (input.parentElement) {
-                        const siblingLabel = input.parentElement.querySelector('label');
-                        if (siblingLabel && !siblingLabel.classList.contains('fb-dash-form-element__label')) {
-                            const txt = (siblingLabel.innerText || siblingLabel.textContent || '').trim();
-                            if (txt && !isQuestionText(txt)) return txt.toLowerCase();
-                        }
+                    // 8. Non-standard input.value
+                    if (input.value && input.value !== 'on' && input.value !== 'true' && input.value !== 'false' && !isQuestionText(input.value)) {
+                        return input.value.trim().toLowerCase();
                     }
 
                     return '';
                 };
+
+                // Helper: Get label text associated with input (radio/checkbox)
+                const getInputLabelText = (input) => extractInputLabelText(input, (typeof modal !== 'undefined' && modal) ? modal : document);
 
 // Helper: Find best matching radio button for experience ranges
                 const findBestRadioMatch = (answer, radios) => {
@@ -18512,7 +19369,7 @@ class SentinelAgent:
                             if (isLabelYes) score = 95;
                             else if (isLabelNo) score = 0;
                         }
-                        else if (!isComparativeOrRange && !isAnsYes && !isAnsNo && (
+                        else if (!isComparativeOrRange && !isAnsYes && !isAnsNo && lowerLabel && (
                             lowerLabel.includes(ans) || ans.includes(lowerLabel) ||
                             (radio.id && radio.id.toLowerCase() === ans) ||
                             (radio.value && radio.value.toLowerCase() === ans) ||
@@ -18521,7 +19378,7 @@ class SentinelAgent:
                             const isBlr = (lowerLabel.includes('bengaluru') || lowerLabel.includes('bangalore')) && (ans.includes('bengaluru') || ans.includes('bangalore'));
                             score = isBlr ? 120 : 100;
                         }
-                        else if (!isComparativeOrRange && !isAnsYes && !isAnsNo && ans.includes(',')) {
+                        else if (!isComparativeOrRange && !isAnsYes && !isAnsNo && lowerLabel && ans.includes(',')) {
                             const parts = ans.split(',').map(p => p.trim().toLowerCase()).filter(Boolean);
                             for (let pi = 0; pi < parts.length; pi++) {
                                 const p = parts[pi];
@@ -18800,14 +19657,14 @@ class SentinelAgent:
                             if (isLabelYes) score = 95;
                             else if (isLabelNo) score = 0;
                         }
-                        else if (!isComparativeOrRange && !isAnsYes && !isAnsNo && (
+                        else if (!isComparativeOrRange && !isAnsYes && !isAnsNo && lowerLabel && (
                             lowerLabel.includes(ans) || ans.includes(lowerLabel) ||
                             ((lowerLabel.includes('bengaluru') || lowerLabel.includes('bangalore')) && (ans.includes('bengaluru') || ans.includes('bangalore')))
                         )) {
                             const isBlr = (lowerLabel.includes('bengaluru') || lowerLabel.includes('bangalore')) && (ans.includes('bengaluru') || ans.includes('bangalore'));
                             score = isBlr ? 120 : 100;
                         }
-                        else if (!isComparativeOrRange && !isAnsYes && !isAnsNo && ans.includes(',')) {
+                        else if (!isComparativeOrRange && !isAnsYes && !isAnsNo && lowerLabel && ans.includes(',')) {
                             const parts = ans.split(',').map(p => p.trim().toLowerCase()).filter(Boolean);
                             for (let pi = 0; pi < parts.length; pi++) {
                                 const p = parts[pi];
@@ -19113,6 +19970,14 @@ return resolveDynamic(bestMatch);
                     if (/18\\s*years|years\\s*of\\s*age|age\\s*of\\s*18|at\\s*least\\s*18|legal\\s*age/i.test(t)) {
                         return false;
                     }
+                    // Generic ex-employee forms ("Are you an Ex-Cognizant?",
+                    // "former employee of X") are No for every employer other
+                    // than a current-employee confirmation (handled elsewhere):
+                    // the candidate is a current Everbridge employee, never an
+                    // ex-employee anywhere (qa_results.csv 2026-12-06).
+                    if (/\\ban?\\s+ex[-\\s][a-z]/i.test(t) || /\\bformer\\s+(?:employee|worker)\\s+of\\b/i.test(t)) {
+                        return true;
+                    }
                     
                     const negativePatterns = [
                         'worked with us', 'work with us', 'work for us', 'worked for us',
@@ -19160,9 +20025,9 @@ return resolveDynamic(bestMatch);
                     // Experience threshold gates strictly exceeding candidate's 4.5 years (e.g. 5+ years, 5 or more years, 6-9 years)
                     const expRangeGate = t.match(/(\\d+(?:\\.\\d+)?)\\s*(?:-|–|—|to)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:years?|yrs?)\\b/);
                     if (expRangeGate && parseFloat(expRangeGate[1]) > 4.5) return true;
-                    const expMinGate = t.match(/(?:at\\s+least|minimum|min\\.?|more\\s+than|over|above)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:years?|yrs?)|(\\d+(?:\\.\\d+)?)\\s*(?:\\+|plus)\\s*(?:years?|yrs?)|(\\d+(?:\\.\\d+)?)\\s+or\\s+more\\s+(?:years?|yrs?)|(\\d+(?:\\.\\d+)?)\\s*(?:years?|yrs?)\\s+or\\s+more/);
+                    const expMinGate = t.match(/(?:at\\s+least|minimum|min\\.?|more\\s+than|over|above)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:years?|yrs?)|(\\d+(?:\\.\\d+)?)\\s*(?:\\+|plus)\\s*(?:years?|yrs?)|(\\d+(?:\\.\\d+)?)\\s*(?:years?|yrs?)\\s*\\+|(\\d+(?:\\.\\d+)?)\\s+or\\s+more\\s+(?:years?|yrs?)|(\\d+(?:\\.\\d+)?)\\s*(?:years?|yrs?)\\s+or\\s+more/);
                     if (expMinGate) {
-                        const minYears = parseFloat(expMinGate[1] || expMinGate[2] || expMinGate[3] || expMinGate[4]);
+                        const minYears = parseFloat(expMinGate[1] || expMinGate[2] || expMinGate[3] || expMinGate[4] || expMinGate[5]);
                         if (minYears > 4.5) return true;
                     }
 
@@ -19182,6 +20047,18 @@ return resolveDynamic(bestMatch);
                     if (!text) return false;
                     if (shouldDefaultToNo(text)) return true;
                     const t = text.replace(/[*?]/g, '').trim().toLowerCase();
+                    // Rating-scale asks are never Yes/No affirmations
+                    if (/\\b(rate|rating|scale)\\b|out of\\s*(5|10)\\b|\\b1\\s*-\\s*(5|10)\\b/i.test(t)) return false;
+                    // Affirmation statements ("• Proficiency in SQL",
+                    // "Experience with distributed systems", "Working knowledge
+                    // of: ...") are Yes/No confirmations on LinkedIn skill
+                    // checklists (qa_results.csv 2026-12-04..07 blanks).
+                    if (/^[•\\-*]\\s*(proficiency|experience|hands[-\\s]?on|working knowledge|familiarity|understanding|knowledge of|strong|extensive|good|db working)/.test(t) ||
+                        /^(proficiency|experience)\\s+(with|in)\\b/.test(t) ||
+                        /^hands[-\\s]?on experience\\b/.test(t) ||
+                        /^(working knowledge of|familiarity with|understanding of|knowledge of)\\b/.test(t) ||
+                        /^(strong|extensive|good)\\b[^?]*\\b(skills|experience)\\b/.test(t) ||
+                        /^db working skills\\b/.test(t)) return true;
                     return /^(have you|do you|are you|will you|can you|did you|is your|are your|does your|would you|could you|should you|don't you|doesn't|isn't|aren't|wasn't|weren't|haven't|hasn't|had you|own you|owned you)\b/.test(t) ||
                            t.startsWith('apply only ') ||
                            t.startsWith('available to ') ||
@@ -19604,71 +20481,7 @@ return resolveDynamic(bestMatch);
                         };
 
                         // Helper: Get label text associated with input (radio/checkbox)
-                        const getInputLabelText = (input) => {
-                            if (!input) return '';
-                            let labelText = '';
-
-                            // 1. Explicit <label for="input.id"> with CSS escaping
-                            if (input.id) {
-                                try {
-                                    const escapedId = (window.CSS && CSS.escape) ? CSS.escape(input.id) : input.id.replace(/([ #;?%&,.+*~\':"!^$[\\]()=>|/@])/g, '\\$1');
-                                    const labelEl = (typeof queryDeep === 'function' ? queryDeep(`label[for="${escapedId}"]`, modal) : null) || document.querySelector(`label[for="${escapedId}"]`);
-                                    if (labelEl) {
-                                        const txt = (labelEl.innerText || labelEl.textContent || '').trim();
-                                        if (txt && !isQuestionText(txt)) return txt.toLowerCase();
-                                    }
-                                } catch(e) {}
-                            }
-
-                            // 2. Specific radio/checkbox option container (LinkedIn: [data-test-form-builder-radio-button], .fb-radio, .artdeco-radio, [role="radio"])
-                            const optionContainer = input.closest('[data-test-form-builder-radio-button], .fb-radio, .artdeco-radio, [role="radio"]');
-                            if (optionContainer) {
-                                const optLabel = optionContainer.querySelector('label, [data-test-radio-button-label], span, p');
-                                if (optLabel) {
-                                    const txt = (optLabel.innerText || optLabel.textContent || '').trim();
-                                    if (txt && !isQuestionText(txt)) return txt.toLowerCase();
-                                }
-                            }
-
-                            // 3. Direct wrapping label (excluding question labels)
-                            const directLabel = input.closest('label');
-                            if (directLabel && !directLabel.classList.contains('fb-dash-form-element__label') && !directLabel.classList.contains('jobs-easy-apply-form-section__question-label')) {
-                                const txt = (directLabel.innerText || directLabel.textContent || '').trim();
-                                if (txt && !isQuestionText(txt)) return txt.toLowerCase();
-                            }
-
-                            // 4. Sibling elements
-                            let sib = input.nextElementSibling;
-                            while (sib) {
-                                if (sib.tagName === 'LABEL' || sib.tagName === 'SPAN' || sib.tagName === 'P') {
-                                    const txt = (sib.innerText || sib.textContent || '').trim();
-                                    if (txt && !isQuestionText(txt)) return txt.toLowerCase();
-                                }
-                                sib = sib.nextElementSibling;
-                            }
-
-                            // 5. aria-label (ONLY if it does not look like a question)
-                            if (input.getAttribute('aria-label')) {
-                                const al = input.getAttribute('aria-label').trim();
-                                if (al && !isQuestionText(al)) return al.toLowerCase();
-                            }
-
-                            // 6. Non-standard input.value
-                            if (input.value && input.value !== 'on' && input.value !== 'true' && !isQuestionText(input.value)) {
-                                return input.value.trim().toLowerCase();
-                            }
-
-                            // 7. Sibling label in parent (only if NOT question label)
-                            if (input.parentElement) {
-                                const siblingLabel = input.parentElement.querySelector('label');
-                                if (siblingLabel && !siblingLabel.classList.contains('fb-dash-form-element__label')) {
-                                    const txt = (siblingLabel.innerText || siblingLabel.textContent || '').trim();
-                                    if (txt && !isQuestionText(txt)) return txt.toLowerCase();
-                                }
-                            }
-
-                            return '';
-                        };
+                        const getInputLabelText = (input) => extractInputLabelText(input, modal);
 
                         // Helper: Robust click on input (clicks label if input is hidden)
                         const clickInput = (input) => {
@@ -19725,9 +20538,9 @@ return resolveDynamic(bestMatch);
                                 }
                             }
                             if (!label) {
-                                const optContainer = input.closest('[data-test-form-builder-radio-button], .fb-radio, .artdeco-radio');
+                                const optContainer = input.closest('[data-test-form-builder-radio-button], [data-test-text-selectable-option], .fb-text-selectable__option, .fb-radio, .artdeco-radio');
                                 if (optContainer) {
-                                    const lbl = optContainer.querySelector('label');
+                                    const lbl = optContainer.querySelector('label, [data-test-text-selectable-option__label]');
                                     if (lbl && !isQuestionText(lbl.innerText)) label = lbl;
                                 }
                             }
@@ -22707,6 +23520,131 @@ return resolveDynamic(bestMatch);
                             }
                         }
 
+                        // Shared radio helpers: track bot-touched groups across 3 / 3.1a / 3.1b and
+                        // validate/correct stale LinkedIn profile-prefilled radio selections.
+                        const markRadioGroupTouched = (radios, containerEl, nameKey) => {
+                            if (containerEl) containerEl.setAttribute('data-sentinel-radio-touched', '1');
+                            if (nameKey) selfTouchedRadios.add('radio:' + nameKey);
+                            if (Array.isArray(radios)) {
+                                radios.forEach(r => { if (r && r.name) selfTouchedRadios.add('radio:' + r.name); });
+                            }
+                        };
+                        const isRadioGroupTouched = (radios, containerEl, nameKey) => {
+                            if (containerEl && containerEl.getAttribute('data-sentinel-radio-touched') === '1') return true;
+                            if (nameKey && selfTouchedRadios.has('radio:' + nameKey)) return true;
+                            if (Array.isArray(radios) && radios.some(r => r && r.name && selfTouchedRadios.has('radio:' + r.name))) return true;
+                            return false;
+                        };
+                        const isBareOrContextualPfQuestion = (q) => {
+                            if (!q) return true;
+                            const low = String(q).toLowerCase().trim();
+                            const isBare = !/[?]/.test(low) &&
+                                low.split(/\\s+/).length <= 6 &&
+                                !/\\b(what|which|how|do|does|did|are|is|will|would|can|could|have|has|please|enter|mention|specify|provide|select|choose|tell|describe|rate)\\b/.test(low);
+                            const isCtx = /visa\\s*status|language\\s*proficiency|seniority\\s*level|job\\s*title|designation|cover\\s*letter|location\\s*\\(?city\\)?|country\\s*code|portfolio/i.test(low);
+                            return isBare || isCtx;
+                        };
+                        const handlePrefilledRadioGroup = ({ questionText, radios, checkedRadio, isCustom, containerEl, nameKey, rawOptions }) => {
+                            if (!checkedRadio || isRadioGroupTouched(radios, containerEl, nameKey)) return;
+                            markRadioGroupTouched(radios, containerEl, nameKey);
+
+                            const getOptLbl = (r) => {
+                                if (!r) return '';
+                                if (isCustom) {
+                                    return (getInputLabelText(r) || r.querySelector('p, span')?.innerText || r.getAttribute('aria-label') || r.innerText || r.textContent || '').trim();
+                                }
+                                return (getInputLabelText(r) || (r.value && r.value !== 'on' && r.value !== 'true' && r.value !== 'false' ? r.value : '') || '').trim();
+                            };
+                            const checkedLbl = getOptLbl(checkedRadio);
+                            const fallbackOpts = (rawOptions && rawOptions.length) ? rawOptions : radios.map(r => getOptLbl(r)).filter(Boolean);
+                            const optsForLog = (radios.length === 2 && (fallbackOpts.length < 2 || fallbackOpts.every(o => isQuestionText(o)))) ? ['Yes', 'No'] : fallbackOpts;
+
+                            const hasPdfArtifact = /\\.pdf\\b|\\.docx?\\b/i.test(checkedLbl) || /\\.pdf\\b|\\.docx?\\b/i.test(questionText || '');
+                            if (!questionText || radios.length < 2 || hasPdfArtifact || isBareOrContextualPfQuestion(questionText)) {
+                                if (questionText && (checkedLbl || checkedRadio.value)) {
+                                    const val = checkedLbl || checkedRadio.value || '';
+                                    formResults.push({ question: questionText.substring(0, 100), answer: val, inputType: 'radio', options: optsForLog, selectedOption: val, prefilled: true, source: 'profile_prefilled' });
+                                }
+                                return;
+                            }
+
+                            const expectedRaw = shouldDefaultToNo(questionText) ? 'No' : fuzzyMatch(questionText, true);
+                            if (expectedRaw && expectedRaw !== '__LEAVE_BLANK__') {
+                                const optLabels = radios.map(r => getOptLbl(r).toLowerCase());
+                                const hasYesOpt = radios.some((r, idx) => {
+                                    const lbl = optLabels[idx];
+                                    const val = (r.value || '').toLowerCase();
+                                    return /^(yes|true)\\b/i.test(lbl) || val === 'yes' || val === 'true';
+                                });
+                                const hasNoOpt = radios.some((r, idx) => {
+                                    const lbl = optLabels[idx];
+                                    const val = (r.value || '').toLowerCase();
+                                    return /^(no|false)\\b/i.test(lbl) || val === 'no' || val === 'false';
+                                });
+                                const isYesNoGroup = hasYesOpt && hasNoOpt && radios.length <= 4;
+                                const expLow = String(expectedRaw).trim().toLowerCase();
+                                const expIsYes = /^(?:yes|true|i agree|agree|accept|confirm|willing|available)\\b/i.test(expLow);
+                                const expIsNo = /^(?:no|false|not applicable|n\\/a|na|decline|disagree)\\b/i.test(expLow);
+
+                                let targetRadio = null;
+                                let expectedChoice = expectedRaw;
+                                if (isYesNoGroup) {
+                                    if (expIsYes || expIsNo) {
+                                        expectedChoice = expIsYes ? 'Yes' : 'No';
+                                        targetRadio = isCustom ? findBestCustomRadioMatch(expectedChoice, radios) : findBestRadioMatch(expectedChoice, radios);
+                                        const curLow = checkedLbl.toLowerCase();
+                                        const curMatchesExpected = expIsYes ? /^(yes|true)\\b/i.test(curLow) : /^(no|false)\\b/i.test(curLow);
+                                        if (curMatchesExpected) targetRadio = null;
+                                    }
+                                } else if (checkedLbl) {
+                                    const curLow = checkedLbl.toLowerCase();
+                                    if (curLow !== expLow && !curLow.includes(expLow) && !expLow.includes(curLow)) {
+                                        const candidate = isCustom ? findBestCustomRadioMatch(expectedRaw, radios) : findBestRadioMatch(expectedRaw, radios);
+                                        if (candidate) {
+                                            const candLbl = getOptLbl(candidate).toLowerCase();
+                                            if (candLbl && (candLbl === expLow || candLbl.includes(expLow) || expLow.includes(candLbl))) {
+                                                targetRadio = candidate;
+                                                expectedChoice = getOptLbl(candidate) || expectedRaw;
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (targetRadio && targetRadio !== checkedRadio && !targetRadio.disabled) {
+                                    const prevDisplay = checkedLbl || checkedRadio.value || 'prefilled';
+                                    const nextDisplay = getOptLbl(targetRadio) || expectedChoice;
+                                    window.__SENTINEL_DEBUG__&&console.log('Correcting disagreeing prefilled radio:', questionText.substring(0, 50), '| prefill:', prevDisplay, '-> expected:', nextDisplay);
+                                    if (isCustom) clickCustomRadio(targetRadio);
+                                    else clickInput(targetRadio);
+                                    formResults.push({
+                                        question: questionText,
+                                        answer: nextDisplay,
+                                        inputType: 'radio',
+                                        options: optsForLog,
+                                        selectedOption: nextDisplay,
+                                        status: 'validation_error',
+                                        error: `prefill='${prevDisplay}' -> expected='${nextDisplay}' (prefill disagrees with pattern answer)`,
+                                        source: 'prefill_validation'
+                                    });
+                                    return;
+                                }
+                            }
+
+                            const logVal = checkedLbl || checkedRadio.value || '';
+                            if (logVal) {
+                                formResults.push({
+                                    question: questionText.substring(0, 100),
+                                    answer: logVal,
+                                    inputType: 'radio',
+                                    options: optsForLog,
+                                    selectedOption: logVal,
+                                    prefilled: true,
+                                    source: 'profile_prefilled'
+                                });
+                                window.__SENTINEL_DEBUG__&&console.log('Pre-filled radio captured:', questionText.substring(0, 50), '=', logVal);
+                            }
+                        };
+
                         // 3. Handle Radio buttons (e.g., Yes/No questions)
                         const fieldsets = queryAllDeep('fieldset, [role="radiogroup"]', modal);
                         for (const fieldset of fieldsets) {
@@ -22784,6 +23722,32 @@ return resolveDynamic(bestMatch);
                             const hasCheckedRadio = radios.some(r => r.checked) || 
                                 Array.from(fieldset.querySelectorAll('[role="radio"]')).some(el => el.getAttribute('aria-checked') === 'true');
                             
+                            if (radios.length > 0 && hasCheckedRadio) {
+                                let radioOptions = radios.map(r => {
+                                    const lbl = getInputLabelText(r);
+                                    return (lbl || (r.value !== 'on' ? r.value : '') || '').trim();
+                                }).filter(Boolean);
+                                if (radios.length === 2 && (radioOptions.length === 0 || radioOptions.every(o => isQuestionText(o)))) {
+                                    radioOptions = ['Yes', 'No'];
+                                }
+                                const checkedR = radios.find(r => r.checked) || (() => {
+                                    const roleChecked = fieldset.querySelector('[role="radio"][aria-checked="true"]');
+                                    return roleChecked ? roleChecked.querySelector('input[type="radio"]') : null;
+                                })();
+                                if (checkedR) {
+                                    handlePrefilledRadioGroup({
+                                        questionText: legend,
+                                        radios: radios,
+                                        checkedRadio: checkedR,
+                                        isCustom: false,
+                                        containerEl: fieldset,
+                                        nameKey: radios[0]?.name || '',
+                                        rawOptions: radioOptions
+                                    });
+                                }
+                                continue;
+                            }
+
                             if (radios.length > 0 && !hasCheckedRadio) {
                                 let radioOptions = radios.map(r => {
                                     const lbl = getInputLabelText(r);
@@ -22806,6 +23770,7 @@ return resolveDynamic(bestMatch);
                                     if (targetRadio) {
                                         window.__SENTINEL_DEBUG__&&console.log('Explicitly selecting No for compliance fieldset radio:', legend.substring(0, 50));
                                         clickInput(targetRadio);
+                                        markRadioGroupTouched(radios, fieldset, radios[0]?.name || '');
                                         formResults.push({ question: legend.substring(0, 100), answer: 'No', inputType: 'radio', options: radioOptions, selectedOption: 'No', source: 'compliance_no' });
                                         continue;
                                     }
@@ -22829,6 +23794,7 @@ return resolveDynamic(bestMatch);
                                     if (bestRadio) {
                                         window.__SENTINEL_DEBUG__&&console.log('Clicking radio:', legend, 'with:', bestRadio.id);
                                         clickInput(bestRadio);
+                                        markRadioGroupTouched(radios, fieldset, radios[0]?.name || '');
                                         let selectedVal = (getInputLabelText(bestRadio) || bestRadio.value || bestRadio.id || answer).trim();
                                         if (isQuestionText(selectedVal) || selectedVal === 'on') {
                                             selectedVal = (answer === 'No' || shouldDefaultToNo(legend)) ? 'No' : (answer && answer !== 'on' && !isQuestionText(answer) ? answer : (radios.indexOf(bestRadio) === 0 ? 'Yes' : 'Selected'));
@@ -22867,6 +23833,7 @@ return resolveDynamic(bestMatch);
                                             if (targetRadio) {
                                                 window.__SENTINEL_DEBUG__&&console.log(`Defaulting to ${defaultNo ? 'No' : 'Yes'} for Yes/No question:`, legend.substring(0, 50));
                                                 clickInput(targetRadio);
+                                                markRadioGroupTouched(radios, fieldset, radios[0]?.name || '');
                                                 formResults.push({ question: legend.substring(0, 100), answer: defaultNo ? 'No' : 'Yes', inputType: 'radio', options: radioOptions, selectedOption: defaultNo ? 'No' : 'Yes', source: 'default_rule' });
                                             }
                                         }
@@ -22900,6 +23867,7 @@ return resolveDynamic(bestMatch);
                                         if (targetRadio) {
                                             window.__SENTINEL_DEBUG__&&console.log(`Defaulting Yes/No question to ${defaultNo ? 'No' : 'Yes'} in fieldset:`, legend.substring(0, 50));
                                             clickInput(targetRadio);
+                                            markRadioGroupTouched(radios, fieldset, radios[0]?.name || '');
                                             formResults.push({ question: legend.substring(0, 100), answer: defaultNo ? 'No' : 'Yes', inputType: 'radio', options: radioOptions, selectedOption: defaultNo ? 'No' : 'Yes', source: 'default_rule' });
                                         }
                                     } else {
@@ -22911,6 +23879,7 @@ return resolveDynamic(bestMatch);
                                             }) || (radios.length === 2 ? radios[1] : null);
                                             if (noRadio) {
                                                 clickInput(noRadio);
+                                                markRadioGroupTouched(radios, fieldset, radios[0]?.name || '');
                                                 formResults.push({ question: legend.substring(0, 100), answer: 'No', inputType: 'radio', options: radioOptions, selectedOption: 'No', source: 'compliance_no' });
                                                 continue;
                                             }
@@ -22929,6 +23898,7 @@ return resolveDynamic(bestMatch);
                                         if (chosenRadio) {
                                             window.__SENTINEL_DEBUG__&&console.log('Defaulting non-Yes/No radio group in fieldset to option:', getInputLabelText(chosenRadio) || chosenRadio.value);
                                             clickInput(chosenRadio);
+                                            markRadioGroupTouched(radios, fieldset, radios[0]?.name || '');
                                             let chosenVal = (getInputLabelText(chosenRadio) || chosenRadio.value || 'Selected').trim();
                                             if (isQuestionText(chosenVal) || chosenVal === 'on') {
                                                 chosenVal = radios.indexOf(chosenRadio) === 0 ? 'Yes' : 'Selected';
@@ -22962,6 +23932,15 @@ return resolveDynamic(bestMatch);
                         }
                         
                         for (const container of customRadioContainers) {
+                            if (isInsideExperienceOrEducationEditor(container)) continue;
+                            const nestedRadios = Array.from(container.querySelectorAll('input[type="radio"]'));
+                            if (
+                                container.closest('[data-sentinel-radio-touched="1"]') ||
+                                container.querySelector('[data-sentinel-radio-touched="1"]') ||
+                                isRadioGroupTouched(nestedRadios, container, '')
+                            ) {
+                                continue;
+                            }
                             let questionText = '';
                             
                             const labelEl = container.querySelector('.fb-dash-form-element__label, [data-test-form-element-label], .artdeco-form-field__label, label, span, p, legend');
@@ -23013,10 +23992,31 @@ return resolveDynamic(bestMatch);
                                 el.getAttribute('aria-selected') === 'true'
                             );
                             
-                            if (customRadios.length > 0 && !hasSelected) {
-                                let customRadioOptions = customRadios.map(r => (r.innerText || r.getAttribute('aria-label') || '').trim()).filter(Boolean);
+                            if (customRadios.length > 0) {
+                                let customRadioOptions = customRadios.map(r => (getInputLabelText(r) || r.innerText || r.getAttribute('aria-label') || '').trim()).filter(Boolean);
                                 if (customRadios.length === 2 && (customRadioOptions.length === 0 || customRadioOptions.every(o => isQuestionText(o)))) {
                                     customRadioOptions = ['Yes', 'No'];
+                                }
+
+                                if (hasSelected) {
+                                    const checkedCustom = customRadios.find(el =>
+                                        el.getAttribute('aria-checked') === 'true' ||
+                                        el.classList.contains('selected') ||
+                                        el.classList.contains('checked') ||
+                                        el.getAttribute('aria-selected') === 'true'
+                                    );
+                                    if (checkedCustom) {
+                                        handlePrefilledRadioGroup({
+                                            questionText: questionText,
+                                            radios: customRadios,
+                                            checkedRadio: checkedCustom,
+                                            isCustom: true,
+                                            containerEl: container,
+                                            nameKey: nestedRadios[0]?.name || '',
+                                            rawOptions: customRadioOptions
+                                        });
+                                    }
+                                    continue;
                                 }
 
                                 // Critical compliance / negative-default intercept
@@ -23031,6 +24031,7 @@ return resolveDynamic(bestMatch);
                                     if (targetRadio) {
                                         window.__SENTINEL_DEBUG__&&console.log('Explicitly selecting No for compliance custom radio:', questionText.substring(0, 50));
                                         clickCustomRadio(targetRadio);
+                                        markRadioGroupTouched(nestedRadios, container, nestedRadios[0]?.name || '');
                                         formResults.push({ question: questionText.substring(0, 100), answer: 'No', inputType: 'radio', options: customRadioOptions, selectedOption: 'No', source: 'compliance_no' });
                                         continue;
                                     }
@@ -23056,6 +24057,7 @@ return resolveDynamic(bestMatch);
                                     if (bestRadio) {
                                         window.__SENTINEL_DEBUG__&&console.log('Clicking custom radio:', questionText.substring(0, 50), '| match:', bestRadio.innerText?.substring(0, 30));
                                         clickCustomRadio(bestRadio);
+                                        markRadioGroupTouched(nestedRadios, container, nestedRadios[0]?.name || '');
                                         let selectedVal = (bestRadio.innerText || bestRadio.getAttribute('aria-label') || '').trim();
                                         if (!selectedVal || isQuestionText(selectedVal) || selectedVal === 'on') {
                                             const isYesNoGroup = customRadios.length === 2 || customRadioOptions.some(o => /yes|no/i.test(o));
@@ -23091,6 +24093,7 @@ return resolveDynamic(bestMatch);
                                             if (targetRadio) {
                                                 window.__SENTINEL_DEBUG__&&console.log(`Defaulting custom radio to ${defaultNo ? 'No' : 'Yes'}:`, questionText.substring(0, 50));
                                                 clickCustomRadio(targetRadio);
+                                                markRadioGroupTouched(nestedRadios, container, nestedRadios[0]?.name || '');
                                                 formResults.push({ question: questionText.substring(0, 100), answer: defaultNo ? 'No' : 'Yes', inputType: 'radio', options: customRadioOptions, selectedOption: defaultNo ? 'No' : 'Yes', source: 'default_rule' });
                                             }
                                         }
@@ -23120,6 +24123,7 @@ return resolveDynamic(bestMatch);
                                         if (targetRadio) {
                                             window.__SENTINEL_DEBUG__&&console.log(`Defaulting custom Yes/No to ${defaultNo ? 'No' : 'Yes'}:`, questionText.substring(0, 50));
                                             clickCustomRadio(targetRadio);
+                                            markRadioGroupTouched(nestedRadios, container, nestedRadios[0]?.name || '');
                                             formResults.push({ question: questionText.substring(0, 100) || 'Yes/No question', answer: defaultNo ? 'No' : 'Yes', inputType: 'radio', options: customRadioOptions, selectedOption: defaultNo ? 'No' : 'Yes', source: 'default_rule' });
                                         }
                                     } else {
@@ -23130,6 +24134,7 @@ return resolveDynamic(bestMatch);
                                             }) || (customRadios.length === 2 ? customRadios[1] : null);
                                             if (noCustom) {
                                                 clickCustomRadio(noCustom);
+                                                markRadioGroupTouched(nestedRadios, container, nestedRadios[0]?.name || '');
                                                 formResults.push({ question: questionText.substring(0, 100), answer: 'No', inputType: 'radio', options: customRadioOptions, selectedOption: 'No', source: 'compliance_no' });
                                                 continue;
                                             }
@@ -23147,6 +24152,7 @@ return resolveDynamic(bestMatch);
                                         if (chosenCustom) {
                                             window.__SENTINEL_DEBUG__&&console.log('Defaulting non-Yes/No custom radio to:', chosenCustom.innerText?.substring(0, 30));
                                             clickCustomRadio(chosenCustom);
+                                            markRadioGroupTouched(nestedRadios, container, nestedRadios[0]?.name || '');
                                             let chosenVal = (chosenCustom.innerText || chosenCustom.getAttribute('aria-label') || 'Selected').trim();
                                             if (isQuestionText(chosenVal) || chosenVal === 'on') {
                                                 chosenVal = customRadios.indexOf(chosenCustom) === 0 ? 'Yes' : 'Selected';
@@ -23175,16 +24181,13 @@ return resolveDynamic(bestMatch);
                         
                         // Process each radio group
                         for (const [name, radios] of Object.entries(radioGroupsByName)) {
-                            // NOTE: already-answered groups (any radio checked) are no
-                            // longer skipped silently — the checked option is captured
-                            // as a prefilled row further below, once the question text
-                            // has been resolved. LinkedIn prefills radio answers from
-                            // previous applications, and those questions used to be
-                            // invisible in the CSV audit trail.
-                            
+                            const firstRadio = radios[0];
+                            if (radios.some(r => isInsideExperienceOrEducationEditor(r))) continue;
+                            const touchedAncestor = firstRadio.closest('[data-sentinel-radio-touched="1"]');
+                            if (isRadioGroupTouched(radios, touchedAncestor, name)) continue;
+
                             // Find label/question text for this group
                             let questionText = '';
-                            const firstRadio = radios[0];
                             
                             // Check if any radio has an aria-label that looks like a question
                             for (const r of radios) {
@@ -23195,19 +24198,31 @@ return resolveDynamic(bestMatch);
                                 }
                             }
 
-                            // Try .fb-dash-form-element parent label (LinkedIn's structure)
+                            // Try .fb-dash-form-element / fieldset parent label (LinkedIn's structure)
                             if (!questionText) {
-                                const fbParent = firstRadio.closest('.fb-dash-form-element');
+                                const fbParent = firstRadio.closest('.fb-dash-form-element, fieldset, [role="radiogroup"], [data-test-form-element]');
                                 if (fbParent) {
-                                    const lbl = fbParent.querySelector('.fb-dash-form-element__label, [data-test-form-element-label], label');
-                                    if (lbl) questionText = lbl.innerText || lbl.textContent || '';
+                                    const qSel = fbParent.querySelector('.fb-dash-form-element__label, [data-test-form-element-label], .jobs-easy-apply-form-section__question-label, legend');
+                                    if (qSel) {
+                                        questionText = qSel.innerText || qSel.textContent || '';
+                                    } else {
+                                        const nonOptLbl = Array.from(fbParent.querySelectorAll('label')).find(l =>
+                                            !l.querySelector('input[type="radio"]') &&
+                                            !(l.htmlFor && radios.some(r => r.id && r.id === l.htmlFor)) &&
+                                            !/^(yes|no)$/i.test((l.innerText || l.textContent || '').trim())
+                                        );
+                                        if (nonOptLbl) questionText = nonOptLbl.innerText || nonOptLbl.textContent || '';
+                                    }
                                 }
                             }
                             
-                            // Try to find label text
+                            // Try to find label text (only if wrapping label holds full question text, not just Yes/No option)
                             const parentLabel = firstRadio.closest('label');
                             if (!questionText && parentLabel) {
-                                questionText = parentLabel.innerText;
+                                const pTxt = (parentLabel.innerText || parentLabel.textContent || '').trim();
+                                if (pTxt && !/^(yes|no|true|false)$/i.test(pTxt) && pTxt.length > 5 && isQuestionText(pTxt)) {
+                                    questionText = pTxt;
+                                }
                             }
                             if (!questionText) {
                                 // Look for preceding text or parent container text
@@ -23238,23 +24253,30 @@ return resolveDynamic(bestMatch);
                                 questionText = name.replace(/[_-]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
                                 window.__SENTINEL_DEBUG__&&console.log('Inferred question text from radio name:', questionText);
                             }
+                            if (questionText) {
+                                questionText = questionText.replace(/\\*+$/g, '').replace(/\\s*This field is required/gi, '').trim();
+                            }
                             
                             // Try to find answer for this question
-                            let standaloneRadioOptions = radios.map(r => (getInputLabelText(r) || r.value || '').trim()).filter(Boolean);
+                            let standaloneRadioOptions = radios.map(r => (getInputLabelText(r) || (r.value && r.value !== 'on' ? r.value : '') || '').trim()).filter(Boolean);
                             if (radios.length === 2 && (standaloneRadioOptions.length === 0 || standaloneRadioOptions.every(o => isQuestionText(o)))) {
                                 standaloneRadioOptions = ['Yes', 'No'];
                             }
 
-                            // Already-answered group: capture the checked option as a
-                            // prefilled row instead of skipping silently. Groups the bot
-                            // selected itself on an earlier pass are tracked in
-                            // window.__SENTINEL_SELF_TOUCHED__ and skipped here.
+                            // Already-answered group: validate against high-confidence expected answer
+                            // and capture/correct via shared handlePrefilledRadioGroup.
                             if (radios.some(r => r.checked)) {
                                 const checkedR = radios.find(r => r.checked);
-                                const checkedLbl = (getInputLabelText(checkedR) || checkedR.value || '').trim();
-                                if (questionText && checkedR && !selfTouchedRadios.has('radio:' + name)) {
-                                    formResults.push({ question: questionText.substring(0, 100), answer: checkedLbl, inputType: 'radio', options: standaloneRadioOptions, selectedOption: checkedLbl, prefilled: true, source: 'profile_prefilled' });
-                                    window.__SENTINEL_DEBUG__&&console.log('Pre-filled radio captured:', questionText.substring(0, 50), '=', checkedLbl);
+                                if (questionText && checkedR) {
+                                    handlePrefilledRadioGroup({
+                                        questionText: questionText,
+                                        radios: radios,
+                                        checkedRadio: checkedR,
+                                        isCustom: false,
+                                        containerEl: firstRadio.closest('.fb-dash-form-element, fieldset, [role="radiogroup"]'),
+                                        nameKey: name,
+                                        rawOptions: standaloneRadioOptions
+                                    });
                                 }
                                 continue;
                             }
@@ -28575,6 +29597,61 @@ return resolveDynamic(bestMatch);
                                 }
                             }
 
+                            // Pagination: Instahyre serves 30 jobs per page with NO infinite
+                            // scroll (verified live: .pagination li[ng-click="nextPage()"]
+                            // inside div.pagination; scope candidateOpportunitiesCtrl exposes
+                            // currentPage/totalCount/pages and nthPage/nextPage/previousPage).
+                            // When every card on this page is viewed/skipped/applied and a
+                            // next page exists ("Showing X - Y out of Z jobs", Y < Z), advance
+                            // instead of declaring no-more-jobs. The Next <li> carries the
+                            // 'hidden' class on the last page (ng-class currentPage === pages[last]).
+                            const showingEnd = showingMatch ? parseInt(showingMatch[1], 10) : NaN;
+                            const showingTotal = showingMatch ? parseInt(showingMatch[2], 10) : NaN;
+                            const morePagesByCount = !isNaN(showingEnd) && !isNaN(showingTotal) && showingEnd < showingTotal;
+                            const nextPageLi = document.querySelector('.pagination li[ng-click="nextPage()"]');
+                            const nextPageVisible = !!nextPageLi && !nextPageLi.classList.contains('hidden') && nextPageLi.offsetParent !== null;
+                            const showingKey = showingMatch ? showingMatch[0] : '';
+                            const pageAdvanceTs = parseInt(sessionStorage.getItem('instahyre_page_advance_ts') || '0', 10);
+                            const pageAdvanceFrom = sessionStorage.getItem('instahyre_page_advance_from') || '';
+                            if (pageAdvanceTs > 0 && showingKey !== pageAdvanceFrom) {
+                                // Page actually changed — advance confirmed. Clear pending
+                                // state and let the NEXT invocation process the freshly
+                                // loaded page; clicking Next here could skip a page whose
+                                // cards have not rendered yet.
+                                sessionStorage.removeItem('instahyre_page_advance_ts');
+                                sessionStorage.removeItem('instahyre_page_advance_from');
+                                return 'INSTAHYRE_NEXT_PAGE_LOADED';
+                            }
+                            if (nextPageVisible && (morePagesByCount || isNaN(showingEnd))) {
+                                const advanceAgeMs = Date.now() - pageAdvanceTs;
+                                if (pageAdvanceTs > 0 && showingKey === pageAdvanceFrom && advanceAgeMs < 10000) {
+                                    // Clicked Next recently but the "Showing ..." line has not
+                                    // changed yet — page still loading. Wait instead of
+                                    // clicking Next again and skipping a page.
+                                    return 'INSTAHYRE_NEXT_PAGE_LOADING';
+                                }
+                                if (pageAdvanceTs > 0 && showingKey === pageAdvanceFrom && advanceAgeMs >= 10000) {
+                                    // Advance appears stuck — clear pending state and retry
+                                    // the Next click below.
+                                    sessionStorage.removeItem('instahyre_page_advance_ts');
+                                    sessionStorage.removeItem('instahyre_page_advance_from');
+                                }
+                                nextPageLi.scrollIntoView({ block: 'center' });
+                                nextPageLi.click();
+                                sessionStorage.setItem('instahyre_page_advance_ts', String(Date.now()));
+                                sessionStorage.setItem('instahyre_page_advance_from', showingKey);
+                                sessionStorage.removeItem('instahyre_all_applied_scrolls');
+                                sessionStorage.removeItem('instahyre_wait_results_count');
+                                // Angular may reuse DOM nodes (track-by) — clear stale marks
+                                document.querySelectorAll('[data-sentinel-viewed="true"], [data-sentinel-skipped="true"]').forEach(el => {
+                                    el.removeAttribute('data-sentinel-viewed');
+                                    el.removeAttribute('data-sentinel-skipped');
+                                    el.classList.remove('sentinel-viewed');
+                                    el.classList.remove('sentinel-skipped');
+                                });
+                                return 'INSTAHYRE_NEXT_PAGE_CLICKED';
+                            }
+
                             const isNearBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 150);
                             let scrollAttempts = parseInt(sessionStorage.getItem('instahyre_all_applied_scrolls') || '0', 10);
 
@@ -28582,6 +29659,8 @@ return resolveDynamic(bestMatch);
                                 sessionStorage.removeItem('instahyre_all_applied_scrolls');
                                 sessionStorage.removeItem('instahyre_results_clicked');
                                 sessionStorage.removeItem('instahyre_wait_results_count');
+                                sessionStorage.removeItem('instahyre_page_advance_ts');
+                                sessionStorage.removeItem('instahyre_page_advance_from');
                                 return 'INSTAHYRE_NO_MORE_JOBS';
                             }
 

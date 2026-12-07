@@ -219,7 +219,7 @@ def extract_chrome_cookies(chrome_user_data=CHROME_USER_DATA):
 
     cookies = []
     same_site_map = {-1: 'None', 0: 'Lax', 1: 'Lax', 2: 'Strict'}
-    target_domains = ['hirist', 'instahyre', 'naukri', 'linkedin', 'google']
+    target_domains = ['hirist', 'instahyre', 'naukri', 'linkedin', 'google', 'foundit', 'monsterindia']
 
     try:
         conn = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
@@ -279,7 +279,7 @@ async def hydrate_context_session(context):
                 with open(state_path, 'r', encoding='utf-8') as f:
                     state_data = json.load(f)
                 for c in state_data.get('cookies', []):
-                    if any(k in c.get('domain', '') for k in ['hirist', 'instahyre', 'naukri', 'linkedin']):
+                    if any(k in c.get('domain', '') for k in ['hirist', 'instahyre', 'naukri', 'linkedin', 'foundit', 'monsterindia']):
                         cookies.append({
                             'name': c['name'],
                             'value': c['value'],
@@ -303,7 +303,7 @@ async def hydrate_context_session(context):
         except Exception:
             pass
     if added:
-        print(f"🍪 Hydrated session with {added} active cookies for Hirist, Instahyre, Naukri & LinkedIn")
+        print(f"🍪 Hydrated session with {added} active cookies for Hirist, Instahyre, Naukri, LinkedIn & Foundit")
     return added
 
 
@@ -832,7 +832,7 @@ class Browser:
                     await asyncio.sleep(0.6)
                     u = (new_page.url or '').lower()
                     # Do not close legitimate application/screening flows
-                    if any(allowed in u for allowed in ('smartapply', 'indeed.com', 'hirist', 'instahyre', 'naukri', 'linkedin')):
+                    if any(allowed in u for allowed in ('smartapply', 'indeed.com', 'hirist', 'instahyre', 'naukri', 'linkedin', 'foundit', 'monsterindia')):
                         return
                     if self.context and len(self.context.pages) > 1 and new_page != self.context.pages[0]:
                         if not new_page.is_closed():
@@ -1249,6 +1249,8 @@ async def main():
         # URL — the "Easily apply" filter must be applied through the UI.
         # ("Indeed Application", "https://in.indeed.com/?from=gnav-jobsearch--indeedmobile", prompts.INDEED_JOB_APPLY_TASK),
         ("Hirist Application", "https://www.hirist.tech/jobfeed", prompts.HIRIST_JOB_APPLY_TASK),
+        # Foundit in-app apply (one-click apply, optional screening questionnaire)
+        ("Foundit Application", "https://www.foundit.in/home/user", prompts.FOUNDIT_JOB_APPLY_TASK),
         # Instahyre Inbox Questionnaire (Testing)
         ("Instahyre Inbox Questionnaire", "https://www.instahyre.com/candidate/inbox/", prompts.INSTAHYRE_INBOX_QUESTIONNAIRE_TASK),
         # Job applications
@@ -1470,7 +1472,6 @@ async def main():
             print(f"{'#'*60}")
             
             intersession_iter = 0
-            consecutive_zero_passes = 0
             while time.time() < deadline and not shutdown_requested:
                 intersession_iter += 1
                 remaining_sec = deadline - time.time()
@@ -1540,24 +1541,14 @@ async def main():
                     current_browser = None
 
                 if apps_in_pass == 0 or exhausted_instahyre:
-                    consecutive_zero_passes += 1
-                else:
-                    consecutive_zero_passes = 0
+                    print(f"📭 [INTERSESSION Pass #{intersession_iter}] No applications this pass — continuing until the intersession deadline with fresh skills.")
 
-                # Continuous mode: Instahyre jobs never sleep away the intersession window while active.
-                # If exhausted across consecutive batches, rest cleanly instead of thrashing browser launches.
+                # Continuous mode: keep launching Instahyre passes with fresh skills
+                # until the intersession deadline (no zero-pass limit).
                 if not shutdown_requested:
                     remaining_after_pass = deadline - time.time()
                     if remaining_after_pass <= 30.0:
                         print(f"⏳ [INTERSESSION] Intersession window complete ({remaining_after_pass:.0f}s left). Transitioning to Cycle {cycle_count + 1}...")
-                        break
-                    if consecutive_zero_passes >= 3:
-                        print(f"📭 [INTERSESSION] Instahyre opportunities exhausted across {consecutive_zero_passes} consecutive passes.")
-                        print(f"⏳ [INTERSESSION] Resting remaining window ({remaining_after_pass/60:.1f} min) until Cycle {cycle_count + 1}...")
-                        try:
-                            await asyncio.sleep(remaining_after_pass)
-                        except (KeyboardInterrupt, asyncio.CancelledError):
-                            shutdown_requested = True
                         break
                     print(f"⚡ [INTERSESSION] Continuous mode active — starting next pass with fresh skills ({remaining_after_pass/60:.1f} min remaining)...")
 

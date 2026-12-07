@@ -1,0 +1,426 @@
+{
+  "page1_recommended": {
+    "showingLine": "Showing 1 - 30 out of 57 jobs",
+    "firstCardText": "Oolka - Senior Software Engineer | Bangalore | Founded in 2023 | 10-50 employees | View job \u00bb | Not interested | Oolka partners with banks and financial institutions to off",
+    "pagLis": [
+      {
+        "text": "\u00ab Previous",
+        "ngClick": "previousPage()",
+        "className": "hidden",
+        "visible": false,
+        "hiddenClass": true
+      },
+      {
+        "text": "1",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope active",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "2",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "Next \u00bb",
+        "ngClick": "nextPage()",
+        "className": "",
+        "visible": true,
+        "hiddenClass": false
+      }
+    ],
+    "scope": {
+      "depth": 0,
+      "currentPage": 1,
+      "totalCount": 57,
+      "pages": [
+        1,
+        2
+      ],
+      "oppCount": 30
+    },
+    "firstOppKeys": [
+      "resource_uri",
+      "score",
+      "is_active",
+      "interview_status",
+      "creation_source",
+      "reviewed_at",
+      "id",
+      "is_location_match",
+      "is_strong_match",
+      "message",
+      "employer",
+      "job",
+      "may_know",
+      "reviewedToday"
+    ],
+    "firstOppIdFields": {
+      "id": "6371547796"
+    },
+    "firstOppSample": {
+      "resource_uri": "/api/v1/candidate_opportunities/candidate_matching/637154779",
+      "score": "4.500",
+      "is_active": "true",
+      "interview_status": "0",
+      "creation_source": "6",
+      "id": "6371547796",
+      "is_location_match": "true",
+      "is_strong_match": "true",
+      "employer": "object:resource_uri,profile_image_src,id,company_name,company_tagline,company_founded,employee_count,instahyre_note,instahyre_note_short,show_diversity_employer_icon,show_featured_employer_icon",
+      "job": "object:resource_uri,opportunity_url,employer_profile_url,hiring_company_name,candidate_title,is_internship,id,title,is_active,locations,keywords,accept_outstation",
+      "may_know": "object:0,1",
+      "reviewedToday": "false"
+    },
+    "secondOppIdFields": {
+      "id": "6336930825"
+    }
+  },
+  "page2_recommended": {
+    "showingLine": "Showing 31 - 57 out of 57 jobs",
+    "firstCardText": "MakeMyTrip - SSE - Backend | Bangalore | Founded in 2000 | 1000+ employees | View job \u00bb | Not interested | MakeMyTrip, founded in 2000, offers online travel booking and a r",
+    "pagLis": [
+      {
+        "text": "\u00ab Previous",
+        "ngClick": "previousPage()",
+        "className": "",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "1",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "2",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope active",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "Next \u00bb",
+        "ngClick": "nextPage()",
+        "className": "hidden",
+        "visible": false,
+        "hiddenClass": true
+      }
+    ],
+    "scope": {
+      "depth": 0,
+      "currentPage": 2,
+      "totalCount": 57,
+      "pages": [
+        1,
+        2
+      ],
+      "oppCount": 27
+    },
+    "firstOppKeys": [
+      "resource_uri",
+      "score",
+      "is_active",
+      "interview_status",
+      "creation_source",
+      "reviewed_at",
+      "id",
+      "is_location_match",
+      "is_strong_match",
+      "message",
+      "employer",
+      "job",
+      "reviewedToday"
+    ],
+    "firstOppIdFields": {
+      "id": "6342667174"
+    },
+    "firstOppSample": {
+      "resource_uri": "/api/v1/candidate_opportunities/candidate_matching/634266717",
+      "score": "4.500",
+      "is_active": "true",
+      "interview_status": "0",
+      "creation_source": "6",
+      "id": "6342667174",
+      "is_location_match": "true",
+      "is_strong_match": "true",
+      "employer": "object:resource_uri,profile_image_src,id,company_name,company_tagline,company_founded,employee_count,instahyre_note,instahyre_note_short,show_diversity_employer_icon,show_featured_employer_icon",
+      "job": "object:resource_uri,opportunity_url,employer_profile_url,hiring_company_name,candidate_title,is_internship,id,title,is_active,locations,keywords,accept_outstation",
+      "reviewedToday": "false"
+    },
+    "secondOppIdFields": {
+      "id": "6343562768"
+    }
+  },
+  "skills_search": {
+    "results": [
+      "added:Java",
+      "added:Python"
+    ],
+    "clicked": "search-btn-clicked",
+    "hasBtn": true
+  },
+  "searched_page1": {
+    "showingLine": "Showing 1 - 30 out of 13002 jobs",
+    "firstCardText": "NTT Data - Senior Java Python Developer | Bangalore | Founded in 1988 | 1000+ employees | View job \u00bb | Not interested | NTT Data provides consulting, application, business ",
+    "pagLis": [
+      {
+        "text": "\u00ab Previous",
+        "ngClick": "previousPage()",
+        "className": "hidden",
+        "visible": false,
+        "hiddenClass": true
+      },
+      {
+        "text": "1",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope active",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "2",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "3",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "4",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "5",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "6",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "7",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "8",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "9",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "10",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "Next \u00bb",
+        "ngClick": "nextPage()",
+        "className": "",
+        "visible": true,
+        "hiddenClass": false
+      }
+    ],
+    "scope": {
+      "depth": 0,
+      "currentPage": 1,
+      "totalCount": 13002,
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "oppCount": 30
+    },
+    "firstOppKeys": [
+      "employer",
+      "job",
+      "is_location_match",
+      "interview_status",
+      "reviewed_at",
+      "is_strong_match",
+      "score",
+      "is_active"
+    ],
+    "firstOppIdFields": {},
+    "firstOppSample": {
+      "employer": "object:resource_uri,profile_image_src,id,company_name,company_tagline,company_founded,employee_count,instahyre_note,instahyre_note_short,show_diversity_employer_icon,show_featured_employer_icon",
+      "job": "object:resource_uri,interview_status,reviewed_at,public_url,is_strong_match,score,candidate_title,id,title,locations,keywords,accept_outstation",
+      "is_location_match": "true",
+      "interview_status": "0",
+      "is_strong_match": "false",
+      "score": "0",
+      "is_active": "true"
+    },
+    "secondOppIdFields": {}
+  },
+  "searched_page2": {
+    "showingLine": "Showing 31 - 60 out of 13002 jobs",
+    "firstCardText": "Synechron - Java | Bangalore, Chennai | Founded in 2001 | 1000+ employees | View job \u00bb | Not interested | Synechron provides consulting and technology services in AI, cloud",
+    "pagLis": [
+      {
+        "text": "\u00ab Previous",
+        "ngClick": "previousPage()",
+        "className": "",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "1",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "2",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope active",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "3",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "4",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "5",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "6",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "7",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "8",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "9",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "10",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true,
+        "hiddenClass": false
+      },
+      {
+        "text": "Next \u00bb",
+        "ngClick": "nextPage()",
+        "className": "",
+        "visible": true,
+        "hiddenClass": false
+      }
+    ],
+    "scope": {
+      "depth": 0,
+      "currentPage": 2,
+      "totalCount": 13002,
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "oppCount": 30
+    },
+    "firstOppKeys": [
+      "employer",
+      "job",
+      "is_location_match",
+      "interview_status",
+      "reviewed_at",
+      "is_strong_match",
+      "score",
+      "is_active"
+    ],
+    "firstOppIdFields": {},
+    "firstOppSample": {
+      "employer": "object:resource_uri,profile_image_src,id,company_name,company_tagline,company_founded,employee_count,instahyre_note,instahyre_note_short,show_diversity_employer_icon,show_featured_employer_icon",
+      "job": "object:resource_uri,interview_status,reviewed_at,public_url,is_strong_match,score,candidate_title,id,title,locations,keywords,accept_outstation",
+      "is_location_match": "true",
+      "interview_status": "0",
+      "is_strong_match": "false",
+      "score": "0",
+      "is_active": "true"
+    },
+    "secondOppIdFields": {}
+  }
+}

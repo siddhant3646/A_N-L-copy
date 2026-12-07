@@ -1,0 +1,293 @@
+{
+  "searched_p1": {
+    "showingLine": "Showing 1 - 30 out of 13002 jobs",
+    "firstCardText": "NTT Data - Senior Java Python Developer | Bangalore | Founded in 1988 | 1000+ employees | View job \u00bb | Not interested | NTT Data pro",
+    "pagLis": [
+      {
+        "text": "\u00ab Previous",
+        "ngClick": "previousPage()",
+        "className": "hidden",
+        "visible": false
+      },
+      {
+        "text": "1",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope active",
+        "visible": true
+      },
+      {
+        "text": "2",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "3",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "4",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "5",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "6",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "7",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "8",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "9",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "10",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "Next \u00bb",
+        "ngClick": "nextPage()",
+        "className": "",
+        "visible": true
+      }
+    ],
+    "scope": {
+      "currentPage": 1,
+      "totalCount": 13002,
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "oppCount": 30,
+      "firstJobId": 505398,
+      "firstOppId": null
+    }
+  },
+  "p10": {
+    "showingLine": "Showing 271 - 300 out of 13002 jobs",
+    "firstCardText": "HCLTech - SME - AWS IaC, Terraform, Python | Noida | Founded in 1991 | 1000+ employees | View job \u00bb | Not interested | HCLTech provi",
+    "pagLis": [
+      {
+        "text": "\u00ab Previous",
+        "ngClick": "previousPage()",
+        "className": "",
+        "visible": true
+      },
+      {
+        "text": "5",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "6",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "7",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "8",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "9",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "10",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope active",
+        "visible": true
+      },
+      {
+        "text": "11",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "12",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "13",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "14",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "Next \u00bb",
+        "ngClick": "nextPage()",
+        "className": "",
+        "visible": true
+      }
+    ],
+    "scope": {
+      "currentPage": 10,
+      "totalCount": 13002,
+      "pages": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "oppCount": 30,
+      "firstJobId": 506653,
+      "firstOppId": null
+    }
+  },
+  "after_next_from_p10": {
+    "showingLine": "Showing 301 - 330 out of 13002 jobs",
+    "firstCardText": "AlgoLeap - Lead Python with AI Engineer | Noida | Founded in 2021 | 200-500 employees | View job \u00bb | Not interested | AlgoLeap provi",
+    "pagLis": [
+      {
+        "text": "\u00ab Previous",
+        "ngClick": "previousPage()",
+        "className": "",
+        "visible": true
+      },
+      {
+        "text": "6",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "7",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "8",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "9",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "10",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "11",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope active",
+        "visible": true
+      },
+      {
+        "text": "12",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "13",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "14",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "15",
+        "ngClick": "nthPage(pageNumber)",
+        "className": "ng-binding ng-scope",
+        "visible": true
+      },
+      {
+        "text": "Next \u00bb",
+        "ngClick": "nextPage()",
+        "className": "",
+        "visible": true
+      }
+    ],
+    "scope": {
+      "currentPage": 11,
+      "totalCount": 13002,
+      "pages": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "oppCount": 30,
+      "firstJobId": 454258,
+      "firstOppId": null
+    }
+  }
+}

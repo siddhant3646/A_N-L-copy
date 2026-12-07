@@ -1,0 +1,590 @@
+{
+  "page1": {
+    "showingLine": "Showing 1 - 30 out of 57 jobs",
+    "pagination": {
+      "containerClass": "pagination ng-scope",
+      "next": {
+        "tag": "LI",
+        "text": "Next \u00bb",
+        "ngClick": "nextPage()",
+        "className": "",
+        "hiddenClass": false,
+        "visible": true,
+        "outerHTML": "<li ng-class=\"{'hidden': currentPage === pages[pages.length - 1]}\" ng-click=\"nextPage()\">Next \u00bb</li>"
+      },
+      "previous": {
+        "tag": "LI",
+        "text": "\u00ab Previous",
+        "ngClick": "previousPage()",
+        "className": "hidden",
+        "hiddenClass": true,
+        "visible": false,
+        "outerHTML": "<li ng-class=\"{'hidden': currentPage === 1}\" ng-click=\"previousPage()\" class=\"hidden\">\u00ab Previous</li>"
+      },
+      "pageNumbers": [
+        "1",
+        "2"
+      ]
+    },
+    "scope": {
+      "depth": 0,
+      "currentPage": 1,
+      "totalCount": 57,
+      "pages": [
+        1,
+        2
+      ]
+    },
+    "opportunityIds": [
+      {
+        "oppId": "6351473644",
+        "jobId": 493226,
+        "employer": "GoGuardian",
+        "jobTitle": "Software Engineer II",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6351473644"
+      },
+      {
+        "oppId": "6349074362",
+        "jobId": 482594,
+        "employer": "Talview",
+        "jobTitle": "Senior Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6349074362"
+      },
+      {
+        "oppId": "6349975394",
+        "jobId": 482655,
+        "employer": "InMobi",
+        "jobTitle": "SDE II",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6349975394"
+      },
+      {
+        "oppId": "6371562683",
+        "jobId": 554262,
+        "employer": "Oolka",
+        "jobTitle": "Backend Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6371562683"
+      },
+      {
+        "oppId": "6345831158",
+        "jobId": 478193,
+        "employer": "Tekion",
+        "jobTitle": "Senior Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6345831158"
+      },
+      {
+        "oppId": "6336930825",
+        "jobId": 462624,
+        "employer": "The Walt Disney Company",
+        "jobTitle": "Product Software Engineer P2 - Fullstack",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6336930825"
+      },
+      {
+        "oppId": "6365870616",
+        "jobId": 514459,
+        "employer": "Snapmint",
+        "jobTitle": "Backend SDE II",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6365870616"
+      },
+      {
+        "oppId": "6350875233",
+        "jobId": 487877,
+        "employer": "Rakuten",
+        "jobTitle": "Senior Software Engineer II",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6350875233"
+      },
+      {
+        "oppId": "6335942977",
+        "jobId": 462494,
+        "employer": "Anaira AI",
+        "jobTitle": "Senior Software Engineer 1 - FSD",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6335942977"
+      },
+      {
+        "oppId": "6351317402",
+        "jobId": 493219,
+        "employer": "Porter",
+        "jobTitle": "Software Development Engineer II",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6351317402"
+      },
+      {
+        "oppId": "6336248539",
+        "jobId": 462573,
+        "employer": "ZenteiQ.ai",
+        "jobTitle": "AI / ML Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6336248539"
+      },
+      {
+        "oppId": "6359951734",
+        "jobId": 504153,
+        "employer": "Piramal Finance Limited",
+        "jobTitle": "SDE 1",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6359951734"
+      },
+      {
+        "oppId": "6356307176",
+        "jobId": 499785,
+        "employer": "The Financialist",
+        "jobTitle": "Software Development Engineer 2 (Backend)",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6356307176"
+      },
+      {
+        "oppId": "6338194989",
+        "jobId": 462686,
+        "employer": "YAL",
+        "jobTitle": "AI Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6338194989"
+      },
+      {
+        "oppId": "6356043361",
+        "jobId": 499748,
+        "employer": "LeadSquared",
+        "jobTitle": "Senior Software Engineer - Notespark",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6356043361"
+      },
+      {
+        "oppId": "6345416760",
+        "jobId": 477020,
+        "employer": "8byte",
+        "jobTitle": "L3 Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6345416760"
+      },
+      {
+        "oppId": "6344827455",
+        "jobId": 471403,
+        "employer": "Increff",
+        "jobTitle": "SDE II",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6344827455"
+      },
+      {
+        "oppId": "6341281924",
+        "jobId": 470128,
+        "employer": "Deepsa AI Automation",
+        "jobTitle": "AI Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6341281924"
+      },
+      {
+        "oppId": "6341848853",
+        "jobId": 470169,
+        "employer": "LightMetrics",
+        "jobTitle": "Sr. Full Stack Engineer (Frontend Focused)",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6341848853"
+      },
+      {
+        "oppId": "6358058599",
+        "jobId": 474578,
+        "employer": "VerbaFlo",
+        "jobTitle": "Senior Backend Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6358058599"
+      },
+      {
+        "oppId": "6349485621",
+        "jobId": 482620,
+        "employer": "Swiggy",
+        "jobTitle": "SDE 2 - Backend",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6349485621"
+      },
+      {
+        "oppId": "6353554572",
+        "jobId": 495762,
+        "employer": "NetSpring",
+        "jobTitle": "AI Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6353554572"
+      },
+      {
+        "oppId": "6359563795",
+        "jobId": 504112,
+        "employer": "Kutumb",
+        "jobTitle": "Backend Developer (SDE 2)",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6359563795"
+      },
+      {
+        "oppId": "6335630432",
+        "jobId": 458637,
+        "employer": "Aftershoot",
+        "jobTitle": "Senior Backend Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6335630432"
+      },
+      {
+        "oppId": "6358220991",
+        "jobId": 499912,
+        "employer": "Navi",
+        "jobTitle": "Tech Lead",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6358220991"
+      },
+      {
+        "oppId": "6358038603",
+        "jobId": 499892,
+        "employer": "Presolv360",
+        "jobTitle": "AI-Native Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6358038603"
+      },
+      {
+        "oppId": "6353312564",
+        "jobId": 494621,
+        "employer": "Medanta",
+        "jobTitle": "Senior Software Engineer - Backend",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6353312564"
+      },
+      {
+        "oppId": "6347067235",
+        "jobId": 478412,
+        "employer": "Wipro",
+        "jobTitle": "Backend Engineer AI Security",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6347067235"
+      },
+      {
+        "oppId": "6350176416",
+        "jobId": 482640,
+        "employer": "Disney India",
+        "jobTitle": "Senior Software Engineer I - 1395",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6350176416"
+      },
+      {
+        "oppId": "6350340862",
+        "jobId": 482662,
+        "employer": "Acceldata",
+        "jobTitle": "Senior Full-Stack Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6350340862"
+      }
+    ],
+    "cards": [
+      {
+        "attrs": {
+          "class": "employer-row"
+        },
+        "text": "GoGuardian - Software Engineer II | Bangalore, Work From Home | Founded in 2014 | 200-",
+        "viewBtn": {
+          "selector": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "visible": true
+        }
+      },
+      {
+        "attrs": {
+          "class": "employer-row"
+        },
+        "text": "Talview - Senior Software Engineer | Bangalore | Founded in 2017 | 50-200 employees | Vi",
+        "viewBtn": {
+          "selector": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "visible": true
+        }
+      },
+      {
+        "attrs": {
+          "class": "employer-row"
+        },
+        "text": "InMobi - SDE II  | Bangalore | Founded in 2007 | 1000+ employees | View job \u00bb | Not intere",
+        "viewBtn": {
+          "selector": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "visible": true
+        }
+      },
+      {
+        "attrs": {
+          "class": "employer-row"
+        },
+        "text": "Oolka - Backend Engineer | Bangalore | Founded in 2023 | 10-50 employees | View job \u00bb | No",
+        "viewBtn": {
+          "selector": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "visible": true
+        }
+      }
+    ],
+    "cardCount": 30
+  },
+  "page2": {
+    "showingLine": "Showing 31 - 57 out of 57 jobs",
+    "pagination": {
+      "containerClass": "pagination ng-scope",
+      "next": {
+        "tag": "LI",
+        "text": "Next \u00bb",
+        "ngClick": "nextPage()",
+        "className": "hidden",
+        "hiddenClass": true,
+        "visible": false,
+        "outerHTML": "<li ng-class=\"{'hidden': currentPage === pages[pages.length - 1]}\" ng-click=\"nextPage()\" class=\"hidden\">Next \u00bb</li>"
+      },
+      "previous": {
+        "tag": "LI",
+        "text": "\u00ab Previous",
+        "ngClick": "previousPage()",
+        "className": "",
+        "hiddenClass": false,
+        "visible": true,
+        "outerHTML": "<li ng-class=\"{'hidden': currentPage === 1}\" ng-click=\"previousPage()\">\u00ab Previous</li>"
+      },
+      "pageNumbers": [
+        "1",
+        "2"
+      ]
+    },
+    "scope": {
+      "depth": 0,
+      "currentPage": 2,
+      "totalCount": 57,
+      "pages": [
+        1,
+        2
+      ]
+    },
+    "opportunityIds": [
+      {
+        "oppId": "6342667174",
+        "jobId": 471117,
+        "employer": "MakeMyTrip",
+        "jobTitle": "SSE - Backend",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6342667174"
+      },
+      {
+        "oppId": "6343562768",
+        "jobId": 471426,
+        "employer": "Adalat AI",
+        "jobTitle": "Associate - CTO's Office",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6343562768"
+      },
+      {
+        "oppId": "6332678462",
+        "jobId": 449728,
+        "employer": "HighLevel",
+        "jobTitle": "Senior SDE",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6332678462"
+      },
+      {
+        "oppId": "6343742036",
+        "jobId": 473941,
+        "employer": "MyNaksh",
+        "jobTitle": "AI / ML Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6343742036"
+      },
+      {
+        "oppId": "6338495562",
+        "jobId": 462603,
+        "employer": "Coinbase",
+        "jobTitle": "Full Stack Engineer - Frontend",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6338495562"
+      },
+      {
+        "oppId": "6340006346",
+        "jobId": 462810,
+        "employer": "DataBahn.ai",
+        "jobTitle": "Senior Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6340006346"
+      },
+      {
+        "oppId": "6336588482",
+        "jobId": 462575,
+        "employer": "Pendo",
+        "jobTitle": "Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6336588482"
+      },
+      {
+        "oppId": "6355856846",
+        "jobId": 499756,
+        "employer": "Meraki Labs",
+        "jobTitle": "Backend Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6355856846"
+      },
+      {
+        "oppId": "6353577969",
+        "jobId": 495764,
+        "employer": "Myntra",
+        "jobTitle": "SSE - Data Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6353577969"
+      },
+      {
+        "oppId": "6347515949",
+        "jobId": 478440,
+        "employer": "MathCo",
+        "jobTitle": "Full Stack",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6347515949"
+      },
+      {
+        "oppId": "6341939860",
+        "jobId": 470153,
+        "employer": "Bluno",
+        "jobTitle": "SDE 2",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6341939860"
+      },
+      {
+        "oppId": "6355838077",
+        "jobId": 499754,
+        "employer": "Out of the Blue",
+        "jobTitle": "Senior Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6355838077"
+      },
+      {
+        "oppId": "6371502601",
+        "jobId": 554257,
+        "employer": "Oolka",
+        "jobTitle": "Senior Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6371502601"
+      },
+      {
+        "oppId": "6362416495",
+        "jobId": 509351,
+        "employer": "LeadSquared",
+        "jobTitle": "Senior AI Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6362416495"
+      },
+      {
+        "oppId": "6371547796",
+        "jobId": 554260,
+        "employer": "Oolka",
+        "jobTitle": "Senior Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6371547796"
+      },
+      {
+        "oppId": "6355595263",
+        "jobId": 499740,
+        "employer": "Pascal AI Labs",
+        "jobTitle": "Senior AI Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6355595263"
+      },
+      {
+        "oppId": "6351199341",
+        "jobId": 492331,
+        "employer": "The Walt Disney Company",
+        "jobTitle": "Senior Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6351199341"
+      },
+      {
+        "oppId": "6365290310",
+        "jobId": 514415,
+        "employer": "InMobi",
+        "jobTitle": "SDE - FE",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6365290310"
+      },
+      {
+        "oppId": "6357795692",
+        "jobId": 499865,
+        "employer": "Increff",
+        "jobTitle": "SDE 2",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6357795692"
+      },
+      {
+        "oppId": "6353979270",
+        "jobId": 495802,
+        "employer": "Talview",
+        "jobTitle": "Senior Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6353979270"
+      },
+      {
+        "oppId": "6349798198",
+        "jobId": 482637,
+        "employer": "Swiggy",
+        "jobTitle": "Software Development Engineer 2",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6349798198"
+      },
+      {
+        "oppId": "6342042298",
+        "jobId": 353721,
+        "employer": "LightMetrics",
+        "jobTitle": "Frontend Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6342042298"
+      },
+      {
+        "oppId": "6368635139",
+        "jobId": 517845,
+        "employer": "HighLevel",
+        "jobTitle": "SDE 3",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6368635139"
+      },
+      {
+        "oppId": "6368391332",
+        "jobId": 517824,
+        "employer": "NuPlay AI",
+        "jobTitle": "Software Engineer",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6368391332"
+      },
+      {
+        "oppId": "6359701870",
+        "jobId": 504127,
+        "employer": "Pluang",
+        "jobTitle": "Senior Software Engineer - Java (SDE-2)",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6359701870"
+      },
+      {
+        "oppId": "6350238125",
+        "jobId": 482658,
+        "employer": "Disney India",
+        "jobTitle": "Senior Software Engineer - P3 - 1408",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6350238125"
+      },
+      {
+        "oppId": "6350289273",
+        "jobId": 466564,
+        "employer": "Blitz",
+        "jobTitle": "Applied AI Engineer II",
+        "resourceUri": "/api/v1/candidate_opportunities/candidate_matching/6350289273"
+      }
+    ],
+    "cards": [
+      {
+        "attrs": {
+          "class": "employer-row"
+        },
+        "text": "MakeMyTrip - SSE - Backend | Bangalore | Founded in 2000 | 1000+ employees | View job \u00bb | ",
+        "viewBtn": {
+          "selector": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "visible": true
+        }
+      },
+      {
+        "attrs": {
+          "class": "employer-row"
+        },
+        "text": "Adalat AI - Associate - CTO's Office | Work From Home | Founded in 2023 | 50-200 emplo",
+        "viewBtn": {
+          "selector": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "visible": true
+        }
+      },
+      {
+        "attrs": {
+          "class": "employer-row"
+        },
+        "text": "HighLevel - Senior SDE | Work From Home | Founded in 2018 | 1000+ employees | View job \u00bb",
+        "viewBtn": {
+          "selector": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "visible": true
+        }
+      },
+      {
+        "attrs": {
+          "class": "employer-row"
+        },
+        "text": "MyNaksh - AI / ML Engineer | Bangalore | Founded in 2025 | 10-50 employees | View job \u00bb | ",
+        "viewBtn": {
+          "selector": "btn-success btn-md btn-interested",
+          "text": "View job \u00bb",
+          "visible": true
+        }
+      }
+    ],
+    "cardCount": 27
+  },
+  "idCheck": {
+    "page1Count": 30,
+    "page2Count": 27,
+    "overlap": [],
+    "page2Examples": [
+      "6332678462",
+      "6336588482",
+      "6338495562",
+      "6340006346",
+      "6341939860",
+      "6342042298",
+      "6342667174",
+      "6343562768",
+      "6343742036",
+      "6347515949"
+    ]
+  }
+}

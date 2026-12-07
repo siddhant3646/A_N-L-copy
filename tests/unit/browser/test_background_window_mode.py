@@ -1,4 +1,4 @@
-"""Unit tests for macOS background tucked-corner browser launch and window behavior."""
+"""Unit tests for macOS background centered browser launch and window behavior."""
 
 import asyncio
 import os
@@ -138,7 +138,8 @@ class TestBackgroundBrowserLifecycle:
             mock_context.add_init_script.assert_awaited_once()
             assert "window.open" in mock_context.add_init_script.call_args[0][0]
 
-            # Initial window created unfocused in tucked bottom-right corner
+            # Initial window created unfocused offscreen, then re-centered by
+            # _position_background_window right after launch
             browser_cdp.send.assert_any_await(
                 "Target.createTarget",
                 {
@@ -155,12 +156,13 @@ class TestBackgroundBrowserLifecycle:
             assert b.background_mode is True
             assert b._cdp_launched is True
 
-            # _position_background_window tucked bounds keep height < availHeight - 45
+            # _position_background_window centers the window on the mocked 1470x923 screen:
+            # w = min(1440, max(1024, 1470)) = 1440, h = min(860, 923 - 45) = 860
             set_bounds_call = page_cdp.send.await_args_list[1]
             assert set_bounds_call[0][0] == "Browser.setWindowBounds"
             bounds = set_bounds_call[0][1]["bounds"]
-            assert bounds["left"] == run_mod._TUCKED_OFFSCREEN_COORD
-            assert bounds["top"] == run_mod._TUCKED_OFFSCREEN_COORD
+            assert bounds["left"] == (1470 - 1440) // 2
+            assert bounds["top"] == (923 - 860) // 2
             assert bounds["width"] == 1440
             assert bounds["height"] == 860
             assert bounds["windowState"] == "normal"

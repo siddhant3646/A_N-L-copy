@@ -504,13 +504,16 @@ _POPUP_FEATURE_STRIP_INIT_JS = """(() => {
   };
 })();"""
 
+# Initial launch position, kept fully offscreen so the window never flashes at a
+# wrong position or steals focus. `_position_background_window` re-centers the
+# window on the visible screen via CDP immediately after launch.
 _TUCKED_OFFSCREEN_COORD = 5000
 _TUCKED_INIT_WIDTH = 1280
 _TUCKED_INIT_HEIGHT = 740
 
 
 def _is_macos_background_mode(headless: bool) -> bool:
-    """Return True when headed Chrome on macOS should launch tucked in the background."""
+    """Return True when headed Chrome on macOS should launch centered in the background."""
     if sys.platform != "darwin" or headless:
         return False
     return os.getenv("SENTINEL_FOREGROUND_BROWSER", "").lower() not in ("1", "true", "yes")
@@ -554,7 +557,7 @@ async def _wait_for_cdp_ready(port: int, timeout: float = 15.0) -> None:
 
 
 def _build_chrome_args(background_mode: bool, port: int = None, user_data_dir: str = None):
-    """Build Chromium CLI flags for either tucked-corner CDP launch or standard Playwright launch."""
+    """Build Chromium CLI flags for either background CDP launch or standard Playwright launch."""
     args = list(_COMMON_CHROME_ARGS)
     if background_mode:
         args.extend(_DIRECT_CDP_CHROME_SWITCHES)
@@ -664,7 +667,7 @@ class Browser:
         )
 
         if final_user_data_dir and use_bg_cdp:
-            print(f"🚀 Launching background tucked Chrome with User Data: {final_user_data_dir}")
+            print(f"🚀 Launching background centered Chrome with User Data: {final_user_data_dir}")
 
             async def _attempt_bg_launch():
                 """Launch Chrome unactivated via `open -g -n` and attach via CDP."""
@@ -734,7 +737,7 @@ class Browser:
                 try:
                     self.context = await _attempt_bg_launch()
                     if attempt > 0:
-                        print(f"✅ Retry {attempt} succeeded with background tucked Chrome!")
+                        print(f"✅ Retry {attempt} succeeded with background centered Chrome!")
                     break
                 except Exception as exc:
                     last_err = exc
@@ -819,7 +822,7 @@ class Browser:
                     except Exception:
                         pass
 
-            # 2. Place initial window (tucked bottom-right corner in background mode, maximized otherwise)
+            # 2. Place initial window (centered in background mode, maximized otherwise)
             if self.context.pages:
                 await self._maximize_page_window(self.context.pages[0])
 
@@ -842,7 +845,7 @@ class Browser:
 
     @staticmethod
     async def _position_background_window(page):
-        """Keep Chrome sized for desktop layouts while tucked into the bottom-right screen corner."""
+        """Keep Chrome sized for desktop layouts while centered on screen behind other windows."""
         if not page:
             return
         try:
@@ -857,14 +860,19 @@ class Browser:
                 avail_w = int(dim.get('w', 1440))
                 avail_h = int(dim.get('h', 900))
                 w = min(1440, max(1024, avail_w))
-                # Keep height below availHeight so macOS anchors the window at the bottom corner
-                # (leaving ~40x40px at bottom-right) instead of spanning top-to-bottom.
+                # Height stays 45px under availHeight so the window fits comfortably
+                # inside the usable area (menu bar + Dock already excluded).
                 h = min(860, max(600, avail_h - 45))
+                # Center within the usable screen area. setWindowBounds moves the
+                # window without raising it, so Chrome stays behind whatever app
+                # the user is working in.
+                left = max(0, (avail_w - w) // 2)
+                top = max(0, (avail_h - h) // 2)
                 await cdp.send('Browser.setWindowBounds', {
                     'windowId': window_id,
                     'bounds': {
-                        'left': _TUCKED_OFFSCREEN_COORD,
-                        'top': _TUCKED_OFFSCREEN_COORD,
+                        'left': left,
+                        'top': top,
                         'width': w,
                         'height': h,
                         'windowState': 'normal'
@@ -875,7 +883,7 @@ class Browser:
             pass
 
     async def _maximize_page_window(self, page):
-        """Position the browser window (tucked bottom-right corner in background mode, maximized otherwise)."""
+        """Position the browser window (centered in background mode, maximized otherwise)."""
         if not page:
             return
         if getattr(self, 'background_mode', False):
@@ -1296,7 +1304,7 @@ async def main():
     
     try:
         if _is_macos_background_mode(headless=False):
-            print("🌙 macOS background tucked-corner mode active (skipping pipe warm-up)")
+            print("🌙 macOS background centered mode active (skipping pipe warm-up)")
         else:
             print("🔥 Warming up Playwright pipe...")
             await _warmup_playwright_pipe()

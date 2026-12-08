@@ -597,6 +597,41 @@ async def phase_handler(page, ctx):
         _dump("13_handler_job_state.json", state)
 
 
+async def phase_quickfilter(page, ctx):
+    """Toggle the SRP Quick Apply filter and compare the listed cards."""
+    print("\n=== PHASE quickfilter (read-only) ===")
+    from src.sentinel.agent import create_agent
+    agent = create_agent()
+    agent._page = page
+
+    async def _counts(label):
+        data = await page.evaluate(r"""() => {
+            const vis = el => { const r = el.getBoundingClientRect(); return r.width>0 && r.height>0; };
+            const btns = [...document.querySelectorAll('#applyBtn')].filter(vis).map(b => (b.innerText||'').trim());
+            return {
+                url: location.href,
+                cards: document.querySelectorAll('.job-card').length,
+                quick: btns.filter(t => /quick/i.test(t)).length,
+                applyNow: btns.filter(t => /^apply now/i.test(t)).length,
+                other: btns.filter(t => !/quick|apply now/i.test(t)).length,
+            };
+        }""")
+        print(f"   [{label}] {data}")
+        return data
+
+    await page.goto(
+        "https://www.foundit.in/search/java-developer-jobs-in-bengaluru-bangalore"
+        "?query=java%20developer&locations=Bengaluru%20/%20Bangalore&queryDerived=true",
+        wait_until="domcontentloaded", timeout=45000,
+    )
+    await asyncio.sleep(4)
+    before = await _counts("before")
+    ok = await agent._foundit_enable_quick_apply_filter(page)
+    await asyncio.sleep(4)
+    after = await _counts("after")
+    _dump("14_quickfilter.json", {"enabled": ok, "before": before, "after": after})
+
+
 async def phase_login_wall(page, ctx):
     print("\n=== PHASE login_wall ===")
     await page.goto("https://www.foundit.in/rio/login/seeker", wait_until="domcontentloaded", timeout=45000)
@@ -625,6 +660,7 @@ PHASES = {
     "all": [phase_home, phase_search, phase_detail, phase_apply],
     "loginwall": [phase_login_wall],
     "handler": [phase_handler],
+    "quickfilter": [phase_quickfilter],
 }
 
 

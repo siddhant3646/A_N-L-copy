@@ -12219,6 +12219,8 @@ class SentinelAgent:
                 print(f"   ⚠️ Foundit navigation failed: {e}")
                 self.state.task_complete = True
                 return False
+        # Only in-site Quick Apply jobs are targeted.
+        await self._foundit_enable_quick_apply_filter(page)
 
         for page_no in range(1, max_pages + 1):
             if applied >= max_applications:
@@ -12258,6 +12260,11 @@ class SentinelAgent:
                         skipped += 1
                         print(f"   ⏭️ External apply: {title}")
                         continue
+                    apply_label = (state.get('applyLabel') or '').lower()
+                    if apply_label and 'quick' not in apply_label:
+                        skipped += 1
+                        print(f"   ⏭️ Not a Quick Apply job ({state.get('applyLabel')}): {title}")
+                        continue
                     # Capture the apply API response - the JD button does not
                     # always flip to the applied state (external jobs especially).
                     apply_responses = []
@@ -12290,6 +12297,10 @@ class SentinelAgent:
                         except Exception:
                             pass
                     if ok:
+                        if apply_responses and await self._foundit_responses_redirected(apply_responses):
+                            skipped += 1
+                            print(f"   ⏭️ External redirect after apply - not counted: {title}")
+                            continue
                         applied += 1
                         self.metrics['applications_submitted'] = applied
                         print(f"   ✅ Applied ({applied}/{max_applications}): {title}")
@@ -12415,6 +12426,14 @@ class SentinelAgent:
                     const r = el.getBoundingClientRect();
                     return r.width > 0 && r.height > 0;
                 };
+                const otpInputs = [...document.querySelectorAll('input')].filter(i => vis(i) && (
+                    i.maxLength === 1 ||
+                    /otp|verification/i.test((i.id || '') + (i.name || '') + (i.placeholder || ''))
+                ));
+                const bodyText = ((document.body ? document.body.innerText : '') || '').toLowerCase();
+                if (otpInputs.length && (bodyText.includes('otp') || bodyText.includes('verification code'))) {
+                    return {kind: 'otp', inputs: otpInputs.length};
+                }
                 const titles = [...document.querySelectorAll('.applyJobLogic__title')].filter(vis);
                 if (!titles.length) {
                     const toast = [...document.querySelectorAll('[class*="toast"], [class*="Toast"], [role="alert"]')]
@@ -12486,6 +12505,17 @@ class SentinelAgent:
                 if not result.get('clicked'):
                     return False
                 continue
+            if kind == 'otp':
+                # foundit can require mobile OTP verification mid-apply
+                # (POST /job-detail/api/getMobileOTP). The code goes to the
+                # registered phone, so the bot can only wait for a human.
+                print("   🔐 Foundit OTP verification required (OTP sent to the registered mobile).")
+                wait_s = self._env_int('FOUNDIT_OTP_WAIT_SECONDS', 0)
+                if wait_s > 0 and await self._foundit_wait_for_otp(page, wait_s):
+                    print("   ✅ OTP entered - continuing application.")
+                    continue
+                await self._foundit_close_popup(page)
+                return False
             if kind in ('profile_not_found', 'captcha'):
                 print(f"   ⚠️ Foundit popup '{kind}' - skipping job.")
                 await self._foundit_close_popup(page)
@@ -12717,19 +12747,41 @@ class SentinelAgent:
         except Exception:
             return False
 
+    async def _foundit_wait_for_otp(self, page, wait_seconds: int) -> bool:
+        """Poll for a human to enter the OTP; True once the OTP modal is gone."""
+        for _ in range(max(1, wait_seconds // 3)):
+            popup = await self._foundit_detect_popup(page)
+            if popup.get('kind') != 'otp':
+                return True
+            await asyncio.sleep(3)
+        return False
+
     async def _foundit_close_popup(self, page) -> None:
-        """Close an apply popup without submitting."""
+        """Close an apply popup (questionnaire, profile, OTP) without submitting."""
         try:
             await page.evaluate(r"""() => {
                 const vis = el => {
                     const r = el.getBoundingClientRect();
                     return r.width > 0 && r.height > 0;
                 };
+                let root = null;
                 const title = [...document.querySelectorAll('.applyJobLogic__title')].find(vis);
-                if (!title) return;
-                const root = title.closest('[class*="modal"], [class*="Modal"], [role="dialog"]') || title.parentElement;
-                const close = [...root.querySelectorAll('button, [role="button"], span')]
-                    .find(b => vis(b) && (/^(close|×|x)$/i.test((b.innerText || '').trim()) || /close/i.test(b.getAttribute('aria-label') || '')));
+                if (title) {
+                    root = title.closest('[class*="modal"], [class*="Modal"], [role="dialog"]') || title.parentElement;
+                }
+                if (!root) {
+                    const otp = [...document.querySelectorAll('input')].find(i => vis(i) && i.maxLength === 1);
+                    if (otp) {
+                        root = otp.closest('[role="dialog"], [class*="modal"], [class*="Modal"], [class*="popup"], [class*="Popup"]')
+                            || otp.parentElement;
+                    }
+                }
+                if (!root) return;
+                const close = [...root.querySelectorAll('button, [role="button"], span, a')].find(b =>
+                    vis(b) && (/^(close|×|x)$/i.test((b.innerText || '').trim()) ||
+                               /close/i.test(b.getAttribute('aria-label') || '') ||
+                               /close/i.test((b.className || '').toString()))
+                );
                 if (close) close.click();
             }""")
         except Exception:
@@ -12776,6 +12828,45 @@ class SentinelAgent:
             return bool(state.get('applied'))
         except Exception:
             return False
+
+    @staticmethod
+    async def _foundit_responses_redirected(responses) -> bool:
+        """True when an apply response carries a non-empty redirectUrl (external ATS)."""
+        for resp in responses:
+            try:
+                body = await resp.text()
+            except Exception:
+                continue
+            if not body:
+                continue
+            if re.search(r'"(redirectUrl|redirect_url)"\s*:\s*"(?!\s*")[^"]+"', body):
+                return True
+        return False
+
+    async def _foundit_enable_quick_apply_filter(self, page) -> bool:
+        """Turn on the SRP 'Quick Apply' filter so only in-site apply jobs are listed."""
+        try:
+            result = await page.evaluate(r"""() => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const toggle = [...document.querySelectorAll(
+                    'input[aria-label="Quick Apply filter"], .seekerSearchJobsListToolbar_toggleInput'
+                )].find(i => vis(i) || i.closest('label'));
+                if (!toggle) return {found: false};
+                if (toggle.checked) return {found: true, checked: true};
+                const label = toggle.closest('label') || toggle.parentElement;
+                (label || toggle).click();
+                return {found: true, checked: false, clicked: true};
+            }""")
+        except Exception as e:
+            print(f"   ⚠️ Foundit Quick Apply filter failed: {e}")
+            return False
+        print(f"   🎯 Quick Apply filter: {result}")
+        if result.get('clicked'):
+            await asyncio.sleep(random.uniform(2.5, 4.0))
+        return bool(result.get('found'))
 
     async def _foundit_next_page(self, page) -> bool:
         """Click the SRP Next pagination arrow. Returns False when exhausted."""

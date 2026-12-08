@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Sentinel is a Playwright-driven job-application automation bot covering **LinkedIn, Naukri, Instahyre, Hirist, Indeed and Foundit**. It fills application forms, answers screening questions, runs Easy Apply / chatbot / questionnaire flows, and logs every answer it gives or rejects. Q&A is multi-tier: hardcoded intent intercepts in Python → question fingerprints → learned patterns → keyword rules → the JSON pattern corpus (`config/qa_patterns.json`) → question-classifier fallback, with a Gemma LLM (Google AI Studio) as the last resort on Instahyre (every question) and Indeed/Hirist (only when pattern resolution fails). The same JSON corpus is injected into the page for the embedded JS matchers used on LinkedIn/Naukri.
+Sentinel is a Playwright-driven job-application automation bot covering **LinkedIn, Naukri, Instahyre, Hirist, Indeed and Foundit**. It fills application forms, answers screening questions, runs Easy Apply / chatbot / questionnaire flows, and logs every answer it gives or rejects. Q&A is multi-tier: hardcoded intent intercepts in Python → question fingerprints → learned patterns → keyword rules → the JSON pattern corpus (`config/qa_patterns.json`) → question-classifier fallback, with a Gemma LLM (Google AI Studio) as the last resort on Instahyre (every question) and Indeed/Hirist/Foundit (only when pattern resolution fails; Indeed also uses the LLM to transcribe reCAPTCHA audio challenges). The same JSON corpus is injected into the page for the embedded JS matchers used on LinkedIn/Naukri.
 
 ## How to Run
 
@@ -31,7 +31,12 @@ python sentinel export <output-file>
 
 # Live testing
 python scripts/run_live_linkedin_test.py
-python scripts/test_live_naukri_only.py      # also instahyre/hirist/indeed
+python scripts/run_live_foundit_test.py
+python scripts/test_live_naukri_only.py      # per-platform:
+                                            # test_live_instahyre_only.py,
+                                            # test_live_hirist_only.py,
+                                            # test_live_indeed_only.py
+python scripts/test_live_both_tasks.py
 ```
 
 The runner's task table in `src/sentinel/run.py` currently has **10 active tasks** per cycle: Hirist Application, Foundit Application, Instahyre Inbox Questionnaire, Naukri Application, LinkedIn Application, Instahyre Search, Naukri Employment LWD +15, Naukri Employment LWD +14, Naukri Profile Update, Naukri Early Access. The Indeed task is present but commented out. Between cycles the runner keeps launching Instahyre intersession passes for a random 15-20 minute window.
@@ -44,13 +49,28 @@ The runner's task table in `src/sentinel/run.py` currently has **10 active tasks
 | `CHROME_EXECUTABLE_PATH` | Chrome/Chromium executable (`src/core/config.py` default is the macOS Chrome) | `/usr/bin/chromium-browser` |
 | `GOOGLE_AI_API_KEY` | Google AI Studio API key(s) for Gemma. Comma-separated values are accepted | `AQ.Ab8...` |
 | `GOOGLE_AI_API_KEYS` | Same key pool as above; both are merged by `_parse_google_ai_keys()` | `key1,key2` |
-| `RESUME_FILE_PATH` | Resume PDF path for LinkedIn Easy Apply | `/Users/siddhant/Desktop/Resume/SiddhantSinghResume2026.pdf` |
+| `RESUME_FILE_PATH` | Resume PDF path for LinkedIn Easy Apply and Indeed resume upload | `/Users/siddhant/Desktop/Resume/SiddhantSinghResume2026.pdf` |
 | `SENTINEL_PROFILE_DIR` | Persistent seeded Chrome profile used across tasks | `profiles/sentinel_profile` |
-| `CHROME_SEED_PROFILE` | Source profile to seed from (defaults to `CHROME_USER_DATA`) | `/Users/.../Google/Chrome` |
+| `CHROME_SEED_PROFILE` | Fallback source profile when no seed dir is passed (the runner normally passes `CHROME_USER_DATA` as the source) | `/Users/.../Google/Chrome` |
 | `FORCE_RESEED` | `1/true/yes` forces re-copying the seed profile | `1` |
 | `SENTINEL_FOREGROUND_BROWSER` | `1/true/yes` disables macOS background (centered) Chrome mode | `1` |
 | `SENTINEL_MAX_CYCLES` | Stop after N cycles (0 = run forever) | `2` |
 | `SENTINEL_JS_DEBUG` | Enables JS-side debug logging in injected scripts (`window.__SENTINEL_DEBUG__`) | `1` |
+| `INSTAHYRE_MAX_APPLICATIONS` | Cap on Instahyre applications per task | `20` (intersession default) / `5` (normal default) |
+| `INDEED_MAX_APPLICATIONS` | Cap on Indeed applications per task (default 5) | `5` |
+| `SENTINEL_INDEED_MAX_STEPS` | Step cap for one Indeed SmartApply flow (default 25) | `25` |
+| `INDEED_SEARCH_URL` | Explicit Indeed results URL (skips the home→search UI flow) | `https://in.indeed.com/jobs?q=...` |
+| `INDEED_SEARCH_QUERY` / `INDEED_SEARCH_LOCATION` | Override the Indeed search role / location (defaults: random role from `_INDEED_SEARCH_ROLES`, profile location) | `Java Developer` / `Bengaluru, Karnataka` |
+| `SENTINEL_INDEED_DEBUG` | Verbose Indeed flow logging | `1` |
+| `HIRIST_FEED_URL` | Hirist job feed URL (default `https://www.hirist.tech/jobfeed`) | `https://www.hirist.tech/jobfeed` |
+| `HIRIST_FALLBACK_URLS` | Comma-separated fallback Hirist search URLs (else `HIRIST_DEFAULT_FALLBACK_URLS`) | `https://www.hirist.tech/search/...` |
+| `HIRIST_MAX_APPLICATIONS` | Hirist apply cap (default 10) | `10` |
+| `HIRIST_BATCH_SIZE` | Jobs applied per Hirist batch (default 10) | `10` |
+| `HIRIST_BATCH_PAUSE_SECONDS` | Pause between Hirist batches (default 10s) | `10` |
+| `FOUNDIT_MAX_APPLICATIONS` | Foundit apply cap per task (default 15, also the attempt cap) | `15` |
+| `FOUNDIT_MAX_PAGES` | Foundit search pages to scan (default 5) | `5` |
+| `FOUNDIT_SEARCH_URL` | Foundit search URL override (default `FOUNDIT_DEFAULT_SEARCH_URL`) | `https://www.foundit.in/search/...` |
+| `FOUNDIT_OTP_WAIT_SECONDS` | Seconds to wait for a human to enter the Foundit mobile OTP mid-apply; `0` (default) closes the popup and skips the job | `120` |
 
 No `.env.example` exists; `.env` is gitignored and loaded by `src/core/config.py` with the stdlib. There is no `HEADLESS` switch: `headless=False` is hardcoded in the runner's `Browser(...)` calls; background mode on macOS runs headed Chrome behind other windows.
 
@@ -58,41 +78,42 @@ No `.env.example` exists; `.env` is gitignored and loaded by `src/core/config.py
 
 ### Multi-Tier Q&A System
 
-1. **Hardcoded intercepts (PHASE 0 / 0.05 / 0.1)** inside `SentinelAgent._fuzzy_match_question()` (`agent.py:1386`): skip phrases, skill-aware experience/eligibility gates, and a large block of compliance/intent intercepts (work authorization, salary/CTC, notice/LWD, location, essays). Confidence 0.90-0.99.
-2. **Fingerprint matching (PHASE 0.5, `agent.py:2813`)**: `FingerprintMatcher` normalizes questions (stop words + synonym map) and matches the built-in corpus.
-3. **Learned patterns (PHASE 0.6, `agent.py:2839`)**: self-healing patterns and the pattern learner, confidence >= 0.5.
-4. **Keyword priority rules (PHASE 1, `agent.py:2848`)**: category detection and ordered overrides.
-5. **JSON pattern corpus (PHASE 2, `agent.py:3677`)**: `PatternMatcher` over `config/qa_patterns.json` (threshold 0.65), then `_validate_and_retry()`.
-6. **Question-classifier fallback (PHASE 3, `agent.py:3692`)**: `QuestionClassifier` smart defaults, confidence >= 0.4.
-7. **Gemma LLM fallback**: `GemmaLLMClient` (`llm_client.py`) when the tiers above fail on Instahyre/Indeed/Hirist. Fail-open: returns `None` and the caller continues.
+1. **Hardcoded intercepts (PHASE 0 / 0.05 / 0.1)** inside `SentinelAgent._fuzzy_match_question()` (`agent.py:1399`): skip phrases, skill-aware experience/eligibility gates, and a large block of compliance/intent intercepts (work authorization, salary/CTC, notice/LWD, location, essays). Confidence 0.90-0.99.
+2. **Fingerprint matching (PHASE 0.5, `agent.py:2888`)**: `FingerprintMatcher` normalizes questions (stop words + synonym map) and matches the built-in corpus.
+3. **Learned patterns (PHASE 0.6, `agent.py:2914`)**: self-healing learned patterns via `_get_learned_answer()` → `SelfHealingMatcher`, confidence >= 0.5.
+4. **Keyword priority rules (PHASE 1, `agent.py:2923`)**: category detection and ordered overrides.
+5. **JSON pattern corpus (PHASE 2, `agent.py:3780`)**: `PatternMatcher` over `config/qa_patterns.json` (threshold 0.65), then `_validate_and_retry()`.
+6. **Question-classifier fallback (PHASE 3, `agent.py:3795`)**: `QuestionClassifier` smart defaults, confidence >= 0.4.
+7. **Gemma LLM fallback**: `GemmaLLMClient` (`llm_client.py`) when the tiers above fail on Instahyre/Indeed/Hirist/Foundit. Fail-open: returns `None` and the caller continues.
 
 ### QA CSV Logging Pipeline
 
-Every answered, skipped, prefilled or rejected question must reach `~/Desktop/sentinel_errors/qa_results.csv`. `SentinelAgent._log_qa_result()` (`agent.py:4340`, public alias `log_qa_result` at 4397) is the single writer; all platforms funnel through it.
+Every answered, skipped, prefilled or rejected question must reach `~/Desktop/sentinel_errors/qa_results.csv`. `SentinelAgent._log_qa_result()` (`agent.py:4447`, public alias `log_qa_result = _log_qa_result` at 4504) is the single writer; all platforms funnel through it.
 
 | Helper | Purpose |
 |---|---|
-| `_log_qa_entries()` (`agent.py:4402`) | Writes a list of `{question, answer, inputType/input_type/t, selectedOption/s, options, status, source}` dicts; dedupes repeats per application (keyed on `_current_job_url`) and labels blank answers `status='unknown'` |
-| `_log_qa_payload()` (`agent.py:4491`) | Parses a `MARKER\|JSON` string returned by an injected script and feeds `_log_qa_entries()` |
-| `_drain_js_qa_log()` (`agent.py:4558`) | Reads and clears the page-side mirror array `window.__SENTINEL_QA_LOG__` |
-| `_log_naukri_chatbot_result()` (`agent.py:4517`, called at 15712) | Naukri chatbot answer, `CHATBOT_SKIPPED_QUESTION:` and `CHATBOT_SUBMISSION_ERROR:` rows |
+| `_log_qa_entries()` (`agent.py:4509`) | Writes a list of `{question, answer, inputType/input_type/t, selectedOption/s, options, status, source}` dicts; dedupes repeats per application (keyed on `_current_job_url`) and labels blank answers `status='unknown'` |
+| `_log_qa_payload()` (`agent.py:4602`) | Parses a `MARKER\|JSON` string returned by an injected script and feeds `_log_qa_entries()` |
+| `_drain_js_qa_log()` (`agent.py:4669`) | Reads and clears the page-side mirror array `window.__SENTINEL_QA_LOG__` |
+| `_log_naukri_chatbot_result()` (`agent.py:4628`, called at 16638) | Naukri chatbot answer, `CHATBOT_SKIPPED_QUESTION:` and `CHATBOT_SUBMISSION_ERROR:` rows |
+| `_validate_prefilled_answer()` / `_log_prefilled_answer_check()` (`agent.py:4020` / `4094`) | Re-validates a control that already had a value against the Q&A pipeline and logs the audit row (shared by all platforms) |
 | `_log_question_detailed()` / `_log_all_questions()` / `_log_unknown_question()` | Legacy per-question writers |
 
-Injected page scripts push each answered control into their local `formResults` / `genericResults` array **and** into `window.__SENTINEL_QA_LOG__` (`attachQaLog()` at `agent.py:16958`). `_handle_scripted_fallback` drains that global after every `page.evaluate()` (`agent.py:28817-28818`), so early-exit returns (`LINKEDIN_FORM_STUCK`, `LINKEDIN_INVALID_CARD_REMOVED`) never lose rows. LinkedIn modal cleanup also drains before closing (15988, 16072).
+The `_handle_scripted_fallback` page script pushes each answered control into its local `formResults` / `genericResults` array **and** into `window.__SENTINEL_QA_LOG__` (`attachQaLog()` at `agent.py:17883`). Python drains that global after the main form-script evaluate (`agent.py:30060-30061`), so early-exit returns (`LINKEDIN_FORM_STUCK`, `LINKEDIN_INVALID_CARD_REMOVED`) never lose rows. LinkedIn modal cleanup also drains before closing (`agent.py:16914`, `16998`). The Naukri chatbot JS instead returns `MARKER|JSON` payloads handled by `_log_naukri_chatbot_result`.
 
-Per-platform call sites: LinkedIn/generic JS → the drain + payload pair in `_handle_scripted_fallback`; Naukri chatbot → `_log_naukri_chatbot_result` in `_handle_chatbot_loop`; Instahyre → 1 site in `_answer_instahyre_questionnaire` (`agent.py:12265`); Hirist → 8 sites in `_hirist_fill_questionnaire` (`agent.py:11565-11828`); Indeed → 3 sites in `_indeed_answer_questions` (`agent.py:10369-10417`); Foundit → `log_qa_result` per question in `_foundit_answer_questionnaire`.
+Per-platform call sites: LinkedIn/generic JS → the drain + payload pair in `_handle_scripted_fallback`; Naukri chatbot → `_log_naukri_chatbot_result` in `_handle_chatbot_loop`; Instahyre → 1 site in `_answer_instahyre_questionnaire` (`agent.py:13154`); Hirist → 8 sites in `_hirist_fill_questionnaire` (`agent.py:11737-12000`); Indeed → 3 sites in `_indeed_answer_questions` (`agent.py:10541-10589`); Foundit → `log_qa_result` per question in `_foundit_answer_questionnaire` (`agent.py:12543`).
 
 Coverage is locked by `tests/unit/sentinel/test_qa_csv_coverage.py`, `tests/unit/sentinel/test_radio_checkbox_csv.py`, `tests/unit/sentinel/test_linkedin_modal_qa_logging.py`, `tests/unit/platforms/test_hirist_qa_logging_and_console_filtering.py` and `tests/unit/platforms/test_instahyre_gemma_answers.py`.
 
 ### Embedded JavaScript
 
-LinkedIn, Naukri and Instahyre form filling use injected JavaScript via `page.evaluate()`. The JS matchers are huge string literals inside `agent.py` (inside `_handle_scripted_fallback`, `agent.py:16890-28831`, and `_handle_chatbot_loop` for Naukri). The pattern tables are injected at runtime from `qa_patterns.json` by `_inject_patterns_once()` (`agent.py:562`): `window.__SENTINEL_PATTERNS__`, `__SENTINEL_PATTERNS_WITH_DEFAULTS__`, `__SENTINEL_SYNONYMS__`, `__SENTINEL_STOPWORDS__`, `__SENTINEL_PROFILE__`, `__SENTINEL_SKILL_YEARS__`, `__SENTINEL_ZERO_SKILL_OVERRIDES__`, `__SENTINEL_GENERIC_SKILLS__`, `__SENTINEL_EXACT_MATCH_KEYS__`. Synthetic taxonomy combinatorics (`exp_*`, `skill_*_hands_on`, ...) are excluded from injection to stay under Chrome CDP payload limits.
+LinkedIn, Naukri and Instahyre form filling use injected JavaScript via `page.evaluate()`. The JS matchers are huge string literals inside `agent.py` (inside `_handle_scripted_fallback`, `agent.py:17816-30068`, and `_handle_chatbot_loop` for Naukri). The pattern tables are injected at runtime from `qa_patterns.json` by `_inject_patterns_once()` (`agent.py:563`; skipped on Instahyre/Hirist/Indeed/Foundit/profile/earjobs pages): `window.__SENTINEL_PATTERNS__`, `__SENTINEL_PATTERNS_WITH_DEFAULTS__`, `__SENTINEL_SYNONYMS__`, `__SENTINEL_STOPWORDS__`, `__SENTINEL_PROFILE__`, `__SENTINEL_SKILL_YEARS__`, `__SENTINEL_ZERO_SKILL_OVERRIDES__`, `__SENTINEL_GENERIC_SKILLS__`, `__SENTINEL_EXACT_MATCH_KEYS__`, `__SENTINEL_DEBUG__`, `__SENTINEL_IS_INTERSESSION__` and the `__SENTINEL_ISVISIBLE__` helper. Synthetic taxonomy combinatorics (`exp_*`, `skill_*_hands_on`, ...) are excluded from injection to stay under Chrome CDP payload limits.
 
 ### Key Conventions
 
 - `qa_patterns.json` is the single source of truth for Q&A patterns
 - `input_type_defaults` in patterns map HTML input types to appropriate answer formats
-- Platform detection via `self._current_platform` (Python, `_detect_platform()` at `agent.py:802`) and `window.location.hostname` (JS)
+- Platform detection via `self._current_platform` (Python, `_detect_platform()` at `agent.py:807`) and `window.location.hostname` (JS)
 - `profiles/resume.json` is the profile source for `ProfileStore` (name/email/phone required)
 - Dynamic placeholders are resolved by `PatternMatcher._resolve_dynamic()` (see below)
 
@@ -131,11 +152,11 @@ These are the current conventions for the pattern corpus (Dec 2026):
 - **Marketing/contact opt-ins**: answer Yes (job alerts, newsletters, WhatsApp/SMS updates, recruiter contact). Required terms/privacy/data-processing consents are also Yes.
 - **City living / "based in X" confirmations**: answer Yes for any city. The candidate is 100% open to relocation (Nov 28 policy, also implemented in `pattern_matcher._resolve_question_intent` and `QuestionClassifier`). Exception: JS `fuzzyMatch` Pass 5 still defaults non-Bangalore living questions to `No` when nothing else matched.
 - **Work authorization**: India → authorized / no sponsorship needed. US/UK/EU/CA/AU → not authorized, **require sponsorship = Yes** in the corpus. Note: `pattern_matcher._resolve_question_intent` (`pattern_matcher.py:510-513`) and JS Pass 5 still force `No` on generic sponsorship prompts; changing the final runtime answer would require a logic change.
-- **PII**: the corpus carries real values (name, email, phone, DOB, PAN, address) with `sensitive` / `requires_exact_match` where appropriate; Aadhaar/passport are `NA` (not in the profile).
+- **PII**: the corpus carries real values (name, email, phone, DOB, PAN, address) with `sensitive` / `requires_exact_match` where appropriate; passport answers are `Not applicable`. Aadhaar is inconsistent: one pattern carries a number while `pii_aadhaar_number` is `NA`.
 
 ## Platform-Specific Rules
 
-**Experience policy:** total experience is **4.5 years (54 months)** everywhere. Every platform answers **"4.5 Years"** (numeric controls carry `4.5`) **except LinkedIn**, whose numeric-only fields get a bare **`"4"`** — truncated, never rounded (`Math.round(4.5)` would yield `5`). `QuestionClassifier` defines platform configs only for Naukri, LinkedIn, Instahyre and `default`, so Indeed and Hirist use the `default` 4.5-year values.
+**Experience policy:** total experience is **4.5 years (54 months)** everywhere. Every platform answers **"4.5 Years"** (numeric controls carry `4.5`) **except LinkedIn**, whose numeric-only fields get a bare **`"4"`** — truncated, never rounded (`Math.round(4.5)` would yield `5`). `QuestionClassifier` defines platform configs only for Naukri, LinkedIn, Instahyre and `default`, so Indeed, Hirist and Foundit use the `default` 4.5-year values.
 
 ### LinkedIn
 - Experience as **bare whole numbers**, truncated (`4`, not `4.5` or `5`)
@@ -167,23 +188,25 @@ These are the current conventions for the pattern corpus (Dec 2026):
 
 ### Foundit
 - Experience as **"4.5 Years"** (numeric controls `4.5`); default `QuestionClassifier` config
-- In-site apply is a **single API call** (`POST /job-detail/api/jobApply`, body `{"job":{"jobId":...}}`) triggered by `#applyBtn.jobMainInfoCard__applyButton`; `#applyBtn` is duplicated in the similar-jobs carousel, always scope it
-- Popups before submit: **Screen Questionnaire** (`applyJobLogic__*`; radio/checkbox/select/textarea; Apply disabled until every answer is filled), **Manage Profile** (exactly one active profile), identity form (name/email/mobile → `jobApplyAOR`), Profile not found
-- Applied marker: `.applyJob__btn--applied`, text `Applied`/`Application Sent`, `/applied-success`, or the entry in `Dashboard → Applied jobs` (`/seeker/dashboard?activeTab=applied`)
+- In-site apply is one click on the main apply button: `_foundit_click_apply()` (`agent.py:12390`) scopes `#applyBtn` to `[class*="jobMainInfoCard"]` (the id is duplicated in the similar-jobs carousel) and skips cards already marked `applyJob__btn--applied`. The handler also listens for the `POST .../jobApply` response and treats a 2xx as success when the button state lags.
+- Popups before submit: **Screen Questionnaire** (`applyJobLogic__*`; radio/checkbox/select/textarea; Apply disabled until every answer is filled), **Manage Profile** (exactly one active profile), identity form (name/email/mobile into `.applyJobLogic__fields input`), Profile not found, captcha, error toast, and **mobile OTP verification** (`_foundit_wait_for_otp()` at `agent.py:12750` waits `FOUNDIT_OTP_WAIT_SECONDS` for a human, otherwise the job is skipped)
+- Applied marker: button state/label (`Applied`, "already applied"), `/applied-success`, or a success toast. `_foundit_verify_applied()` (`agent.py:12790`) polls these and reloads once to re-read server-rendered state.
 - External-ATS jobs show "This job is posted on the external site" → skip
-- Job links open a **new tab**; the handler navigates in place (the runner popup allowlist also covers foundit)
-- Per-job apply only, capped by `FOUNDIT_MAX_APPLICATIONS` (default 15, also the attempt cap); search URL via `FOUNDIT_SEARCH_URL`
+- Job links open a **new tab**; the handler navigates in place (the runner popup allowlist covers `smartapply, indeed.com, hirist, instahyre, naukri, linkedin, foundit, monsterindia` and auto-closes everything else)
+- Per-job apply only, capped by `FOUNDIT_MAX_APPLICATIONS` (default 15, also the attempt cap). The SRP is paginated through `FOUNDIT_MAX_PAGES` (default 5) via `_foundit_next_page()`; search URL via `FOUNDIT_SEARCH_URL`.
+- **Quick Apply only**: the SRP Quick Apply filter is enabled (`_foundit_enable_quick_apply_filter`), the JD button label must contain `Quick` (`Apply Now` jobs are skipped), and an apply response carrying a non-empty `redirectUrl` (external ATS) is never counted as applied.
+- Questionnaire falls back to Gemma when no pattern answer exists or confidence < 0.5 (LLM budget 10 per questionnaire)
 
 ## Q&A Matching Flow (Complete)
 
-Entry point: `SentinelAgent._fuzzy_match_question()` at `agent.py:1386`
+Entry point: `SentinelAgent._fuzzy_match_question()` at `agent.py:1399`
 
 ```
-PHASE 0: Skip Patterns (line 1399)
+PHASE 0: Skip Patterns (line 1412)
   Detects skip/restart phrases → returns ('', 1.0)
   Keywords: 'skip this question', 'try again', 'restart conversation', ...
   ↓
-PHASE 0.05: Skill-aware experience & eligibility gates (line 1410)
+PHASE 0.05: Skill-aware experience & eligibility gates (line 1423)
   - 0-5 self-rating scales → 3 for AI topics, else 4
   - CTC threshold gate (_answer_ctc_threshold_gate)
   - Experience threshold gate (_answer_experience_threshold_gate)
@@ -191,8 +214,8 @@ PHASE 0.05: Skill-aware experience & eligibility gates (line 1410)
   - Skill-years resolution: unknown tech → total experience (4.5),
     zero domains (product manager, SAP, Oracle ERP, ...) → 0
   ↓
-PHASE 0.1: Critical Compliance & Specific Intent Intercepts (line 1494)
-  Large hardcoded block (agent.py:1494-2812), confidence 0.95-0.99:
+PHASE 0.1: Critical Compliance & Specific Intent Intercepts (line 1507)
+  Large hardcoded block (agent.py:1507-2885), confidence 0.95-0.99:
   - Conflict of interest / cooling period / non-compete / disciplinary → 'No'
   - Address → 'Bengaluru, Karnataka, India'
   - Scalable backend system / REST APIs in Spring Boot → long technical answers
@@ -201,14 +224,14 @@ PHASE 0.1: Critical Compliance & Specific Intent Intercepts (line 1494)
   - Pronouns → 'He/Him/His'
   - Work authorization / ex-employee / relocation → platform-aware values
   ↓
-PHASE 0.5: Fingerprint Matching (line 2813)
+PHASE 0.5: Fingerprint Matching (line 2888)
   FingerprintMatcher normalizes and matches question variations.
   Resolves dynamic values; validates via detect_expected_format() + validate_answer().
   ↓
-PHASE 0.6: Learned Pattern Matching (line 2839)
-  Self-healing patterns + pattern learner. Threshold: confidence >= 0.5
+PHASE 0.6: Learned Pattern Matching (line 2914)
+  Self-healing learned patterns (_get_learned_answer). Threshold: confidence >= 0.5
   ↓
-PHASE 1: Keyword-based Priority Matching (line 2848)
+PHASE 1: Keyword-based Priority Matching (line 2923)
   Category detection variables (verified):
   - is_salary_question, is_experience_question, is_notice_question
   - is_rating_question, is_yes_no_proficiency, is_project_count
@@ -219,39 +242,39 @@ PHASE 1: Keyword-based Priority Matching (line 2848)
   - Compound CTC before current-only/expected-only
   - LWD date before notice period; "days left" returns the day count
   ↓
-PHASE 2: JSON Pattern Fuzzy Matching (line 3677)
+PHASE 2: JSON Pattern Fuzzy Matching (line 3780)
   PatternMatcher over qa_patterns.json (3 tiers), then _validate_and_retry().
   ↓
-PHASE 3: Smart Category Fallback (line 3692)
+PHASE 3: Smart Category Fallback (line 3795)
   QuestionClassifier defaults. Threshold: confidence >= 0.4
   ↓
-FINAL: Return (None, best_score) (line 3709)
+FINAL: Return (None, best_score) (line 3812)
 ```
 
 ### JS-Side FuzzyMatch
 
-#### Naukri Chatbot (inside `_handle_chatbot_loop`, agent.py:13192; `fuzzyMatch` defined at 13234, called at 14026)
+#### Naukri Chatbot (inside `_handle_chatbot_loop`, agent.py:14081; `fuzzyMatch` defined at 14123, called at 14952)
 1. `detectInputType(chatLayer)` decides text/select/radio/checkbox/date/button before matching
 2. Pre-check intercepts (compliance, PII, location, salary, notice, education, ...)
 3. Pattern matching: sorts keys by length (descending), exact → substring → normalized match with collision detection
 4. Post-match: Yes/No override, numeric exclusion, negative-indicator checks
 
-#### LinkedIn / generic form (inside `_handle_scripted_fallback`, agent.py:16890; `fuzzyMatch` defined at 17247)
+#### LinkedIn / generic form (inside `_handle_scripted_fallback`, agent.py:17816; `fuzzyMatch` defined at 18173)
 6-pass matching:
 | Pass | Line | Description |
 |---|---|---|
-| 1 | 17589 | Exact match (highest priority) |
-| 2 | 17595 | Substring match with anti-collision guards |
-| 3 | 17624 | Contains-words match (all significant words) |
-| 4 | 17653 | Keyword overlap (score threshold 0.35) |
-| 5 | 17679 | Smart type-based defaults (safety net) |
-| 6 | 17892 | Platform-specific overrides (post-match disambiguation) |
+| 1 | 18540 | Exact match (highest priority) |
+| 2 | 18546 | Substring match with anti-collision guards |
+| 3 | 18576 | Contains-words match (all significant words) |
+| 4 | 18605 | Keyword overlap (score threshold 0.35) |
+| 5 | 18631 | Smart type-based defaults (safety net) |
+| 6 | 18864 | Platform-specific overrides (post-match disambiguation) |
 
 ## Platform Internals
 
-### LinkedIn Form Filling (`_handle_scripted_fallback`, line 16890)
+### LinkedIn Form Filling (`_handle_scripted_fallback`, line 17816)
 
-1. **Pattern Injection**: `_inject_patterns_once()` (line 562) injects the JSON corpus as `window.__SENTINEL_PATTERNS__` / `__SENTINEL_PATTERNS_WITH_DEFAULTS__` via `page.evaluate()` (skipped on Instahyre/Hirist/Indeed/profile pages)
+1. **Pattern Injection**: `_inject_patterns_once()` (line 563) injects the JSON corpus as `window.__SENTINEL_PATTERNS__` / `__SENTINEL_PATTERNS_WITH_DEFAULTS__` via `page.evaluate()` (skipped on Instahyre/Hirist/Indeed/Foundit/profile/earjobs pages)
 2. **Form Detection**: Detects Easy Apply modal, iterates form sections
 3. **Input Handling**:
    - **Radio buttons**: matches label text against patterns, selects best option
@@ -262,43 +285,50 @@ FINAL: Return (None, best_score) (line 3709)
 4. **6-Pass FuzzyMatch**: see above
 5. **Platform Overrides**: LinkedIn-specific transformations (whole-number experience, raw INR salary)
 
-### Naukri Chatbot (`_handle_chatbot_loop`, line 13192)
+### Naukri Chatbot (`_handle_chatbot_loop`, line 14081)
 
-1. **Chatbot Detection**: waits for `chatbot_DrawerContentWrapper`
+1. **Chatbot Detection**: waits for `chatbot_DrawerContentWrapper`, then falls back to `div[class*="ChatbotContainer"]`, `.chatbot_Drawer`, `.chatbot_MessageContainer`, ... while rejecting drawers inside header/profile regions
 2. **Question Extraction**: reads question text from the chatbot DOM
 3. **Input-Type-Aware fuzzyMatch**: detects control type before matching
 4. **Answer Injection**: fills the answer into the chatbot input
 5. **Iteration**: loops through chatbot questions until completion
-6. **Post-Apply Navigation**: handles the post-apply redirect (`_handle_naukri_post_apply`, line 13071)
+6. **Post-Apply Navigation**: `_handle_naukri_post_apply` (line 13960) resolves the cumulative applied count (`TARGET_JOBS = 5`, accepts 4/5 as close enough, no-progress breaker) and handles the post-apply redirect
 7. **Platform Overrides**: Naukri formatting ("4.5 Years", raw INR)
 
-### Instahyre (`_answer_instahyre_questionnaire`, line 12003)
+### Instahyre (`_answer_instahyre_questionnaire`, line 12892)
 
 1. **Angular Scope Manipulation**: reads/writes form data through Angular scopes
-2. **LLM Integration**: Gemma answers questionnaire questions (`agent.py:12203`)
-3. **Questionnaire Flow**: iterates questionnaire sections
-4. **Acknowledgment Flow**: `_send_instahyre_ack` (line 12658) handles the acknowledgement message
-5. **Submission**: submits the completed questionnaire
+2. **LLM Integration**: Gemma answers questionnaire questions (`agent.py:13036-13096`)
+3. **Questionnaire Flow**: iterates questionnaire sections; paginated job search draws 15 skills per run (`_get_instahyre_skills` — static 8 languages + 7 frameworks on the main search task, a stable random draw on intersession passes)
+4. **Acknowledgment Flow**: `_send_instahyre_ack` (line 13547) sends either the questionnaire-completion ack or a general interest reply, idempotent against the thread history, with 3 attempts and dispatch verification
+5. **Submission**: submits the completed questionnaire. Job applications in the search/intersession loop are capped by `INSTAHYRE_MAX_APPLICATIONS` (20 intersession / 5 normal, `agent.py:7756`) — the inbox questionnaire path does not consult it.
 
-Inbox flow: `_handle_instahyre_inbox_task()` (line 8002) opens message cards, fills the questionnaire, sends the ack, and stops when the first card already has the ack.
+Inbox flow: `_handle_instahyre_inbox_task()` (line 8174) opens message cards, fills the questionnaire, sends the ack, and stops when the first card (or any later card) already has the ack. It reuses `_processed_questionnaires` (an already-completed questionnaire URL only gets the ack) and sends a plain interest reply when a card has no questionnaire link. The search loop also skips "View active jobs" modals and ends on exhaustion caps (3 consecutive scrolls, 8 `NO_ACTION` results, or 5 consecutive load waits).
 
-### Hirist (`_hirist_fill_questionnaire`, line 11522)
+### Hirist (`_hirist_fill_questionnaire`, line 11694)
 
-`_handle_hirist_apply_task()` (line 10648) collects every job link, clicks apply, scans the questionnaire (`_hirist_scan_questionnaire`, 11034), resolves options (`_hirist_pick_option`, 11234) and fills controls. Gemma is consulted only when pattern resolution fails (lines 11601, 11749).
+`_handle_hirist_apply_task()` (line 10820) collects every job link, clicks apply, scans the questionnaire (`_hirist_scan_questionnaire`, 11206), resolves options (`_hirist_pick_option`, 11406) and fills controls. It applies in batches (`HIRIST_BATCH_SIZE`, pause `HIRIST_BATCH_PAUSE_SECONDS`) with a cap of `HIRIST_MAX_APPLICATIONS` (default 10), falls back through shuffled search URLs (`HIRIST_DEFAULT_FALLBACK_URLS` / `HIRIST_FALLBACK_URLS`) when the feed is exhausted, truncates answers to the field's `maxChars` (`_hirist_truncate`), validates prefills, and re-checks applications that only showed a toast (`_hirist_recheck_applied`). Gemma is consulted when no pattern answer exists or confidence is low (client at 11698, used at 11780 and 11926).
 
-### Indeed (`_indeed_answer_questions`, line 10234)
+### Indeed (`_indeed_answer_questions`, line 10406)
 
-`_handle_indeed_apply_task()` (line 8966) drives search, Easy-apply filtering, job cards and the SmartApply frame. Text/radio/checkbox/select setters live at 10430/10488/10555/10611; Gemma is consulted on unresolved questions (line 10359).
+`_handle_indeed_apply_task()` (line 9138) drives search, Easy-apply filtering, job cards and the SmartApply frame. Text/radio/checkbox/select setters live at 10602/10660/10727/10783; Gemma is consulted on unresolved questions (line 10526). The flow also injects stealth patches (`_indeed_apply_stealth`), solves the reCAPTCHA checkbox and audio challenge (`_indeed_solve_recaptcha`, `_indeed_solve_audio_challenge` — the audio clip is transcribed through the LLM), uploads `RESUME_FILE_PATH` (`_indeed_handle_resume`) and post-processes answers (`_indeed_align_radio_answer`, `_indeed_format_input_answer`). Apply caps: `INDEED_MAX_APPLICATIONS` (default 5), `SENTINEL_INDEED_MAX_STEPS` (default 25 per apply flow).
+
+### Cross-platform guards
+
+- **Rate limits**: `RateLimiter` (`rate_limiter.py`) spaces actions per platform. A Naukri rate-limit snackbar sets `naukri_rate_limit_until` (9 h pause); LinkedIn Easy Apply / silent-quota limits set `linkedin_rate_limit_until` (3 h pause).
+- **LinkedIn**: the loop caps at 5 applications per task, counts a success modal once per job (`_count_linkedin_success`), retries custom dropdowns up to 3 times before closing the modal and skipping, dismisses the "Continue applying" safety modal, uploads the resume in a 4-stage flow (`_handle_linkedin_resume_upload`), detects modals with 5 strategies (`_is_linkedin_modal_open_robust`), closes them React-safely (`_close_linkedin_modal` never removes React-owned nodes), and recovers from a vanished job list (`_recover_linkedin_no_job_list`, after 3 consecutive no-list results).
+- **Naukri**: the chatbot loop closes the task after 3 consecutive turns without a chatbot (`_naukri_no_chatbot_max`), caps at 30 iterations, stops on the same question 3× or 3 waits after an answer, cycles job sections (max 6 switches), and targets 5 jobs per post-apply resolution. The runner also skips the Naukri task while `naukri_rate_limit_until` is active.
+- **Instahyre**: the search paginates through 30-job pages (no infinite scroll); an empty opportunities page or 5 consecutive load waits ends the task.
 
 ### Task dispatch
 
-`SentinelAgent.run()` (`agent.py:5330`) is a 120-step loop (`MAX_STEPS_DEFAULT`) that dispatches: Instahyre inbox → Indeed → Hirist → Naukri profile-update / employment-LWD / early-access handlers → otherwise `_handle_scripted_fallback()` (LinkedIn, Naukri jobs, Instahyre search).
+`SentinelAgent.run()` (`agent.py:5473`) loops up to `_get_max_steps()` steps: `MAX_STEPS_INSTAHYRE = 50` for Instahyre tasks, `MAX_STEPS_LINKEDIN = 120` for LinkedIn, `MAX_STEPS_DEFAULT = 120` otherwise. It dispatches: Instahyre inbox → Indeed → Hirist → Foundit → Naukri profile-update / employment-LWD / early-access handlers → otherwise `_handle_scripted_fallback()` (LinkedIn, Naukri jobs, Instahyre search).
 
 ---
 
 ## qa_patterns.json Schema
 
-**File:** `config/qa_patterns.json` (~75 MiB / 78,518,528 bytes, 1,327,589 lines, 67,861 pattern groups, 227,871 question variants)
+**File:** `config/qa_patterns.json` (~76 MiB / 79,945,289 bytes, 1,364,285 lines, 68,876 pattern groups, 230,667 question variants)
 
 ### Top-Level Structure
 
@@ -320,17 +350,17 @@ Only `patterns` is read by the code. `platform_defaults`, `platform_specific_rul
 
 | Field | Type | Required | Description | Entries |
 |---|---|---|---|---|
-| `patterns` | `string[]` | Yes | Question text variants (lowercased) for fuzzy matching | 67,861 |
-| `category` | `string` | Yes | Classification label (see categories below) | 67,861 |
-| `default` | `string` | Yes | Default answer (static or dynamic placeholder) | 67,861 |
-| `priority` | `number` | Yes in practice | Match priority (higher = matched first, range 2-20) | 67,861 |
-| `input_type_defaults` | `object` | Yes in practice | Maps HTML input types → answer formats | 67,861 |
-| `negative_patterns` | `string[]` | No | Substrings that disqualify this pattern | 13,070 |
+| `patterns` | `string[]` | Yes | Question text variants (lowercased) for fuzzy matching | 68,876 |
+| `category` | `string` | Yes | Classification label (see categories below) | 68,876 |
+| `default` | `string` | Yes | Default answer (static or dynamic placeholder) | 68,876 |
+| `priority` | `number` | Yes in practice | Match priority (higher = matched first, range 1-26) | 68,876 |
+| `input_type_defaults` | `object` | Yes in practice | Maps HTML input types → answer formats | 68,876 |
+| `negative_patterns` | `string[]` | No | Substrings that disqualify this pattern | 13,773 |
 | `platform_overrides` | `object` | No | Per-platform answer overrides | 189 |
 | `requires_exact_match` | `boolean` | No | No substring/fuzzy matching allowed (PII/sensitive) | 110 |
 | `numeric_default` | `string` | No | Numeric-only answer (e.g. "23" for salary) | 87 |
 | `sensitive` | `boolean` | No | Contains PII (phone, email, DOB, PAN, passport) | 61 |
-| `note` | `string` | No | Human-readable documentation | 59 |
+| `note` | `string` | No | Human-readable documentation | 1,059 |
 | `inr_default` | `string` | No | Raw INR value (e.g. "3000000") | 12 |
 | `lpa_default` | `string` | No | LPA value (e.g. "30") | 12 |
 | `dynamic_answer` | `boolean` | No | Answer computed at runtime | 8 |
@@ -341,33 +371,33 @@ Only `patterns` is read by the code. `platform_defaults`, `platform_specific_rul
 
 Six keys are present on every pattern: `text`, `textarea`, `radio`, `select`, `checkbox`, `number`.
 
-Optional keys (16 distinct keys in total): `text_inr` (499), `text_lpa` (495), `date` (49), `select-education` (33), `select-location` (26), `tel` (12), `select-aggressive` (8), `button` (5), `numeric` (2), `select-ctc` (1). `button` aliases to `radio` and `numeric` to `number` in `input_type_sanitizer.INPUT_TYPE_ALIASES`.
+Optional keys (16 distinct keys in total): `text_inr` (509), `text_lpa` (505), `date` (50), `select-education` (37), `select-location` (26), `tel` (12), `select-aggressive` (8), `button` (5), `numeric` (2), `select-ctc` (1). `button` aliases to `radio`, `numeric` to `number` and `select-ctc` to `text` in `input_type_sanitizer.INPUT_TYPE_ALIASES`.
 
 ### All 27 Categories
 
 | Category | Count |
 |---|---|
-| `skills` | 52,407 |
-| `experience` | 12,492 |
-| `preference` | 558 |
-| `soft_skills` | 308 |
-| `location` | 292 |
+| `skills` | 53,109 |
+| `experience` | 12,497 |
+| `preference` | 594 |
+| `location` | 352 |
+| `soft_skills` | 342 |
 | `yes_no` | 258 |
-| `availability` | 224 |
-| `education` | 213 |
-| `salary` | 196 |
+| `availability` | 246 |
+| `education` | 231 |
+| `salary` | 214 |
+| `compliance` | 175 |
 | `personal_info` | 163 |
-| `compliance` | 158 |
-| `notice_period` | 120 |
-| `employment` | 107 |
+| `notice_period` | 138 |
+| `employment` | 126 |
 | `work_authorization` | 87 |
-| `technical` | 73 |
-| `work_mode` | 46 |
+| `technical` | 74 |
+| `work_mode` | 69 |
 | `technical_screening` | 46 |
-| `data_consent` | 35 |
+| `data_consent` | 46 |
+| `behavioral` | 41 |
+| `self_identification` | 30 |
 | `screening` | 28 |
-| `self_identification` | 25 |
-| `behavioral` | 15 |
 | `role` | 3 |
 | `skip` | 2 |
 | `leadership` | 2 |
@@ -409,20 +439,21 @@ Resolved by `PatternMatcher._resolve_dynamic()`:
 **Full:**
 ```json
 "current_salary": {
-  "patterns": ["ctc", "gross current salary"],
+  "patterns": ["ctc", "gross current salary", "current ctc", "..."],
   "category": "salary",
   "default": "23 LPA",
   "numeric_default": "23",
   "priority": 7,
-  "negative_patterns": ["expected ctc", "expected salary"],
+  "negative_patterns": ["expected ctc", "expected salary", "..."],
   "input_type_defaults": {
     "radio": "23",
     "select": "23 LPA",
     "text": "23 LPA",
     "number": "23",
     "text_inr": "2300000",
+    "text_lpa": "23",
     "textarea": "23 LPA",
-    "checkbox": "Yes"
+    "checkbox": "23"
   }
 }
 ```
@@ -441,7 +472,7 @@ Resolved by `PatternMatcher._resolve_dynamic()`:
 4. **Set category** (one of the 27 categories)
 5. **Set default answer** (platform-appropriate format)
 6. **Add `input_type_defaults`** for the relevant controls (all six core keys is the house style)
-7. **Set priority** (2-20, higher = matched first)
+7. **Set priority** (higher = matched first; the corpus currently spans 1-26)
 8. **Add `negative_patterns`** if the pattern could over-match
 9. **Validate JSON** and run the input-type audit:
    ```bash
@@ -460,10 +491,10 @@ Resolved by `PatternMatcher._resolve_dynamic()`:
 
 | Priority | Use Case |
 |---|---|
-| 2-5 | Generic/broad patterns (experience, location) |
+| 1-5 | Generic/broad patterns (experience, location) |
 | 6-10 | Standard patterns (salary, notice period) |
 | 11-15 | Specific technical patterns |
-| 16-20 | Highly specific/technical explanations |
+| 16-26 | Highly specific/technical explanations |
 
 ### Field Usage Guide
 
@@ -519,9 +550,9 @@ Add a test in `tests/unit/qa/test_qa_*.py` if the pattern is critical. Existing 
 
 | File | Lines | Purpose |
 |---|---|---|
-| `src/sentinel/agent.py` | 28,831 | Core `SentinelAgent` class (139 methods). Q&A tiers (`_fuzzy_match_question`), platform handlers, embedded JS (`_handle_scripted_fallback` spans 16890-28831), CSV logging |
-| `src/sentinel/run.py` | 1,585 | Runner. `Browser` class (Chrome lifecycle, CDP background mode, profile seeding), `main()` task table + cycle/intersession loop |
-| `src/sentinel/prompts.py` | 472 | Task prompts: `COMMON_CONTEXT`, `NAUKRI_JOB_APPLY_TASK`, `LINKEDIN_JOB_APPLY_TASK`, `INSTAHYRE_*`, `HIRIST_JOB_APPLY_TASK`, `INDEED_JOB_APPLY_TASK`, LWD task builder |
+| `src/sentinel/agent.py` | 30,074 | Core `SentinelAgent` class (158 methods). Q&A tiers (`_fuzzy_match_question`), platform handlers, embedded JS (`_handle_scripted_fallback` spans 17816-30068), CSV logging |
+| `src/sentinel/run.py` | 1,576 | Runner. `Browser` class (Chrome lifecycle, CDP background mode, profile seeding + cookie hydration), `main()` task table + cycle/intersession loop. One shared Playwright instance (reset after each task), 3-attempt navigation retry, Chrome temp sweeping, and runner-level rate-limit skips |
+| `src/sentinel/prompts.py` | 540 | Task prompts: `COMMON_CONTEXT`, `NAUKRI_JOB_APPLY_TASK`, `NAUKRI_TASK_CONTEXT` (unused), `NAUKRI_PROFILE_UPDATE_TASK`, `NAUKRI_EMPLOYMENT_LWD_15/14_TASK`, `NAUKRI_EARLY_ACCESS_TASK`, `LINKEDIN_JOB_APPLY_TASK`, `INSTAHYRE_SEARCH_TASK`, `INSTAHYRE_INTERSESSION_TASK`, `INSTAHYRE_INBOX_QUESTIONNAIRE_TASK`, `HIRIST_JOB_APPLY_TASK`, `INDEED_JOB_APPLY_TASK`, `FOUNDIT_JOB_APPLY_TASK`, `_build_lwd_task()` |
 | `src/sentinel/cli.py` | 410 | Learning-analytics CLI (`stats`, `patterns`, `failures`, `unknown`, `learn`, `export`) |
 | `src/sentinel/schemas.py` | 28 | `ManagerIntent`, `ActionResult`, `SentinelState` dataclasses |
 
@@ -529,8 +560,8 @@ Add a test in `tests/unit/qa/test_qa_*.py` if the pattern is critical. Existing 
 
 | File | Lines | Purpose |
 |---|---|---|
-| `config/qa_patterns.json` | 1,327,589 | Single source of truth for Q&A. 67,861 groups / 227,871 variants across 27 categories |
-| `src/patterns/pattern_matcher.py` | 1,512 | `PatternMatcher`: 3-tier matching (exact/substring, category-scoped, global fuzzy) with `difflib.SequenceMatcher` (threshold 0.65), normalization (C++ → cpp, C# → csharp), negative patterns, intent resolution, dynamic markers |
+| `config/qa_patterns.json` | 1,364,285 | Single source of truth for Q&A. 68,876 groups / 230,667 variants across 27 categories |
+| `src/patterns/pattern_matcher.py` | 1,513 | `PatternMatcher`: 3-tier matching (exact/substring, category-scoped, global fuzzy) with `difflib.SequenceMatcher` (threshold 0.65), normalization (C++ → cpp, C# → csharp), negative patterns, intent resolution, dynamic markers |
 | `src/patterns/pattern_loader.py` | 373 | `load_patterns()` (mtime-cached), `validate_patterns()`, `PatternLoader` class |
 | `src/patterns/input_aware_resolver.py` | 740 | `InputAwareResolver`, `Option`, `MatchResult`, `NumericRangeMatcher`, `OptionExtractor`. Maps answers to available options (ranges, synonyms, notice/CTC logic) |
 | `src/patterns/input_type_sanitizer.py` | 2,090 | `sanitize_answer` / `sanitize_answer_structural`, `build_input_type_defaults`, intent detection, PII detection, candidate constants. Makes answers structurally safe per control type |
@@ -551,7 +582,7 @@ Add a test in `tests/unit/qa/test_qa_*.py` if the pattern is critical. Existing 
 |---|---|---|
 | `src/sentinel/self_healing.py` | 499 | `FailureLogger`, `LearnedPattern`, `RecoveryEngine`, `SelfHealingMatcher`. Logs failures to `failure_log.jsonl`, persists learned patterns, recovery strategies |
 | `src/sentinel/question_classifier.py` | 915 | `QuestionClassifier`: keyword/regex categorization, platform configs, smart defaults, option-aware answers |
-| `src/sentinel/question_fingerprint.py` | 1,026 | `FingerprintMatcher`, `SuccessTracker`, `detect_expected_format`, `validate_answer`, `SYNONYM_MAP`, `STOP_WORDS`. LRU-cached fingerprints, stats capped at 20k entries |
+| `src/sentinel/question_fingerprint.py` | 1,032 | `FingerprintMatcher`, `SuccessTracker`, `detect_expected_format`, `validate_answer`, `SYNONYM_MAP`, `STOP_WORDS`. LRU-cached fingerprints, stats capped at 20k entries |
 | `src/sentinel/llm_client.py` | 841 | `GemmaLLMClient`: Google AI Studio REST client, dynamic model discovery, fallback chain, key rotation, capped backoff, fail-open. `get_candidate_facts()` builds the candidate factsheet |
 
 ### Browser & Session Management
@@ -560,8 +591,8 @@ Add a test in `tests/unit/qa/test_qa_*.py` if the pattern is critical. Existing 
 |---|---|---|
 | `src/sentinel/session_manager.py` | 103 | `SessionManager`: page crash/inactivity tracking, reload/re-navigate recovery, max 3 crashes |
 | `src/sentinel/ui_error_detector.py` | 723 | `UIErrorDetector` + `UIErrorRecovery`: per-platform validation/modal error detection, `ErrorType` enum, ARIA invalid checks, recovery suggestions |
-| `src/sentinel/rate_limiter.py` | 78 | `RateLimiter`: per-platform delays (Naukri 1.5s, LinkedIn 2.0s, Instahyre 1.5s), exponential backoff capped at 60s, jitter |
-| `src/sentinel/human_behavior.py` | 396 | Human-like mouse movement (bezier), scrolling, clicking, typing, input resync, random delays |
+| `src/sentinel/rate_limiter.py` | 79 | `RateLimiter`: per-platform delays (Naukri 1.5s, LinkedIn 2.0s, Instahyre 1.5s, Foundit 1.5s, default 1.0s), exponential backoff capped at 60s, jitter |
+| `src/sentinel/human_behavior.py` | 396 | Human-like mouse movement (linear interpolation with random offsets), scrolling, clicking, typing, input resync (`resync_all_inputs`), random delays |
 | `src/sentinel/form_state_validator.py` | 106 | `FormStateValidator`: before/after form snapshots, expected-change and required-field validation |
 
 ### Scripts
@@ -572,22 +603,34 @@ Add a test in `tests/unit/qa/test_qa_*.py` if the pattern is critical. Existing 
 | `scripts/repair_qa_patterns.py` | Repairs/validates qa_patterns.json structure |
 | `scripts/audit_qa_input_types.py` | Audits every pattern's `input_type_defaults` for control incompatibilities |
 | `scripts/generate_50k_patterns.py` + `scripts/taxonomy_data.py` | Generates the synthetic tech × feature pattern families (571 technologies × 25 features × 5 families) |
+| `scripts/generate_qa_expansion_1000.py` | Generates the 1,000-pattern QA expansion families |
 | `scripts/run_live_linkedin_test.py` | Live LinkedIn form-filling test |
+| `scripts/run_live_foundit_test.py` / `scripts/probe_foundit_live.py` / `scripts/probe_foundit_otp.py` | Live Foundit apply test / read-only probe / OTP-state probe |
+| `scripts/probe_indeed_*.py` / `scripts/probe_instahyre_pagination*.py` | Read-only probes for Indeed flows and Instahyre pagination |
 
 ### Tests
 
 | Directory | Files | Purpose |
 |---|---|---|
-| `tests/unit/qa/` | 76 | Q&A-specific unit tests (CSV audits, input-type matrix, JS parity, ...) |
-| `tests/unit/platforms/` | 25 | LinkedIn/Naukri/Instahyre/Hirist/Indeed handlers |
+| `tests/unit/qa/` | 79 | Q&A-specific unit tests (CSV audits, input-type matrix, JS parity, ...) |
+| `tests/unit/platforms/` | 27 | LinkedIn/Naukri/Instahyre/Hirist/Indeed/Foundit handlers |
 | `tests/unit/sentinel/` | 10 | Agent-level components (CSV coverage, radio/checkbox, modal logging, LLM, session) |
-| `tests/unit/patterns/` | 6 | Pattern loader/matcher/validator/resolver |
-| `tests/unit/browser/` | 3 | Browser background mode + human behavior |
-| `tests/unit/core/` | 3 | Config + profile store |
-| `tests/unit/` (root) | 3 | Infrastructure + experience-radio enhancements |
-| `tests/integration/` | 2 | Pattern pipeline integration |
+| `tests/unit/patterns/` | 5 | Pattern loader/matcher/validator/resolver |
+| `tests/unit/browser/` | 2 | Browser background mode + human behavior |
+| `tests/unit/core/` | 2 | Config + profile store |
+| `tests/unit/` (root) | 2 | Infrastructure + experience-radio enhancements |
+| `tests/integration/` | 1 | Pattern pipeline integration |
 
 Test configuration: `pytest.ini` (asyncio auto mode, `--tb=short`, `--strict-markers`), markers: `unit`, `integration`, `slow`.
+
+### Project Docs
+
+| File | Contents |
+|---|---|
+| `docs/FOUNDIT_INTEGRATION_PLAN.md` | Foundit UI map, apply API, popup taxonomy and live-probe findings |
+| `docs/QA_AUDIT_2026-12-07_VARIATIONS.md` | Deep Q&A variation-coverage audit (Dec 07) |
+| `docs/QA_AUDIT_REPORT_2026-11-23.md` | Earlier QA audit report |
+| `docs/qa_csv_audit_prompt.md` | Reusable prompt/workflow for auditing `qa_results.csv` |
 
 ---
 
@@ -602,8 +645,8 @@ Test configuration: `pytest.ini` (asyncio auto mode, `--tb=short`, `--strict-mar
 | `learned_patterns.json` | Persisted `LearnedPattern` store |
 | `pattern_stats.json` | `SuccessTracker` per-fingerprint/answer statistics |
 | `unknown_questions.log` | Questions no tier could answer |
-| `all_questions.log` | Legacy full question log |
-| `metrics.jsonl` | Per-task metrics written by `_save_metrics()` |
+| `all_questions.log` | Legacy path constant; `_log_all_questions()` no longer writes it (qa_results.csv is the single source of truth) |
+| `metrics.jsonl` | Legacy path constant; `_save_metrics()` only prints the summary and updates in-memory metrics |
 | Screenshots / HTML dumps | Captured on failures |
 
 ### Analyzing qa_results.csv
@@ -671,7 +714,7 @@ Mixed style (no strict enforcement):
 
 ### Branch Strategy
 
-Single-branch development. The current checkout is `main`; older notes refer to `master` (local) / `main` (remote). No feature branches.
+Single-branch development. The current checkout is `main` (remote `origin` = `https://github.com/siddhant3646/A_N-L-copy.git`); older notes refer to `master` (local) / `main` (remote). No feature branches.
 
 ### Key Lessons Learned
 
@@ -705,7 +748,7 @@ Single-branch development. The current checkout is `main`; older notes refer to 
 
 10. **Every fill path must emit a CSV row** — a new platform handler that returns without calling `_log_qa_result()` (or `_log_qa_entries()` for a JS payload) silently drops the audit trail. Failed clicks and rejected fills belong in the CSV too, with `status='validation_error'`.
 
-11. **Input-type audit is a test gate** — `tests/unit/qa/test_input_type_defaults_matrix.py` audits all 67k patterns. A new pattern with `radio: "Yes"` on a numeric default, a bogus `number`, or a list value on a checkbox will fail the suite. Run `python scripts/audit_qa_input_types.py` after bulk edits.
+11. **Input-type audit is a test gate** — `tests/unit/qa/test_input_type_defaults_matrix.py` audits all 68,876 patterns. A new pattern with `radio: "Yes"` on a numeric default, a bogus `number`, or a list value on a checkbox will fail the suite. Run `python scripts/audit_qa_input_types.py` after bulk edits.
 
 ---
 
@@ -716,6 +759,6 @@ Documented, not fixed (logic changes are out of scope for pattern work):
 1. **`platform_defaults` / `platform_specific_rules` in `qa_patterns.json` are unused metadata** and disagree with the code: e.g. Instahyre/Indeed/Hirist experience `numeric_only "4"` (the classifier returns 4.5 Years for Instahyre and the default 4.5 Years for Indeed/Hirist), and LinkedIn notice example `7` (code uses 15).
 2. **`profiles/resume.json`** has `personal.location = Bengaluru` but its Everbridge work-history entry says `Noida`; `agent.py`/`llm_client.py` use Bangalore/Bengaluru.
 3. **LinkedIn URL** differs: `/in/siddhant-singh/` in `agent.py`, `llm_client.py` and the corpus vs `/in/siddhant3646/` in `resume.json`.
-4. **Academic percentages** differ across sources: corpus/matcher use 10th 88% / 12th 70% (one matcher branch says 12th 85%), while `llm_client.get_candidate_facts()` says 12th 88% / 10th 70%.
+4. **Academic percentages** differ across sources: `agent.py` has branches saying 10th 88% / 12th 85%, 10th 85% / 12th 82%, and 10th 70%; `llm_client.get_candidate_facts()` says 12th 88% / 10th 70%; `resume.json` carries only the B.Tech CGPA 8.51 (percentage 85).
 5. **`HEADLESS`** is not read anywhere; `headless=False` is hardcoded in the runner.
 6. **`sentinel` launcher** is not executable (`-rw-r--r--`), so `./sentinel` fails until `chmod +x sentinel`.

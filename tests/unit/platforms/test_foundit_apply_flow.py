@@ -117,6 +117,66 @@ class TestFounditApplyFlow(unittest.TestCase):
             asyncio.run(self.agent._handle_foundit_apply_task())
         self.assertEqual(self.agent.metrics['applications_submitted'], 1)
 
+    def test_non_quick_apply_job_is_skipped(self):
+        """Only Quick Apply jobs are applied to; 'Apply Now' jobs are skipped."""
+        self._prime(n_jobs=2)
+        self.agent._foundit_job_state = AsyncMock(return_value={
+            'applied': False, 'external': False, 'login_wall': False, 'applyLabel': 'Apply Now',
+        })
+        with patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
+            asyncio.run(self.agent._handle_foundit_apply_task())
+        self.agent._foundit_click_apply.assert_not_awaited()
+
+    def test_quick_apply_job_is_applied(self):
+        self._prime(n_jobs=1)
+        self.agent._foundit_job_state = AsyncMock(return_value={
+            'applied': False, 'external': False, 'login_wall': False, 'applyLabel': 'Quick Apply',
+        })
+        self.agent._foundit_handle_apply_popups = AsyncMock(return_value=True)
+        with patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
+            asyncio.run(self.agent._handle_foundit_apply_task())
+        self.agent._foundit_click_apply.assert_awaited_once()
+        self.assertEqual(self.agent.metrics['applications_submitted'], 1)
+
+    def test_external_redirect_response_is_not_counted(self):
+        """An apply response with redirectUrl means external ATS -> not counted."""
+        self._prime(n_jobs=1)
+        self.agent._foundit_handle_apply_popups = AsyncMock(return_value=True)
+
+        class _RedirectResp:
+            url = 'https://www.foundit.in/job-detail/api/jobApply'
+            status = 200
+            request = type('Req', (), {'method': 'POST'})()
+
+            async def text(self):
+                return '{"data":{"redirectUrl":"https://company.example/apply"}}'
+
+        page = self.agent._page
+        page.on = lambda event, cb: cb(_RedirectResp()) if event == 'response' else None
+        page.remove_listener = lambda *a: None
+        with patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
+            asyncio.run(self.agent._handle_foundit_apply_task())
+        self.assertEqual(self.agent.metrics['applications_submitted'], 0)
+
+    def test_null_redirect_url_is_counted(self):
+        self._prime(n_jobs=1)
+        self.agent._foundit_handle_apply_popups = AsyncMock(return_value=True)
+
+        class _OkResp:
+            url = 'https://www.foundit.in/job-detail/api/jobApply'
+            status = 200
+            request = type('Req', (), {'method': 'POST'})()
+
+            async def text(self):
+                return '{"data":{"redirectUrl":null}}'
+
+        page = self.agent._page
+        page.on = lambda event, cb: cb(_OkResp()) if event == 'response' else None
+        page.remove_listener = lambda *a: None
+        with patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
+            asyncio.run(self.agent._handle_foundit_apply_task())
+        self.assertEqual(self.agent.metrics['applications_submitted'], 1)
+
     def test_returns_to_srp_before_paginating(self):
         self._prime(n_jobs=1)
         self.agent._foundit_next_page = AsyncMock(return_value=False)
@@ -236,6 +296,46 @@ class TestFounditQuestionnairePopup(unittest.TestCase):
         self.assertEqual(log_mock.call_count, 2)
         self.assertEqual(log_mock.call_args.kwargs['platform'], 'foundit')
         self.assertEqual(log_mock.call_args.kwargs['status'], 'submitted')
+
+    def _otp_detect(self):
+        self.agent._foundit_detect_popup = AsyncMock(side_effect=[
+            {'kind': 'otp', 'inputs': 7},
+            {'kind': 'none'},
+            {'kind': 'none'},
+        ])
+        self.agent._foundit_close_popup = AsyncMock()
+        self.agent._foundit_verify_applied = AsyncMock(return_value=False)
+
+    def test_otp_popup_skipped_without_wait(self):
+        """Default: OTP wall -> close popup, skip job, never count as applied."""
+        self._otp_detect()
+        self.agent._foundit_wait_for_otp = AsyncMock(return_value=True)
+        with patch.dict(os.environ, {'FOUNDIT_OTP_WAIT_SECONDS': '0'}):
+            ok = asyncio.run(self.agent._foundit_handle_apply_popups(self.agent._page))
+        self.assertFalse(ok)
+        self.agent._foundit_close_popup.assert_awaited_once()
+        self.agent._foundit_wait_for_otp.assert_not_awaited()
+
+    def test_otp_popup_waits_then_continues(self):
+        """With a wait window, an entered OTP lets the apply continue."""
+        self._otp_detect()
+        self.agent._foundit_wait_for_otp = AsyncMock(return_value=True)
+        self.agent._foundit_verify_applied = AsyncMock(return_value=True)
+        with patch.dict(os.environ, {'FOUNDIT_OTP_WAIT_SECONDS': '30'}), \
+             patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
+            ok = asyncio.run(self.agent._foundit_handle_apply_popups(self.agent._page))
+        self.assertTrue(ok)
+        self.agent._foundit_wait_for_otp.assert_awaited_once()
+        self.agent._foundit_close_popup.assert_not_awaited()
+
+    def test_otp_popup_wait_timeout_skips(self):
+        self._otp_detect()
+        self.agent._foundit_wait_for_otp = AsyncMock(return_value=False)
+        with patch.dict(os.environ, {'FOUNDIT_OTP_WAIT_SECONDS': '30'}), \
+             patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
+            ok = asyncio.run(self.agent._foundit_handle_apply_popups(self.agent._page))
+        self.assertFalse(ok)
+        self.agent._foundit_close_popup.assert_awaited_once()
 
 
 class TestFounditDispatch(unittest.TestCase):

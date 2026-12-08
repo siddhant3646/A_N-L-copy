@@ -476,8 +476,9 @@ DOM Selectors (hirist.tech):
 FOUNDIT_JOB_APPLY_TASK = COMMON_CONTEXT + """
 NAVIGATE to https://www.foundit.in/home/user immediately.
 
-GOAL: Apply to jobs on foundit (foundit.in, formerly Monster India) using the
-in-site apply flow. Skip jobs posted on an external company site.
+GOAL: Apply to Quick Apply jobs on foundit (foundit.in, formerly Monster India)
+using the in-site apply flow. Skip "Apply Now" jobs and jobs posted on an
+external company site.
 
 PHASE 1 - SEARCH:
 1. On the home page type the target role into
@@ -497,11 +498,11 @@ PHASE 2 - COLLECT JOBS:
 PHASE 3 - APPLY (per job):
 1. Open the job detail page by navigating in place (job links open a NEW TAB,
    which the runner may auto-close).
-2. Skip when already applied (apply button has class `applyJob__btn--applied`
-   or says "Applied"/"Application Sent") or when the job is posted on an
-   external site.
+2. Only apply when the main button is **Quick Apply**. Skip when it is
+   "Apply Now", when already applied (class `applyJob__btn--applied` or text
+   "Applied"/"Application Sent"), or when the job is posted on an external site.
 3. Click the main apply button `#applyBtn.jobMainInfoCard__applyButton`
-   (text "Apply Now" or "Quick Apply"). NOTE: `#applyBtn` is duplicated in the
+   (text "Quick Apply"). NOTE: `#applyBtn` is duplicated in the
    similar-jobs carousel - always scope by `jobMainInfoCard`.
 4. Handle popups when they appear (classes are `applyJobLogic__*`):
    - "Screen Questionnaire": answer EVERY question (radio / checkbox / select /
@@ -509,6 +510,9 @@ PHASE 3 - APPLY (per job):
    - "Manage Profile": exactly one profile must be active, then click Apply.
    - identity form (name / email / mobile): fill from the profile, click Apply.
    - "Profile not found" or a reCAPTCHA: skip this job.
+   - OTP verification (6-digit code sent to the registered mobile): a human
+     must enter it. With `FOUNDIT_OTP_WAIT_SECONDS` set the bot waits, otherwise
+     it closes the popup and skips the job.
 5. Verify success: the apply button becomes `applyJob__btn--applied`, the text
    becomes "Applied"/"Application Sent", or the page redirects to
    `/applied-success`.

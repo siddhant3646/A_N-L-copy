@@ -11,6 +11,7 @@ Live probe: `scripts/probe_foundit_live.py` (artifacts in `live_test_output/foun
 3. The foundit profile will be updated by the user.
 4. Foundit runs in the **main** task cycle.
 5. Per-job apply mode (not bulk), 15 max.
+6. **Quick Apply jobs only** - skip `Apply Now` jobs, skip external-ATS redirects.
 
 ---
 

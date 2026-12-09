@@ -528,6 +528,7 @@
       },
       "priority": 3,
       "negative_patterns": [
+        "experience level",
         "java experience",
         "react experience",
         "python experience",
@@ -8302,6 +8303,104 @@
       },
       "priority": 4
     },
+    "experience_level_seniority": {
+      "patterns": [
+        "experience level",
+        "your experience level",
+        "select experience level",
+        "professional experience level",
+        "job experience level"
+      ],
+      "category": "role",
+      "default": "Experienced",
+      "priority": 18,
+      "negative_patterns": [
+        "leveldb",
+        "how many years",
+        "years of experience",
+        "in java",
+        "in react",
+        "in python",
+        "in sql",
+        "in aws",
+        "in spring",
+        "in kafka",
+        "java",
+        "react",
+        "python",
+        "sql",
+        "aws",
+        "spring",
+        "kafka",
+        "angular",
+        "devops",
+        "cloud",
+        "gcp",
+        "azure",
+        "mongo",
+        "terraform",
+        "node"
+      ],
+      "input_type_defaults": {
+        "radio": "Experienced",
+        "select": "Experienced",
+        "text": "4.5 Years",
+        "textarea": "4.5 years of professional software engineering experience (SDE-2 at Everbridge).",
+        "number": "",
+        "checkbox": "Yes"
+      }
+    },
+    "technical_initiative_alignment_essay": {
+      "patterns": [
+        "tell me about a technical initiative you drove (migration, reliability, cost, standards). how did you get others aligned?",
+        "tell me about a technical initiative you drove",
+        "technical initiative you drove",
+        "how did you get others aligned",
+        "how did you get others aligned?"
+      ],
+      "category": "behavioral",
+      "default": "At Everbridge I led the migration of a synchronous HTTP chain in our dispute-processing flow to asynchronous Kafka topics. I wrote the design RFC, prototyped the producer/consumer contracts, and ran a phased rollout behind feature flags. To get others aligned I ran weekly design reviews with backend, SRE and product owners, shared before/after latency and error dashboards, and kept a rollback plan ready. The change eliminated cascading timeouts and improved throughput about 4x.",
+      "priority": 20,
+      "negative_patterns": [
+        "how many years",
+        "years of experience"
+      ],
+      "input_type_defaults": {
+        "text": "At Everbridge I led the migration of a synchronous HTTP chain in our dispute-processing flow to asynchronous Kafka topics. I wrote the design RFC, prototyped the producer/consumer contracts, and ran a phased rollout behind feature flags. To get others aligned I ran weekly design reviews with backend, SRE and product owners, shared before/after latency and error dashboards, and kept a rollback plan ready. The change eliminated cascading timeouts and improved throughput about 4x.",
+        "textarea": "At Everbridge I led the migration of a synchronous HTTP chain in our dispute-processing flow to asynchronous Kafka topics. I wrote the design RFC, prototyped the producer/consumer contracts, and ran a phased rollout behind feature flags. To get others aligned I ran weekly design reviews with backend, SRE and product owners, shared before/after latency and error dashboards, and kept a rollback plan ready. The change eliminated cascading timeouts and improved throughput about 4x.",
+        "radio": "Kafka migration",
+        "select": "Kafka migration",
+        "checkbox": "Yes",
+        "number": "1"
+      }
+    },
+    "application_support_experience": {
+      "patterns": [
+        "experience in application support",
+        "application support experience",
+        "application support/production support",
+        "application support / production support",
+        "production support experience",
+        "experience in production support",
+        "application production support",
+        "application support and production support"
+      ],
+      "category": "experience",
+      "default": "4.5 Years",
+      "priority": 16,
+      "negative_patterns": [
+        "on-call only",
+        "on call only"
+      ],
+      "input_type_defaults": {
+        "radio": "4.5",
+        "select": "4.5 Years",
+        "text": "4.5 Years",
+        "textarea": "4.5 Years of experience in application/production support: L3 on-call, incident triage, monitoring, log analysis and root-cause analysis for high-availability Java/Spring Boot services.",
+        "number": "4.5",
+        "checkbox": "4.5"
+      }
+    },
     "others_specify": {
       "patterns": [
         "others (please specify)",
@@ -8324,7 +8423,16 @@
         "checkbox": "No",
         "number": "N/A"
       },
-      "priority": 5
+      "priority": 5,
+      "negative_patterns": [
+        "others aligned",
+        "get others",
+        "influence others",
+        "convince others",
+        "persuade others",
+        "stakeholder",
+        "align others"
+      ]
     },
     "education_3569": {
       "patterns": [
@@ -95571,7 +95679,9 @@
         "led engineering teams of 10+ engineers while managing large-scale java microservices platforms",
         "led engineering teams of 10+",
         "please share team size and reporting structure",
-        "team size and reporting structure"
+        "team size and reporting structure",
+        "how many engineering teams have adopted architecture or engineering standards you led",
+        "engineering teams have adopted architecture or engineering standards you led"
       ],
       "category": "skills",
       "default": "Yes, led cross-functional engineering pods of 6-10 backend developers for core Java/Spring Boot microservices platforms. Managed technical architecture, sprint estimation, code reviews, and mentorship while reporting directly to the Engineering Director.",
@@ -242993,6 +243103,9 @@
     },
     "ai_llm_technologies_worked": {
       "patterns": [
+        "which llms or generative ai models have you worked with (openai, claude, gemini, hugging face)? explain how you used them in your projects",
+        "which llms or generative ai models have you worked with",
+        "llms or generative ai models have you worked with",
         "which ai/llm technologies have you worked with?",
         "which ai/llm technologies have you worked with",
         "which ai llm technologies have you worked with",
@@ -1324313,6 +1324426,12 @@
     },
     "organization_type_product_service": {
       "patterns": [
+        "which category best describes your current organisation?",
+        "which category best describes your current organisation",
+        "which category best describes your current organization?",
+        "which category best describes your current organization",
+        "category best describes your current organisation",
+        "category best describes your current organization",
         "what type of organization you work in?",
         "what type of organization you work in",
         "what type of organization do you work in?",
@@ -1333635,7 +1333754,7 @@
         "last working day date"
       ],
       "category": "notice_period",
-      "default": "15 days from now",
+      "default": "__DYNAMIC_LWD__",
       "priority": 18,
       "negative_patterns": [
         "salary",
@@ -1333645,12 +1333764,13 @@
         "relocat"
       ],
       "input_type_defaults": {
-        "radio": "15 days from now",
-        "select": "15 days from now",
-        "checkbox": "Yes",
-        "text": "15 days from now",
-        "textarea": "Serving notice; last working day within 15 days (can share exact LWD).",
-        "number": "15"
+        "radio": "__DYNAMIC_LWD__",
+        "select": "__DYNAMIC_LWD__",
+        "checkbox": "__DYNAMIC_LWD__",
+        "text": "__DYNAMIC_LWD__",
+        "textarea": "__DYNAMIC_LWD__",
+        "date": "__DYNAMIC_LWD_ISO__",
+        "number": "__DYNAMIC_LWD_DDMMYYYY__"
       }
     },
     "earliest_joining_date": {

@@ -1476,7 +1476,12 @@ class SentinelAgent:
         if any(w in question_lower for w in ('solution architect', 'technical lead')) and any(w in question_lower for w in ('equivalent senior', 'senior engineering role', 'ownership of system architecture', 'as a technical lead')):
             return ('1' if self._current_platform in ('linkedin', 'linkedin_form') else '1 Year'), 0.99
 
-        if skill_context_ok and self._is_skill_years_question(question_lower):
+        # Role-alignment prompts ("Which role would be more aligned to your
+        # experience?") ask for a role choice, not a year count.  Without this
+        # guard the skill-years resolver treats the word "experience" as a
+        # quantity question and answers "4.5 Years" (2026-12-10 CSV audit).
+        _is_role_alignment_q = 'which role' in question_lower and 'aligned' in question_lower
+        if skill_context_ok and not _is_role_alignment_q and self._is_skill_years_question(question_lower):
             if any(w in question_lower for w in ('each', 'across these', 'across all', 'breakdown', 'specify your experience across', 'in each', 'respective experience')):
                 skill_matches = self._find_skill_matches(question_lower)
                 if skill_matches:
@@ -3287,6 +3292,14 @@ class SentinelAgent:
             return 'Java, Spring Boot, Node.js, Python, PostgreSQL, MongoDB, Kafka, Redis, AWS, Microservices, REST APIs', 0.98
         
         # Yes/No Proficiency (must be BEFORE rating questions)
+        # Okta administration/configuration is not part of the hands-on stack
+        # (the corpus records Okta: 0 years), so never claim it through the
+        # generic proficiency intercept.
+        if 'okta' in question_lower and any(
+            w in question_lower
+            for w in ('administration', 'admin', 'configuration', 'configure', 'implementation')
+        ):
+            return 'No', 0.98
         if is_yes_no_proficiency:
             return 'Yes', 0.98
         
@@ -3700,8 +3713,11 @@ class SentinelAgent:
             if any(w in question_lower for w in ['option (6)', 'option 6', 'select option (6)']):
                 return '(6) --Serving Notice Period', 0.99
 
-            # Can you join in X days Yes/No question
-            is_can_join_yes_no = bool(re.search(r'\b(?:can\s+you|are\s+you\s+(?:able\s+to|available\s+to|open\s+to)|will\s+you\s+be\s+able\s+to)\s+join\b', question_lower))
+            # Can you join in X days Yes/No question (never a quantity prompt
+            # like "In how many days can you join?" -> 15 days)
+            is_can_join_yes_no = bool(re.search(r'\b(?:can\s+you|are\s+you\s+(?:able\s+to|available\s+to|open\s+to)|will\s+you\s+be\s+able\s+to)\s+join\b', question_lower)) and not any(
+                w in question_lower for w in ('how many', 'number of days', 'how soon', 'how long')
+            )
             if is_can_join_yes_no:
                 return 'Yes', 0.98
 
@@ -3737,7 +3753,7 @@ class SentinelAgent:
             if any(w in question_lower for w in ('available on', 'available for', 'can attend', 'face-to-face interview', 'f2f drive', 'f2f interview')):
                 return 'Yes', 0.98
             # Check willingness / interest first: e.g. "The Job Location is Hyderabad and work from Office. Are you interested?"
-            if any(w in question_lower for w in ('are you interested', 'interested in', 'interested?', 'willing to', 'open to', 'open for', 'ready to', 'comfortable with', 'comfortable working', 'comfortable to', 'comfortable for', 'ok with', 'okay with', 'fine with this location')):
+            if any(w in question_lower for w in ('are you interested', 'interested in', 'interested?', 'willing to', 'open to', 'open for', 'ready to', 'comfortable with', 'comfortable working', 'comfortable to', 'comfortable for', 'ok with', 'okay with', 'ok for', 'okay for', 'fine with this location')):
                 return 'Yes', 0.98
 
             # Location verification/confirmation questions (e.g. "Your Current Location is Chennai?", "Is your current location Bangalore?", "Are you currently living in Gurgaon/Gurugram?")

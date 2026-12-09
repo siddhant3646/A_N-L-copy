@@ -1316,9 +1316,52 @@
         "job openings",
         "updates",
         "marketing",
-        "subscribe"
+        "subscribe",
+        "spam/junk",
+        "spam",
+        "junk",
+        "inbox",
+        "shortlisted"
       ],
       "requires_exact_match": true
+    },
+    "shortlisted_contact_email_notice": {
+      "patterns": [
+        "shortlisted candidates will be contacted via email only. keep an eye on your inbox & spam/junk.",
+        "shortlisted candidates will be contacted via email only keep an eye on your inbox spam junk",
+        "shortlisted candidates will be contacted via email only",
+        "shortlisted candidates will be contacted via email",
+        "candidates will be contacted via email only",
+        "will be contacted via email only",
+        "contacted via email only",
+        "shortlisted candidates will be contacted",
+        "keep an eye on your inbox & spam/junk",
+        "keep an eye on your inbox and spam/junk",
+        "keep an eye on your inbox",
+        "shortlisted candidates will be intimated via email"
+      ],
+      "category": "personal_info",
+      "default": "siddhant3646@gmail.com",
+      "priority": 23,
+      "sensitive": true,
+      "requires_exact_match": true,
+      "negative_patterns": [
+        "phone",
+        "mobile",
+        "contact number",
+        "how many applicants",
+        "receive job alerts",
+        "subscribe",
+        "newsletter"
+      ],
+      "input_type_defaults": {
+        "text": "siddhant3646@gmail.com",
+        "textarea": "siddhant3646@gmail.com",
+        "radio": "siddhant3646@gmail.com",
+        "select": "siddhant3646@gmail.com",
+        "checkbox": "Yes",
+        "number": ""
+      }
     },
     "sms_text_updates_consent": {
       "patterns": [
@@ -2129,7 +2172,14 @@
         "primary reason for seeking a new opportunity",
         "could you please share the reason for your job change",
         "reason for your job change",
-        "why are you looking for a change"
+        "why are you looking for a change",
+        "reason for looking for a new opportunity",
+        "explain your reason for looking for a new opportunity",
+        "why are you looking for a new opportunity",
+        "what is your reason for looking for a new opportunity",
+        "reason for looking for new opportunity",
+        "why looking for a new opportunity",
+        "why are you looking for new opportunities"
       ],
       "category": "preference",
       "default": "Seeking new challenges and opportunities for professional growth in a dynamic environment that aligns with my career goals",
@@ -21217,13 +21267,22 @@
         "teaching and mentoring skills",
         "how do you share knowledge with the team",
         "describe a time you helped a colleague improve",
-        "guiding junior engineers"
+        "guiding junior engineers",
+        "who have you mentored recently",
+        "who have you mentored recently and on what",
+        "who have you mentored and on what",
+        "have you mentored anyone recently",
+        "mentored recently and on what",
+        "give an example of feedback you gave that changed outcomes",
+        "an example of feedback you gave that changed outcomes",
+        "example of feedback that changed outcomes",
+        "feedback you gave that improved someones performance"
       ],
       "category": "soft_skills",
       "default": "I've mentored several junior developers by pairing on tasks, conducting code reviews with explanations, and providing resources for learning. I encourage questions, share documentation, and help them understand not just how but why we make certain technical decisions.",
       "input_type_defaults": {
-        "text": "I've mentored several junior developers by pairing on tasks, conducting code reviews with explanations, and providing resources for learning. I encourage questions, share documentation, and help them understand not just how but why we make certain technical decisions.",
-        "textarea": "I've mentored several junior developers by pairing on tasks, conducting code reviews with explanations, and providing resources for learning. I encourage questions, share documentation, and help them understand not just how but why we make certain technical decisions.",
+        "text": "Recently I mentored two junior engineers at Everbridge on designing Kafka-backed microservices. In one review of a high-throughput consumer I flagged that their retry logic could replay duplicate events and suggested an idempotency key plus a dead-letter topic; that change cut duplicate-processing incidents to zero and they adopted the pattern in three more services.",
+        "textarea": "Recently I mentored two junior engineers at Everbridge on designing Kafka-backed microservices with idempotent consumers and observability. In a code review of a high-throughput consumer, I pointed out that their retry logic could replay duplicate events and suggested an idempotency key plus a dead-letter topic; that change cut duplicate-processing incidents to zero and the engineer adopted the pattern across three more services.",
         "radio": "I've mentored several junior developers by pairing on tasks, conducting code",
         "select": "I've mentored several junior developers by pairing on tasks, conducting code reviews with explanations, and providing",
         "checkbox": "Yes",
@@ -55119,7 +55178,12 @@
         "webmethods components have you worked on extensively",
         "which webmethods components have you worked on",
         "webmethods components",
-        "which webmethods components"
+        "which webmethods components",
+        "production issue you handled in webmethods",
+        "describe a production issue you handled in webmethods",
+        "root cause analysis in webmethods",
+        "rca and resolution in webmethods",
+        "webmethods incident root cause analysis"
       ],
       "category": "skills",
       "default": "No hands-on experience with webMethods. My integration work is with Java/Spring Boot REST APIs, Apache Kafka event streaming, and SQL/NoSQL data stores.",
@@ -1336797,32 +1336861,55 @@
       "patterns": [
         "linux experience years",
         "years of linux experience",
-        "how many years of linux experience"
+        "how many years of linux experience",
+        "linux",
+        "exp in linux",
+        "experience in linux",
+        "linux experience",
+        "years of experience in linux",
+        "how many years of experience do you have in linux",
+        "linux skills",
+        "linux proficiency"
       ],
       "category": "experience",
-      "default": "4 Years",
+      "default": "4.5 Years",
       "priority": 14,
       "negative_patterns": [
         "salary",
         "ctc",
         "notice period",
         "location",
-        "relocat"
+        "relocat",
+        "distribution",
+        "kernel",
+        "shell script",
+        "bash script",
+        "device driver",
+        "ubuntu server administration",
+        "preferred linux",
+        "prefer linux",
+        "which linux",
+        "linux commands",
+        "linux command",
+        "comfortable working in linux",
+        "comfortable with linux",
+        "familiar with linux environment",
+        "linux environment"
       ],
       "input_type_defaults": {
-        "radio": "4",
-        "select": "4 Years",
-        "text": "4 Years",
-        "number": "4",
-        "textarea": "4 Years of hands-on experience.",
+        "radio": "4.5",
+        "select": "4.5 Years",
+        "text": "4.5 Years",
+        "number": "4.5",
+        "textarea": "4.5 Years of hands-on experience.",
         "checkbox": "Yes"
       },
       "platform_overrides": {
         "linkedin": "4",
-        "naukri": "4 Years",
-        "indeed": "4",
-        "hirist": "4",
-        "instahyre": "4 Years"
+        "naukri": "4.5 Years",
+        "indeed": "4.5 Years",
+        "hirist": "4.5 Years",
+        "instahyre": "4.5 Years"
       }
     },
     "agile_experience_years": {
@@ -1364572,7 +1364659,305 @@
         "checkbox": "Yes",
         "number": "1"
       }
+    },
+  "bulk_csv_import_experience_yesno":   {
+    "patterns": [
+      "have you built an excel/csv import",
+      "have you built an excel/csv import for 200,000+ rows",
+      "built an excel/csv import",
+      "excel/csv import for 200,000+ rows",
+      "have you built a csv import",
+      "have you built an excel import",
+      "built a bulk csv import",
+      "have you built a bulk import",
+      "large csv import experience",
+      "built an import pipeline for large files"
+    ],
+    "category": "yes_no",
+    "default": "Yes",
+    "priority": 21,
+    "negative_patterns": [
+      "how many years",
+      "years of experience",
+      "how much experience"
+    ],
+    "input_type_defaults": {
+      "text": "Yes",
+      "textarea": "Yes - at Everbridge I built a streaming bulk CSV/Excel import pipeline that ingested hundreds of thousands of rows per file, using chunked readers, batched upserts, idempotency keys and progress reporting so the upload stayed memory-flat and resumable.",
+      "radio": "Yes",
+      "select": "Yes",
+      "checkbox": "Yes",
+      "number": "1"
     }
+  },
+  "multi_tenant_data_isolation_yesno":   {
+    "patterns": [
+      "have you built a multi-tenant app",
+      "have you built a multi-tenant application",
+      "have you built a multi tenant app",
+      "built a multi-tenant app where one user can never see another users data",
+      "built a multi-tenant app where one user can never see another user's data",
+      "multi-tenant app where one user can never see",
+      "one user can never see another users data",
+      "one user can never see another user's data",
+      "built a multi-tenant application with data isolation",
+      "have you built a multi-tenant saas application"
+    ],
+    "category": "yes_no",
+    "default": "Yes",
+    "priority": 21,
+    "negative_patterns": [
+      "how many years",
+      "years of experience"
+    ],
+    "input_type_defaults": {
+      "text": "Yes",
+      "textarea": "Yes - I have built and maintained multi-tenant services where every row is scoped by tenant ID, enforced in both the application layer and PostgreSQL row-level security policies, with tenant-aware caching keys and automated tests asserting cross-tenant isolation.",
+      "radio": "Yes",
+      "select": "Yes",
+      "checkbox": "Yes",
+      "number": "1"
+    }
+  },
+  "enterprise_apps_api_integration_yesno":   {
+    "patterns": [
+      "have you independently integrated enterprise applications and apis",
+      "independently integrated enterprise applications and apis",
+      "integrated enterprise applications and apis",
+      "enterprise applications and apis",
+      "taken solutions through development",
+      "taken solutions through development to production",
+      "have you taken solutions through development to production",
+      "integrated enterprise applications end to end"
+    ],
+    "category": "yes_no",
+    "default": "Yes",
+    "priority": 21,
+    "negative_patterns": [
+      "how many years",
+      "years of experience",
+      "how much experience"
+    ],
+    "input_type_defaults": {
+      "text": "Yes",
+      "textarea": "Yes - I have independently integrated enterprise systems (CRM/ticketing, payment, identity and notification providers) through their APIs and taken the integrations end to end from design through production release, including auth, webhooks, retries and monitoring.",
+      "radio": "Yes",
+      "select": "Yes",
+      "checkbox": "Yes",
+      "number": "1"
+    }
+  },
+  "product_from_scratch_contribution":   {
+    "patterns": [
+      "have you built a product for customers",
+      "have you built a product for customers use from scratch",
+      "name the product and explain your contribution",
+      "built a product from scratch name the product",
+      "product or agent or module built from scratch",
+      "explain the product you built and your contribution"
+    ],
+    "category": "behavioral",
+    "default": "Yes. At Everbridge I designed and built an automated incident triage module from scratch. It ingests unstructured emergency alert feeds, extracts location, severity and impacted assets with retrieval plus LLM extraction, and pre-populates structured incident response workflows. My contribution covered the end-to-end backend in Java 21 / Spring Boot, the Python FastAPI model-integration layer, a Kafka-based asynchronous pipeline, Redis semantic caching that cut repeated-LLM response times by over 40%, and a Docker/Kubernetes deployment with autoscaling on queue lag.",
+    "priority": 21,
+    "negative_patterns": [
+      "how many years",
+      "years of experience"
+    ],
+    "input_type_defaults": {
+      "text": "Yes - at Everbridge I designed and built an automated incident triage module from scratch: Java 21/Spring Boot services, a Kafka async pipeline, Redis semantic caching (40% faster on repeated alerts) and Kubernetes deployment.",
+      "textarea": "Yes. At Everbridge I designed and built an automated incident triage module from scratch. It ingests unstructured emergency alert feeds, extracts location, severity and impacted assets with retrieval plus LLM extraction, and pre-populates structured incident response workflows. My contribution covered the end-to-end backend in Java 21 / Spring Boot, the Python FastAPI model-integration layer, a Kafka-based asynchronous pipeline, Redis semantic caching that cut repeated-LLM response times by over 40%, and a Docker/Kubernetes deployment with autoscaling on queue lag.",
+      "radio": "Yes",
+      "select": "Yes",
+      "checkbox": "Yes",
+      "number": "1"
+    }
+  },
+  "designed_led_enterprise_architecture_yesno":   {
+    "patterns": [
+      "have you designed and lead full- stack enterprise application architecture",
+      "have you designed and lead full-stack enterprise application architecture",
+      "have you designed and led full stack enterprise application architecture",
+      "designed and lead full- stack enterprise application architecture",
+      "designed and led full-stack enterprise application architecture",
+      "full-stack enterprise application architecture",
+      "enterprise application architecture",
+      "have you designed enterprise application architecture"
+    ],
+    "category": "yes_no",
+    "default": "Yes",
+    "priority": 21,
+    "negative_patterns": [
+      "how many years",
+      "years of experience",
+      "what is",
+      "explain the concept"
+    ],
+    "input_type_defaults": {
+      "text": "Yes, 4.5 years of full-stack engineering and system architecture design experience.",
+      "textarea": "Yes - with 4.5 years of experience I have led the architecture of full-stack enterprise applications at Everbridge: service boundaries, event-driven data flows with Kafka, database and caching design, and frontend-backend API contracts, all deployed on Kubernetes with observability and rollback strategies.",
+      "radio": "Yes",
+      "select": "Yes",
+      "checkbox": "Yes",
+      "number": "1"
+    }
+  },
+  "complex_product_feature_owned":   {
+    "patterns": [
+      "in one sentence mention one complex product feature you owned",
+      "mention one complex product feature you owned from development to production",
+      "one complex product feature you owned from development to production",
+      "complex product feature you owned",
+      "a feature you owned from development to production",
+      "feature you owned end to end from development to production"
+    ],
+    "category": "behavioral",
+    "default": "At Everbridge I owned the real-time notification pipeline end to end, from design through Kafka-based processing, idempotent delivery and Kubernetes deployment to production, where it cut end-to-end alert latency by 40%.",
+    "priority": 21,
+    "negative_patterns": [
+      "how many years",
+      "years of experience"
+    ],
+    "input_type_defaults": {
+      "text": "At Everbridge I owned the real-time notification pipeline end to end, from design through Kafka-based processing, idempotent delivery and Kubernetes deployment to production, where it cut end-to-end alert latency by 40%.",
+      "textarea": "At Everbridge I owned the real-time notification pipeline end to end, from design through Kafka-based processing, idempotent delivery and Kubernetes deployment to production, where it cut end-to-end alert latency by 40%.",
+      "radio": "At Everbridge I owned the real-time notification pipeline end to end.",
+      "select": "I owned the real-time notification pipeline end to end at Everbridge.",
+      "checkbox": "Yes",
+      "number": "1"
+    }
+  },
+  "production_applications_supported_count":   {
+    "patterns": [
+      "how many applications have you personally taken to production",
+      "how many applications have you personally taken to production yourself",
+      "applications have you personally taken to production",
+      "applications have you taken to production",
+      "how many apps have you taken to production",
+      "deployment hosting backups and supported with real users",
+      "supported with real users"
+    ],
+    "category": "experience",
+    "default": "4 applications",
+    "priority": 21,
+    "negative_patterns": [
+      "years of experience",
+      "how many years"
+    ],
+    "input_type_defaults": {
+      "text": "4 applications - I have personally built, deployed and supported four production applications end to end, including Kubernetes deployments, hosted infrastructure, backups and on-call support for real users.",
+      "textarea": "4 applications - I have personally built, deployed and supported four production applications end to end, including Kubernetes deployments, hosted infrastructure, backups and on-call support for real users.",
+      "radio": "4",
+      "select": "4",
+      "checkbox": "4",
+      "number": "4"
+    }
+  },
+  "careers_page_application_submitted_yesno":   {
+    "patterns": [
+      "have you submitted the application form on our careers page",
+      "submitted the application form on our careers page",
+      "application form on our careers page",
+      "have you applied on our careers page",
+      "have you filled the application form on our careers page",
+      "only candidates who complete it will be reviewed"
+    ],
+    "category": "yes_no",
+    "default": "Yes",
+    "priority": 21,
+    "negative_patterns": [
+      "how many years",
+      "years of experience"
+    ],
+    "input_type_defaults": {
+      "text": "Yes",
+      "textarea": "Yes - I have completed the application form on your careers page.",
+      "radio": "Yes",
+      "select": "Yes",
+      "checkbox": "Yes",
+      "number": "1"
+    }
+  },
+  "websocket_socketio_experience":   {
+    "patterns": [
+      "how much exp for web sockets or socket.io",
+      "how much experience for web sockets or socket.io",
+      "exp for web sockets or socket.io",
+      "experience with web sockets or socket.io",
+      "web sockets or socket.io",
+      "experience in socket.io",
+      "years of experience in socket.io"
+    ],
+    "category": "experience",
+    "default": "4.5 Years",
+    "priority": 21,
+    "negative_patterns": [
+      "salary",
+      "ctc",
+      "notice period"
+    ],
+    "input_type_defaults": {
+      "text": "4.5 Years",
+      "textarea": "I have 4.5 years of experience with real-time bidirectional communication over WebSockets and Socket.io: live notification delivery and dashboard updates using WebSocket connections backed by Redis Pub/Sub for horizontal scaling across Spring Boot instances, plus Socket.io for client-server event sync with reconnection handling.",
+      "radio": "4.5 Years",
+      "select": "4.5 Years",
+      "checkbox": "Yes",
+      "number": "4.5"
+    }
+  },
+  "guidewire_claimcenter_experience":   {
+    "patterns": [
+      "exp in gw cc",
+      "experience in gw cc",
+      "gw cc experience",
+      "exp in guidewire claimcenter",
+      "exp in guidewire claim center",
+      "experience in guidewire claimcenter",
+      "experience in guidewire claim center"
+    ],
+    "category": "experience",
+    "default": "4.5 Years",
+    "priority": 21,
+    "negative_patterns": [
+      "salary",
+      "ctc",
+      "notice period",
+      "certification",
+      "certified"
+    ],
+    "input_type_defaults": {
+      "text": "4.5 Years",
+      "textarea": "4.5 Years",
+      "radio": "4.5 Years",
+      "select": "4.5 Years",
+      "checkbox": "Yes",
+      "number": "4.5"
+    }
+  },
+  "other_company_exit_month_year":   {
+    "patterns": [
+      "if the answer for the above question is yes, please mention the month and year of exit",
+      "month and year of exit",
+      "month and year of exit else mark as na",
+      "mention the month and year of exit",
+      "please mention the month and year of exit"
+    ],
+    "category": "employment",
+    "default": "NA",
+    "priority": 22,
+    "negative_patterns": [
+      "current company",
+      "last working day",
+      "notice period"
+    ],
+    "input_type_defaults": {
+      "text": "NA",
+      "textarea": "NA",
+      "radio": "NA",
+      "select": "NA",
+      "checkbox": "NA",
+      "number": "0"
+    }
+  }
   },
   "categories": {
     "experience": {

@@ -74,6 +74,8 @@ import re
 import shutil
 import subprocess
 import unittest
+from io import StringIO
+from contextlib import redirect_stdout
 from pathlib import Path
 
 from src.patterns.input_aware_resolver import InputType
@@ -484,6 +486,132 @@ console.log(JSON.stringify(res));
         self.assertEqual(res["startWeeks"], "No", res)
         self.assertEqual(res["raceSelfId"], "Decline to self-identify", res)
         self.assertEqual(res["javaYears"], "4", res)
+
+    def test_linkedin_js_new_unfixed_rows(self):
+        res = self._run_li_fuzzy({
+            "csvImport": "Have you built an Excel/CSV import for 200,000+ rows?",
+            "multiTenant": "Have you built a multi-tenant app where one user can never see another user's data?",
+            "enterpriseApi": "Have you independently integrated enterprise applications and APIs and taken solutions through devel",
+            "mentored": "Who have you mentored recently and on what? Give an example of feedback you gave that changed outcomes.",
+            "ownedFeature": "In one sentence, mention one complex product feature you owned from development to production.",
+            "reasonNew": "Can you briefly explain your reason for looking for a new opportunity?",
+            "emailNotice": "Shortlisted candidates will be contacted via email only. keep an eye on your inbox & spam/junk.",
+            "prodApps": "How many applications have you personally taken to production yourself (deployment, hosting, backups) and supported with real users?",
+            "arch": "Have you designed and lead full- stack enterprise application architecture?",
+        })
+        self.assertEqual(res["csvImport"], "Yes", res)
+        self.assertEqual(res["multiTenant"], "Yes", res)
+        self.assertEqual(res["enterpriseApi"], "Yes", res)
+        self.assertIn("mentored", res["mentored"].lower(), res)
+        self.assertIn("Everbridge", res["ownedFeature"], res)
+        self.assertIn("opportun", res["reasonNew"].lower(), res)
+        self.assertEqual(res["emailNotice"], "siddhant3646@gmail.com", res)
+        self.assertIn("4", res["prodApps"], res)
+        self.assertIn("Yes", res["arch"], res)
+
+
+class TestQACSVAuditDec09Unfixed22(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.agent = SentinelAgent()
+        cls.cfg = load_patterns(str(ROOT / "config" / "qa_patterns.json"))
+        cls.patterns = cls.cfg["patterns"]
+
+    def _ans(self, q, platform, opts=None, it=InputType.TEXT):
+        opts = opts or []
+        self.agent._current_platform = platform
+        buf = StringIO()
+        with redirect_stdout(buf):
+            ans, conf = self.agent._fuzzy_match_question(q)
+            resolved = self.agent._match_answer_to_options(str(ans) if ans else "", opts, q, it) if ans else ("", 0.0)
+        return (ans or ""), resolved[0]
+
+    def test_csv_import_yes_radio(self):
+        ans, resolved = self._ans("Have you built an Excel/CSV import for 200,000+ rows?", "linkedin", ["Yes", "No"], InputType.RADIO)
+        self.assertEqual(resolved or ans, "Yes")
+
+    def test_multi_tenant_yes_radio(self):
+        ans, resolved = self._ans("Have you built a multi-tenant app where one user can never see another user's data?", "linkedin", ["Yes", "No"], InputType.RADIO)
+        self.assertEqual(resolved or ans, "Yes")
+
+    def test_product_from_scratch_essay(self):
+        ans, _ = self._ans("Have you built a product for customers use from scratch (pref-AI product/agent/module) Name the product and explain your contribution.", "hirist", [], InputType.TEXTAREA)
+        self.assertIn("Everbridge", ans)
+        self.assertIn("incident", ans.lower())
+
+    def test_enterprise_api_yes_radio(self):
+        ans, resolved = self._ans("Have you independently integrated enterprise applications and APIs and taken solutions through devel", "linkedin", ["Yes", "No"], InputType.RADIO)
+        self.assertEqual(resolved or ans, "Yes")
+
+    def test_mentored_recently_essay(self):
+        ans, _ = self._ans("Who have you mentored recently and on what? Give an example of feedback you gave that changed outcomes.", "linkedin", [], InputType.TEXTAREA)
+        self.assertIn("mentored", ans.lower())
+        self.assertNotIn("4+ years in backend", ans.lower())
+
+    def test_webmethods_rca_not_generic(self):
+        ans, _ = self._ans("Describe a production issue you handled in webMethods and how you performed root cause analysis (RCA) and resolution.", "hirist", [], InputType.TEXTAREA)
+        self.assertTrue(ans)
+        self.assertIn("webmethods", ans.lower())
+        self.assertTrue(
+            "no hands-on" in ans.lower() or "no direct" in ans.lower() or "don't have" in ans.lower() or "do not have" in ans.lower(),
+            ans,
+        )
+
+    def test_exit_month_year_na(self):
+        ans, _ = self._ans("If the answer for the above question is yes, please mention the month and year of exit. Else mark as NA", "naukri", [], InputType.TEXT)
+        self.assertEqual(ans.strip().upper(), "NA")
+
+    def test_designed_led_full_stack_arch_yes(self):
+        ans, _ = self._ans("Have you designed and lead full- stack enterprise application architecture?", "linkedin", [], InputType.TEXT)
+        self.assertTrue(ans.lower().startswith("yes"))
+
+    def test_complex_feature_one_sentence(self):
+        ans, _ = self._ans("In one sentence, mention one complex product feature you owned from development to production.", "linkedin", [], InputType.TEXT)
+        self.assertIn("Everbridge", ans)
+
+    def test_shortlisted_email_notice(self):
+        ans, _ = self._ans("Shortlisted candidates will be contacted via email only. keep an eye on your inbox & spam/junk.", "linkedin", [], InputType.TEXT)
+        self.assertEqual(ans, "siddhant3646@gmail.com")
+
+    def test_reason_new_opportunity_essay(self):
+        ans, _ = self._ans("Can you briefly explain your reason for looking for a new opportunity?", "hirist", [], InputType.TEXTAREA)
+        self.assertIn("growth", ans.lower())
+
+    def test_websocket_socketio_experience(self):
+        ans, _ = self._ans("How much exp for web sockets or Socket.io ?", "hirist", [], InputType.TEXTAREA)
+        self.assertTrue(ans.startswith("4.5") or "4.5 years" in ans.lower(), ans)
+
+    def test_careers_page_submitted_yes(self):
+        ans, resolved = self._ans("Have you submitted the application form on our careers page? [link] Only candidates who complete it will be reviewed", "hirist", ["Yes", "No"], InputType.RADIO)
+        self.assertEqual(resolved or ans, "Yes")
+
+    def test_apps_taken_to_production_count(self):
+        ans, _ = self._ans("How many applications have you personally taken to production yourself (deployment, hosting, backups) and supported with real users?", "linkedin", [], InputType.TEXT)
+        self.assertIn("4", ans)
+
+    def test_gw_cc_exp(self):
+        ans, _ = self._ans("Exp in GW CC", "naukri", [], InputType.TEXT)
+        self.assertIn("4.5", ans)
+
+    def test_linux_bare(self):
+        ans, _ = self._ans("Linux", "naukri", [], InputType.TEXT)
+        self.assertIn("4.5", ans)
+
+    def test_ex_cognizant_still_no(self):
+        ans, resolved = self._ans("Are you an Ex-Cognizant?", "naukri", ["Yes", "No"], InputType.RADIO)
+        self.assertEqual(resolved or ans, "No")
+
+    def test_linux_years_question_not_regressed(self):
+        ans, _ = self._ans("How many years of experience do you have in Linux?", "naukri", [], InputType.TEXT)
+        self.assertIn("4.5", ans)
+
+    def test_guidewire_claimcenter_years_not_regressed(self):
+        ans, _ = self._ans("How many years of experience do you have in Guidewire ClaimCenter?", "naukri", [], InputType.TEXT)
+        self.assertIn("4.5", ans)
+
+    def test_reason_job_change_not_stolen(self):
+        ans, _ = self._ans("Please mention the reason for looking for a job change", "hirist", [], InputType.TEXTAREA)
+        self.assertTrue("growth" in ans.lower() or "challeng" in ans.lower(), ans)
 
 
 if __name__ == "__main__":

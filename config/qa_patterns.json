@@ -5870,6 +5870,10 @@
       ],
       "category": "preference",
       "default": "Flexible (Any - Remote, Hybrid, or Onsite)",
+      "negative_patterns": [
+        "full-time",
+        "full time"
+      ],
       "input_type_defaults": {
         "radio": "Flexible (Any - Remote",
         "select": "Flexible (Any - Remote, Hybrid, or Onsite)",
@@ -6456,7 +6460,13 @@
       "priority": 20,
       "negative_patterns": [
         "night",
-        "night shift"
+        "night shift",
+        "australian",
+        "comfortable",
+        "ok with",
+        "okay with",
+        "willing to work",
+        "are you available"
       ]
     },
     "naukri_working_hours": {
@@ -7546,7 +7556,15 @@
         "family status"
       ],
       "negative_patterns": [
-        "sexual orientation"
+        "sexual orientation",
+        "race condition",
+        "race conditions",
+        "races",
+        "racing",
+        "multithreading",
+        "multithread",
+        "thread safety",
+        "concurrency bug"
       ],
       "category": "self_identification",
       "default": "Decline to self-identify",
@@ -8321,6 +8339,18 @@
       ],
       "category": "preference",
       "default": "AWS Certified, Java Certified",
+      "negative_patterns": [
+        "sap",
+        "guidewire",
+        "azure",
+        "aws",
+        "salesforce",
+        "oracle",
+        "workday",
+        "servicenow",
+        "gcp",
+        "google cloud"
+      ],
       "input_type_defaults": {
         "radio": "AWS Certified",
         "select": "AWS Certified, Java Certified",
@@ -17297,6 +17327,13 @@
         "number": "0"
       },
       "negative_patterns": [
+        "remote",
+        "remotely",
+        "work from home",
+        "wfh",
+        "hybrid",
+        "onsite",
+        "on-site",
         "2 jobs",
         "2nd job",
         "another job",
@@ -17643,6 +17680,10 @@
         "number": "0"
       },
       "negative_patterns": [
+        "api",
+        "apis",
+        "integrat",
+        "payment gateway",
         "personal data",
         "data consent",
         "recruitment",
@@ -247383,6 +247424,18 @@
       "category": "skills",
       "default": "Yes, Azure Fundamentals (AZ-900)",
       "priority": 18,
+      "negative_patterns": [
+        "guidewire",
+        "sap",
+        "salesforce",
+        "oracle",
+        "workday",
+        "servicenow",
+        "gcp",
+        "google cloud",
+        "pmp",
+        "scrum"
+      ],
       "input_type_defaults": {
         "text": "Yes, Azure Fundamentals (AZ-900)",
         "textarea": "Yes, Azure Fundamentals (AZ-900)",
@@ -1364197,6 +1364250,328 @@
         "number": "1"
       },
       "note": "QA expansion 2026-12-07"
+    },
+    "guidewire_certification": {
+      "patterns": [
+        "do you have any guidewire certifications?",
+        "do you have any guidewire certifications",
+        "guidewire certifications",
+        "guidewire certification",
+        "certifications if any (guidewire or ace)",
+        "certifications if any (giidewire or ace)",
+        "guidewire or ace certification",
+        "are you guidewire certified",
+        "do you hold guidewire certification",
+        "hold ace certification"
+      ],
+      "category": "compliance",
+      "default": "No",
+      "priority": 22,
+      "negative_patterns": [
+        "years of experience",
+        "how many years",
+        "how much experience",
+        "policy centre integration",
+        "policy center integration",
+        "claim centre",
+        "claim center"
+      ],
+      "input_type_defaults": {
+        "text": "No",
+        "textarea": "No - I do not hold any Guidewire or ACE certification.",
+        "radio": "No",
+        "select": "No",
+        "checkbox": "No",
+        "number": "0"
+      }
+    },
+    "sap_certification": {
+      "patterns": [
+        "do you have any sap certification",
+        "do you have any sap certifications",
+        "sap certification",
+        "sap certifications",
+        "certification on sap",
+        "certification in sap",
+        "are you sap certified",
+        "do you hold sap certification",
+        "hold any sap certification"
+      ],
+      "category": "compliance",
+      "default": "No",
+      "priority": 22,
+      "negative_patterns": [
+        "years of experience",
+        "how many years",
+        "how much experience",
+        "sap experience"
+      ],
+      "input_type_defaults": {
+        "text": "No",
+        "textarea": "No - I do not hold any SAP certification.",
+        "radio": "No",
+        "select": "No",
+        "checkbox": "No",
+        "number": "0"
+      }
+    },
+    "third_party_api_integration": {
+      "patterns": [
+        "have you integrated third-party apis",
+        "have you integrated third party apis",
+        "integrated third-party apis",
+        "integrated third party apis",
+        "integrate third-party apis",
+        "third-party api integration",
+        "third party api integration",
+        "third-party apis (e.g., payment gateways, booking platforms) in past projects",
+        "experience integrating third-party apis",
+        "experience integrating third party apis",
+        "worked with third-party apis"
+      ],
+      "category": "skills",
+      "default": "Yes",
+      "priority": 21,
+      "negative_patterns": [
+        "how many years",
+        "years of experience",
+        "how much experience"
+      ],
+      "input_type_defaults": {
+        "text": "Yes",
+        "textarea": "Yes - I have integrated third-party APIs (payment gateways, booking platforms, messaging and notification providers) across production projects at Everbridge, handling authentication, webhooks, idempotency, retries and error handling.",
+        "radio": "Yes",
+        "select": "Yes",
+        "checkbox": "Yes",
+        "number": "1"
+      }
+    },
+    "remote_full_time_willingness": {
+      "patterns": [
+        "are you willing to work remotely full-time",
+        "are you willing to work remotely full time",
+        "willing to work remotely full-time",
+        "willing to work remotely full time",
+        "work remotely full-time",
+        "work remotely full time",
+        "comfortable working remotely full-time",
+        "open to working remotely full-time",
+        "are you open to working remotely full-time",
+        "are you willing to work full-time remote",
+        "are you comfortable working remotely full-time"
+      ],
+      "category": "work_mode",
+      "default": "Yes",
+      "priority": 21,
+      "negative_patterns": [
+        "preference",
+        "preferred",
+        "which one",
+        "select"
+      ],
+      "input_type_defaults": {
+        "text": "Yes",
+        "textarea": "Yes - I am open to working remotely full-time.",
+        "radio": "Yes",
+        "select": "Yes",
+        "checkbox": "Yes",
+        "number": "1"
+      }
+    },
+    "launched_software_product": {
+      "patterns": [
+        "have you previously launched a software product",
+        "previously launched a software product",
+        "launched a software product for real customers",
+        "launched a software product",
+        "have you launched a software product",
+        "launched a product for commercial use",
+        "launched a product for real customers",
+        "taken a product live for real customers"
+      ],
+      "category": "yes_no",
+      "default": "Yes",
+      "priority": 21,
+      "negative_patterns": [
+        "previous employee",
+        "former employee",
+        "previously worked",
+        "previous employer",
+        "how many years",
+        "years of experience"
+      ],
+      "input_type_defaults": {
+        "text": "Yes",
+        "textarea": "Yes - I have launched and supported production software used by real customers, including the Real-time Settlement and Reporting pipeline at Everbridge.",
+        "radio": "Yes",
+        "select": "Yes",
+        "checkbox": "Yes",
+        "number": "1"
+      }
+    },
+    "saas_mvp_independently": {
+      "patterns": [
+        "have you independently designed and developed a saas product or mvp",
+        "independently designed and developed a saas product or mvp",
+        "designed and developed a saas product or mvp",
+        "built a saas product or mvp from scratch",
+        "saas product or mvp from scratch through deployment",
+        "developed a saas product or mvp from scratch",
+        "designed and built a saas product",
+        "built an mvp from scratch through deployment"
+      ],
+      "category": "yes_no",
+      "default": "Yes",
+      "priority": 21,
+      "negative_patterns": [
+        "how many years",
+        "years of experience",
+        "previous employee",
+        "former employee"
+      ],
+      "input_type_defaults": {
+        "text": "Yes",
+        "textarea": "Yes - I have independently designed, built and deployed full products end to end, from backend APIs and data models through frontend and cloud deployment.",
+        "radio": "Yes",
+        "select": "Yes",
+        "checkbox": "Yes",
+        "number": "1"
+      }
+    },
+    "high_volume_api_platform": {
+      "patterns": [
+        "have you managed high volume api or developer platforms",
+        "managed high volume api or developer platforms",
+        "high volume api or developer platforms",
+        "high volume apis or developer platforms",
+        "high-volume api or developer platforms",
+        "managed high-volume api platforms",
+        "billions of calls a month",
+        "api platforms billions of calls"
+      ],
+      "category": "yes_no",
+      "default": "Yes",
+      "priority": 21,
+      "negative_patterns": [
+        "how many",
+        "years of experience"
+      ],
+      "input_type_defaults": {
+        "text": "Yes",
+        "textarea": "Yes - at Everbridge I owned high-throughput backend services and event-driven pipelines processing over 10 million transactions a day, with billions of API/message calls a month.",
+        "radio": "Yes",
+        "select": "Yes",
+        "checkbox": "Yes",
+        "number": "1"
+      }
+    },
+    "start_within_one_to_two_weeks": {
+      "patterns": [
+        "would you be able to start the new role within the next 1-2 weeks",
+        "would you be able to start the new role within the next 1–2 weeks",
+        "start the new role within the next 1-2 weeks",
+        "start the new role within the next 1–2 weeks",
+        "start within the next 1-2 weeks",
+        "start within the next 1–2 weeks",
+        "able to start within the next 1-2 weeks",
+        "able to start within the next 1–2 weeks",
+        "join within the next 1-2 weeks",
+        "available to start within the next 1-2 weeks",
+        "available to start within the next 1–2 weeks",
+        "start within the next 1 to 2 weeks",
+        "start work within the next 1-2 weeks"
+      ],
+      "category": "availability",
+      "default": "No",
+      "priority": 21,
+      "negative_patterns": [
+        "interview",
+        "discussion",
+        "meeting",
+        "call"
+      ],
+      "input_type_defaults": {
+        "text": "No",
+        "textarea": "No - I am currently serving a 15-day notice period, so I would need slightly more than two weeks.",
+        "radio": "No",
+        "select": "No",
+        "checkbox": "No",
+        "number": "0"
+      }
+    },
+    "shift_timing_comfort_yesno": {
+      "patterns": [
+        "australian shift timings",
+        "australian shift",
+        "comfortable with this shift timings",
+        "comfortable with the shift timings",
+        "comfortable with this shift timing",
+        "comfortable with the shift timing",
+        "would you be comfortable with this shift",
+        "comfortable with this shift",
+        "comfortable working in this shift",
+        "comfortable with this working shift"
+      ],
+      "category": "availability",
+      "default": "Yes",
+      "priority": 22,
+      "negative_patterns": [
+        "shift preference",
+        "preferred shift",
+        "which shift",
+        "select shift",
+        "day shift",
+        "night shift"
+      ],
+      "input_type_defaults": {
+        "text": "Yes",
+        "textarea": "Yes - I am comfortable working in this shift timing.",
+        "radio": "Yes",
+        "select": "Yes",
+        "checkbox": "Yes",
+        "number": "1"
+      }
+    },
+    "race_condition_bug_yesno": {
+      "patterns": [
+        "have you fixed a multithreading or race condition bug at work",
+        "have you fixed a multithreading or race condition bug",
+        "fixed a multithreading or race condition bug",
+        "have you fixed a race condition bug",
+        "have you fixed a race condition",
+        "have you fixed a concurrency bug",
+        "have you fixed a multithreading bug",
+        "race condition bug at work",
+        "multithreading or race condition bug",
+        "have you debugged a race condition",
+        "have you resolved a race condition",
+        "have you encountered a race condition in production",
+        "encountered a race condition in production",
+        "have you seen a race condition in production",
+        "have you dealt with a race condition in production"
+      ],
+      "category": "technical",
+      "default": "Yes",
+      "priority": 22,
+      "negative_patterns": [
+        "how would you",
+        "how do you",
+        "how to",
+        "explain",
+        "describe",
+        "what is",
+        "what are",
+        "years of experience",
+        "how many years"
+      ],
+      "input_type_defaults": {
+        "text": "Yes",
+        "textarea": "Yes - I have diagnosed and fixed multithreading and race-condition bugs in production, using proper locking, atomics and message passing.",
+        "radio": "Yes",
+        "select": "Yes",
+        "checkbox": "Yes",
+        "number": "1"
+      }
     }
   },
   "categories": {

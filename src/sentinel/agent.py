@@ -3737,7 +3737,7 @@ class SentinelAgent:
             if any(w in question_lower for w in ('available on', 'available for', 'can attend', 'face-to-face interview', 'f2f drive', 'f2f interview')):
                 return 'Yes', 0.98
             # Check willingness / interest first: e.g. "The Job Location is Hyderabad and work from Office. Are you interested?"
-            if any(w in question_lower for w in ('are you interested', 'interested in', 'interested?', 'willing to', 'open to', 'open for', 'ready to', 'comfortable with', 'comfortable working', 'comfortable to')):
+            if any(w in question_lower for w in ('are you interested', 'interested in', 'interested?', 'willing to', 'open to', 'open for', 'ready to', 'comfortable with', 'comfortable working', 'comfortable to', 'comfortable for', 'ok with', 'okay with', 'fine with this location')):
                 return 'Yes', 0.98
 
             # Location verification/confirmation questions (e.g. "Your Current Location is Chennai?", "Is your current location Bangalore?", "Are you currently living in Gurgaon/Gurugram?")
@@ -3749,6 +3749,9 @@ class SentinelAgent:
                 question_lower.startswith('are you currently living in') or
                 question_lower.startswith('are you currently residing in') or
                 question_lower.startswith('do you currently live in') or
+                question_lower.startswith('do you currently reside in') or
+                question_lower.startswith('do you reside in') or
+                question_lower.startswith('are you willing to reside in') or
                 question_lower.startswith('are you currently based in') or
                 question_lower.startswith('are you in ') or
                 'currently living in' in question_lower or

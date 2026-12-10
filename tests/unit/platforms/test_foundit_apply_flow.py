@@ -22,8 +22,14 @@ JOB = lambda i: {'id': str(i), 'url': f'https://www.foundit.in/job/test-job-{i}'
 class _FakePage:
     url = "https://www.foundit.in/search/java-developer-jobs-in-bengaluru-bangalore"
 
+    def __init__(self):
+        self.init_scripts = []
+
     async def goto(self, *args, **kwargs):
         return None
+
+    async def add_init_script(self, script):
+        self.init_scripts.append(script)
 
 
 class TestFounditApplyFlow(unittest.TestCase):
@@ -191,6 +197,86 @@ class TestFounditApplyFlow(unittest.TestCase):
         with patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
             asyncio.run(self.agent._handle_foundit_apply_task())
         self.assertTrue(any('/search/' in u for u in urls), f"expected an SRP return goto, got {urls}")
+
+    def test_runs_every_search_query(self):
+        """No jobs on the first SRP must move on to the next role's search URL."""
+        old = os.environ.get('FOUNDIT_SEARCH_QUERIES')
+        os.environ['FOUNDIT_SEARCH_QUERIES'] = 'java developer, react developer'
+        try:
+            self._prime(n_jobs=0)
+            page = self.agent._page
+            urls = []
+
+            async def _goto(url, **kwargs):
+                urls.append(url)
+                page.url = url
+
+            page.goto = _goto
+            with patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
+                asyncio.run(self.agent._handle_foundit_apply_task())
+            self.assertEqual(len(urls), 2, urls)
+            self.assertIn('query=java%20developer', urls[0])
+            self.assertIn('query=react%20developer', urls[1])
+        finally:
+            if old is None:
+                os.environ.pop('FOUNDIT_SEARCH_QUERIES', None)
+            else:
+                os.environ['FOUNDIT_SEARCH_QUERIES'] = old
+
+    def test_semicolon_keeps_a_combined_query_intact(self):
+        """';' separates searches so a comma can stay inside one foundit query."""
+        old = os.environ.get('FOUNDIT_SEARCH_QUERIES')
+        os.environ['FOUNDIT_SEARCH_QUERIES'] = 'java developer, backend developer; react developer'
+        try:
+            urls = self.agent._foundit_search_urls()
+            self.assertEqual(len(urls), 2, urls)
+            self.assertIn('query=java%20developer%2C%20backend%20developer', urls[0])
+            self.assertIn('query=react%20developer', urls[1])
+        finally:
+            if old is None:
+                os.environ.pop('FOUNDIT_SEARCH_QUERIES', None)
+            else:
+                os.environ['FOUNDIT_SEARCH_QUERIES'] = old
+
+    def test_closes_extra_tabs_opened_by_apply(self):
+        """Apply clicks can open tabs; the handler must close them."""
+        self._prime(n_jobs=1)
+        self.agent._foundit_handle_apply_popups = AsyncMock(return_value=True)
+        page = self.agent._page
+        closed = []
+
+        class _Extra:
+            def __init__(self, n):
+                self.n = n
+
+            async def close(self):
+                closed.append(self.n)
+
+        page.context = type('Ctx', (), {'pages': [page, _Extra(1), _Extra(2)]})()
+        with patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
+            asyncio.run(self.agent._handle_foundit_apply_task())
+        self.assertEqual(sorted(closed), [1, 2])
+
+    def test_suppresses_new_windows_before_applying(self):
+        """An init script blocks window.open / target=_blank so apply cannot raise Chrome."""
+        self._prime(n_jobs=1)
+        self.agent._foundit_handle_apply_popups = AsyncMock(return_value=True)
+        page = self.agent._page
+        with patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
+            asyncio.run(self.agent._handle_foundit_apply_task())
+        self.assertEqual(len(page.init_scripts), 1)
+        script = page.init_scripts[0]
+        self.assertIn('window.open', script)
+        self.assertIn("setAttribute('target', '_self')", script)
+
+    def test_suppression_failure_does_not_break_apply(self):
+        self._prime(n_jobs=1)
+        self.agent._foundit_handle_apply_popups = AsyncMock(return_value=True)
+        page = self.agent._page
+        page.add_init_script = AsyncMock(side_effect=Exception('page closed'))
+        with patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
+            asyncio.run(self.agent._handle_foundit_apply_task())
+        self.agent._foundit_click_apply.assert_awaited()
 
     def test_platform_detection(self):
         page = MagicMock()
@@ -362,6 +448,148 @@ class TestFounditDispatch(unittest.TestCase):
              patch('src.sentinel.agent.asyncio.sleep', AsyncMock()):
             asyncio.run(agent.run(task_description=prompts.FOUNDIT_JOB_APPLY_TASK))
         handler.assert_awaited_once()
+
+
+class TestFounditQuestionnaireInput(unittest.TestCase):
+    """Trusted-input filling: foundit's React form ignores programmatic setters."""
+
+    def setUp(self):
+        self.agent = SentinelAgent()
+
+    def test_fill_radio_uses_trusted_click(self):
+        clicks = []
+
+        class _Choice:
+            async def click(self):
+                clicks.append('clicked')
+
+        class _Choices:
+            async def count(self):
+                return 2
+
+            def nth(self, i):
+                return _Choice()
+
+        class _Empty:
+            async def count(self):
+                return 0
+
+        class _Row:
+            async def evaluate(self, js, arg):
+                return 0  # first option matches
+
+            def locator(self, sel):
+                return _Choices() if 'radio' in sel else _Empty()
+
+        class _Rows:
+            def nth(self, i):
+                return _Row()
+
+        class _Page:
+            def locator(self, sel):
+                return _Rows()
+
+        ok = asyncio.run(self.agent._foundit_fill_question(_Page(), 0, 'Yes'))
+        self.assertTrue(ok)
+        self.assertEqual(clicks, ['clicked'])
+
+    def test_submit_click_reports_disabled(self):
+        class _Btn:
+            async def inner_text(self):
+                return 'Submit'
+
+            async def is_disabled(self):
+                return True
+
+        class _Btns:
+            async def count(self):
+                return 1
+
+            def nth(self, i):
+                return _Btn()
+
+        class _Page:
+            def locator(self, sel):
+                return _Btns()
+
+        res = asyncio.run(self.agent._foundit_click_popup_apply(_Page()))
+        self.assertEqual(res['clicked'], False)
+        self.assertEqual(res['reason'], 'disabled')
+
+    def test_submit_click_clicks_enabled_button(self):
+        state = {}
+
+        class _Btn:
+            async def inner_text(self):
+                return 'Submit'
+
+            async def is_disabled(self):
+                return False
+
+            async def scroll_into_view_if_needed(self):
+                pass
+
+            async def click(self):
+                state['clicked'] = True
+
+        class _Btns:
+            async def count(self):
+                return 1
+
+            def nth(self, i):
+                return _Btn()
+
+        class _Page:
+            def locator(self, sel):
+                return _Btns()
+
+        res = asyncio.run(self.agent._foundit_click_popup_apply(_Page()))
+        self.assertTrue(res['clicked'])
+        self.assertTrue(state.get('clicked'))
+
+
+    def test_identity_form_fills_with_trusted_input(self):
+        class _Inp:
+            def __init__(self, attrs):
+                self.attrs = attrs
+                self.typed = []
+
+            async def is_visible(self):
+                return True
+
+            async def get_attribute(self, k):
+                return self.attrs.get(k)
+
+            async def click(self):
+                pass
+
+            async def fill(self, v):
+                pass
+
+            async def press_sequentially(self, v, delay=0):
+                self.typed.append(v)
+
+        items = [_Inp({'placeholder': 'Enter your name', 'type': 'text'}),
+                 _Inp({'placeholder': 'Enter your email', 'type': 'email'}),
+                 _Inp({'placeholder': 'Enter mobile number', 'type': 'tel'})]
+
+        class _Inps:
+            async def count(self):
+                return len(items)
+
+            def nth(self, i):
+                return items[i]
+
+        class _Page:
+            def locator(self, sel):
+                return _Inps()
+
+        store = self.agent._profile_store
+        ok = asyncio.run(self.agent._foundit_fill_identity_form(_Page()))
+        self.assertTrue(ok)
+        self.assertEqual(items[0].typed, [store.get('personal.name')])
+        self.assertEqual(items[1].typed, [store.get('personal.email')])
+        self.assertEqual(items[2].typed, [store.get('personal.phone')])
 
 
 if __name__ == '__main__':

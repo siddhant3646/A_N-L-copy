@@ -225,6 +225,102 @@ class TestBackgroundBrowserLifecycle:
             assert b.background_mode is False
             assert b._cdp_launched is False
 
+    async def test_browser_stop_cdp_skips_detach_after_browser_close(self, tmp_path):
+        """Regression test: stop() must not hang on cdp.detach() after Browser.close."""
+        never = asyncio.Event()
+
+        async def _hang(*args, **kwargs):
+            await never.wait()
+
+        browser_cdp = AsyncMock()
+        browser_cdp.send = AsyncMock(return_value={})
+        browser_cdp.detach = AsyncMock(side_effect=_hang)
+
+        mock_browser = AsyncMock()
+        mock_browser.new_browser_cdp_session = AsyncMock(return_value=browser_cdp)
+        mock_browser.close = AsyncMock()
+
+        b = run_mod.Browser(headless=False)
+        b.browser = mock_browser
+        b.context = MagicMock()
+        b._cdp_launched = True
+        b.background_mode = True
+        b._cdp_port = 45678
+        b._temp_dir = str(tmp_path / "sentinel_profile")
+
+        with patch("subprocess.run", return_value=MagicMock(stdout="", returncode=0)), \
+             patch.object(run_mod, "_sweep_chrome_temp"):
+            await asyncio.wait_for(b.stop(fast=False), timeout=1.0)
+
+        browser_cdp.send.assert_awaited_once_with("Browser.close")
+        browser_cdp.detach.assert_not_awaited()
+        mock_browser.close.assert_awaited_once()
+        assert b.browser is None
+        assert b.context is None
+        assert b._cdp_launched is False
+        assert b.background_mode is False
+
+    async def test_browser_stop_times_out_stalled_close_rpcs(self, tmp_path, monkeypatch):
+        """Regression test: hung CDP/browser.close RPCs must time out rather than freeze."""
+        never = asyncio.Event()
+        monkeypatch.setattr(run_mod, "_BROWSER_CLOSE_RPC_TIMEOUT", 0.05)
+
+        async def _hang(*args, **kwargs):
+            await never.wait()
+
+        browser_cdp = AsyncMock()
+        browser_cdp.send = AsyncMock(side_effect=_hang)
+
+        mock_browser = AsyncMock()
+        mock_browser.new_browser_cdp_session = AsyncMock(return_value=browser_cdp)
+        mock_browser.close = AsyncMock(side_effect=_hang)
+
+        b = run_mod.Browser(headless=False)
+        b.browser = mock_browser
+        b.context = MagicMock()
+        b._cdp_launched = True
+        b.background_mode = True
+        b._temp_dir = str(tmp_path / "sentinel_profile")
+
+        with patch("subprocess.run", return_value=MagicMock(stdout="", returncode=0)), \
+             patch.object(run_mod, "_sweep_chrome_temp"):
+            await asyncio.wait_for(b.stop(fast=False), timeout=1.0)
+
+        assert b.browser is None
+        assert b.context is None
+        assert b._cdp_launched is False
+        assert b.background_mode is False
+
+    async def test_reset_shared_playwright_recovers_from_hung_stop(self, monkeypatch):
+        """Regression test: hung Playwright stop() must time out and kill stuck driver."""
+        never = asyncio.Event()
+        monkeypatch.setattr(run_mod, "_PLAYWRIGHT_STOP_TIMEOUT", 0.05)
+
+        async def _hang(*args, **kwargs):
+            await never.wait()
+
+        stuck_proc = MagicMock()
+        stuck_proc.returncode = None
+        stuck_proc.kill = MagicMock()
+
+        stuck_pw = MagicMock()
+        stuck_pw.stop = AsyncMock(side_effect=_hang)
+        stuck_pw._impl_obj = MagicMock()
+        stuck_pw._impl_obj._connection._transport._proc = stuck_proc
+
+        fresh_pw = MagicMock()
+        fresh_starter = MagicMock()
+        fresh_starter.start = AsyncMock(return_value=fresh_pw)
+
+        monkeypatch.setattr(run_mod, "_shared_playwright", stuck_pw)
+        with patch.object(run_mod, "async_playwright", return_value=fresh_starter):
+            result = await asyncio.wait_for(run_mod.reset_shared_playwright(), timeout=1.0)
+
+        assert result is fresh_pw
+        assert run_mod._shared_playwright is fresh_pw
+        stuck_proc.kill.assert_called_once()
+        monkeypatch.setattr(run_mod, "_shared_playwright", None)
+
 
 class TestAgentBringToFrontGuard:
     """Verify agent skips bring_to_front() when browser runs in background mode."""

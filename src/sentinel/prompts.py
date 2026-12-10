@@ -518,7 +518,7 @@ PHASE 3 - APPLY (per job):
    `/applied-success`.
 
 TASK COMPLETE: After the configured number of applications is submitted
-(default 15).
+(default 10).
 
 DOM Selectors (foundit.in):
 - Home search: #heroSectionDesktop-skillsAutoComplete--input,
@@ -535,6 +535,36 @@ DOM Selectors (foundit.in):
 - Applied marker: .applyJob__btn--applied, text "Application Sent"
 - Applied-jobs list: https://www.foundit.in/seeker/dashboard?activeTab=applied
 """
+
+
+def _build_foundit_notice_task(days_offset: int) -> str:
+    lwd_date = datetime.now() + timedelta(days=days_offset)
+    lwd_str = lwd_date.strftime('%d %b %Y')
+    lwd_iso = lwd_date.strftime('%Y-%m-%d')
+    return COMMON_CONTEXT + f"""
+NAVIGATE to https://www.foundit.in/seeker/profile immediately.
+
+GOAL: Update the Last Working Day of the current work experience on foundit to {lwd_str} (today + {days_offset} days).
+NOTICE_OFFSET={days_offset}
+
+WORKFLOW:
+1. In the "Work experience" section, click the edit (pencil) button of the current employment entry (the one showing "Notice Period" and "Till date"/"Present").
+2. In the "Edit work experience" modal open the "Notice Period" dropdown (#notice) and select "Serving Notice Period" - this reveals the required "Last Working Day" date picker.
+3. Open "Last Working Day" and pick {lwd_str} ({lwd_iso}); use the calendar arrows when the target month is not displayed.
+4. Click Save, then verify the modal reopens with Last Working Day = {lwd_iso}.
+
+DOM Selectors:
+- Section edit button: button#SECTION_EDIT_BUTTON inside the Work experience card
+- Notice period: input#notice (readonly) - open it from its chevron (.cursor-pointer)
+- Notice option: li elements
+- Last Working Day: input[placeholder="Select Last Working Date"]
+- Calendar: #current-month, .prev-month / .next-month, #calendar-body td
+- Save: button with text Save
+"""
+
+
+FOUNDIT_NOTICE_PERIOD_14_TASK = _build_foundit_notice_task(14)
+FOUNDIT_NOTICE_PERIOD_15_TASK = _build_foundit_notice_task(15)
 
 
 

@@ -26,8 +26,8 @@ python sentinel stats
 python sentinel patterns
 python sentinel failures
 python sentinel unknown
-python sentinel learn
-python sentinel export <output-file>
+python sentinel learn "<question>" "<answer>" [--category manual]
+python sentinel export <output-file> [-c 0.5]
 
 # Live testing
 python scripts/run_live_linkedin_test.py
@@ -39,7 +39,7 @@ python scripts/test_live_naukri_only.py      # per-platform:
 python scripts/test_live_both_tasks.py
 ```
 
-The runner's task table in `src/sentinel/run.py` currently has **10 active tasks** per cycle: Hirist Application, Foundit Application, Instahyre Inbox Questionnaire, Naukri Application, LinkedIn Application, Instahyre Search, Naukri Employment LWD +15, Naukri Employment LWD +14, Naukri Profile Update, Naukri Early Access. The Indeed task is present but commented out. Between cycles the runner keeps launching Instahyre intersession passes for a random 15-20 minute window.
+The runner's task table in `src/sentinel/run.py` currently has **12 active tasks** per cycle: Hirist Application, Foundit Application, Foundit LWD +14, Foundit LWD +15, Instahyre Inbox Questionnaire, Naukri Application, LinkedIn Application, Instahyre Search, Naukri Employment LWD +15, Naukri Employment LWD +14, Naukri Profile Update, Naukri Early Access. The Indeed task is present but commented out. Between cycles the runner keeps launching Instahyre intersession passes for a random 5-7 minute window.
 
 ## Environment Variables
 
@@ -67,9 +67,11 @@ The runner's task table in `src/sentinel/run.py` currently has **10 active tasks
 | `HIRIST_MAX_APPLICATIONS` | Hirist apply cap (default 10) | `10` |
 | `HIRIST_BATCH_SIZE` | Jobs applied per Hirist batch (default 10) | `10` |
 | `HIRIST_BATCH_PAUSE_SECONDS` | Pause between Hirist batches (default 10s) | `10` |
-| `FOUNDIT_MAX_APPLICATIONS` | Foundit apply cap per task (default 15, also the attempt cap) | `15` |
+| `FOUNDIT_MAX_APPLICATIONS` | Foundit apply cap per task (default 10, also the attempt cap) | `10` |
 | `FOUNDIT_MAX_PAGES` | Foundit search pages to scan (default 5) | `5` |
-| `FOUNDIT_SEARCH_URL` | Foundit search URL override (default `FOUNDIT_DEFAULT_SEARCH_URL`) | `https://www.foundit.in/search/...` |
+| `FOUNDIT_SEARCH_URL` | Foundit search URL override; one URL or several separated by `;` (default: one SRP per role from `FOUNDIT_DEFAULT_SEARCH_QUERIES`) | `https://www.foundit.in/search/...` |
+| `FOUNDIT_SEARCH_QUERIES` | Role queries searched in turn - split on `,`, or on `;` when present so a comma can stay inside one query (default: java developer, react developer, full stack developer, node js developer, spring boot developer, mern stack developer) | `java developer,react developer` or `java developer, backend developer; react developer` |
+| `FOUNDIT_SEARCH_LOCATION` | Foundit search location (default `Bengaluru / Bangalore`) | `Pune` |
 | `FOUNDIT_OTP_WAIT_SECONDS` | Seconds to wait for a human to enter the Foundit mobile OTP mid-apply; `0` (default) closes the popup and skips the job | `120` |
 
 No `.env.example` exists; `.env` is gitignored and loaded by `src/core/config.py` with the stdlib. There is no `HEADLESS` switch: `headless=False` is hardcoded in the runner's `Browser(...)` calls; background mode on macOS runs headed Chrome behind other windows.
@@ -101,7 +103,7 @@ Every answered, skipped, prefilled or rejected question must reach `~/Desktop/se
 
 The `_handle_scripted_fallback` page script pushes each answered control into its local `formResults` / `genericResults` array **and** into `window.__SENTINEL_QA_LOG__` (`attachQaLog()` at `agent.py:17883`). Python drains that global after the main form-script evaluate (`agent.py:30060-30061`), so early-exit returns (`LINKEDIN_FORM_STUCK`, `LINKEDIN_INVALID_CARD_REMOVED`) never lose rows. LinkedIn modal cleanup also drains before closing (`agent.py:16914`, `16998`). The Naukri chatbot JS instead returns `MARKER|JSON` payloads handled by `_log_naukri_chatbot_result`.
 
-Per-platform call sites: LinkedIn/generic JS → the drain + payload pair in `_handle_scripted_fallback`; Naukri chatbot → `_log_naukri_chatbot_result` in `_handle_chatbot_loop`; Instahyre → 1 site in `_answer_instahyre_questionnaire` (`agent.py:13154`); Hirist → 8 sites in `_hirist_fill_questionnaire` (`agent.py:11737-12000`); Indeed → 3 sites in `_indeed_answer_questions` (`agent.py:10541-10589`); Foundit → `log_qa_result` per question in `_foundit_answer_questionnaire` (`agent.py:12543`).
+Per-platform call sites: LinkedIn/generic JS → the drain + payload pair in `_handle_scripted_fallback`; Naukri chatbot → `_log_naukri_chatbot_result` in `_handle_chatbot_loop`; Instahyre → 1 site in `_answer_instahyre_questionnaire` (`agent.py:13154`); Hirist → 8 sites in `_hirist_fill_questionnaire` (`agent.py:11737-12000`); Indeed → 3 sites in `_indeed_answer_questions` (`agent.py:10541-10589`); Foundit → `log_qa_result` per question in `_foundit_answer_questionnaire` (`agent.py:12573`).
 
 Coverage is locked by `tests/unit/sentinel/test_qa_csv_coverage.py`, `tests/unit/sentinel/test_radio_checkbox_csv.py`, `tests/unit/sentinel/test_linkedin_modal_qa_logging.py`, `tests/unit/platforms/test_hirist_qa_logging_and_console_filtering.py` and `tests/unit/platforms/test_instahyre_gemma_answers.py`.
 
@@ -188,14 +190,18 @@ These are the current conventions for the pattern corpus (Dec 2026):
 
 ### Foundit
 - Experience as **"4.5 Years"** (numeric controls `4.5`); default `QuestionClassifier` config
-- In-site apply is one click on the main apply button: `_foundit_click_apply()` (`agent.py:12390`) scopes `#applyBtn` to `[class*="jobMainInfoCard"]` (the id is duplicated in the similar-jobs carousel) and skips cards already marked `applyJob__btn--applied`. The handler also listens for the `POST .../jobApply` response and treats a 2xx as success when the button state lags.
+- In-site apply is one click on the main apply button: `_foundit_click_apply()` (`agent.py:12401`) scopes `#applyBtn` to `[class*="jobMainInfoCard"]` (the id is duplicated in the similar-jobs carousel) and skips cards already marked `applyJob__btn--applied`. The handler also listens for the `POST .../jobApply` response and treats a 2xx as success when the button state lags.
 - Popups before submit: **Screen Questionnaire** (`applyJobLogic__*`; radio/checkbox/select/textarea; Apply disabled until every answer is filled), **Manage Profile** (exactly one active profile), identity form (name/email/mobile into `.applyJobLogic__fields input`), Profile not found, captcha, error toast, and **mobile OTP verification** (`_foundit_wait_for_otp()` at `agent.py:12750` waits `FOUNDIT_OTP_WAIT_SECONDS` for a human, otherwise the job is skipped)
 - Applied marker: button state/label (`Applied`, "already applied"), `/applied-success`, or a success toast. `_foundit_verify_applied()` (`agent.py:12790`) polls these and reloads once to re-read server-rendered state.
 - External-ATS jobs show "This job is posted on the external site" → skip
-- Job links open a **new tab**; the handler navigates in place (the runner popup allowlist covers `smartapply, indeed.com, hirist, instahyre, naukri, linkedin, foundit, monsterindia` and auto-closes everything else)
-- Per-job apply only, capped by `FOUNDIT_MAX_APPLICATIONS` (default 15, also the attempt cap). The SRP is paginated through `FOUNDIT_MAX_PAGES` (default 5) via `_foundit_next_page()`; search URL via `FOUNDIT_SEARCH_URL`.
+- Job links open a **new tab**; the handler navigates in place (the runner popup allowlist covers `smartapply, indeed.com, hirist, instahyre, naukri, linkedin, foundit, monsterindia` and auto-closes everything else). Because foundit is allowlisted, tabs opened by apply clicks would linger - the handler closes every extra page after each job attempt. To stop the apply click from opening a new window at all (on macOS a new window raises Chrome above every other app), `_foundit_suppress_new_windows()` installs `FOUNDIT_NO_NEW_WINDOWS_JS` as a page init script at task start: `window.open` becomes a no-op and `target=_blank` links/forms are redirected into the current tab.
+- Per-job apply only, capped by `FOUNDIT_MAX_APPLICATIONS` (default 10, also the attempt cap). The SRP is paginated through `FOUNDIT_MAX_PAGES` (default 5) via `_foundit_next_page()`.
+- **Search runs once per role**: `_foundit_search_urls()` builds one SRP per entry of `FOUNDIT_DEFAULT_SEARCH_QUERIES` (java developer, react developer, full stack developer, node js developer, spring boot developer, mern stack developer) at `FOUNDIT_DEFAULT_LOCATION`, so the quick-apply pool is not limited to a single "java developer" query. Overrides: `FOUNDIT_SEARCH_QUERIES` (split on `,`, or on `;` when present so a comma can stay inside one query), `FOUNDIT_SEARCH_LOCATION`, `FOUNDIT_SEARCH_URL` (one URL or `;`-separated list). Live query semantics (2026-12-09, Bengaluru): a **comma is a union** - `java developer, backend developer` 2.47k (first page 19/20 identical to the two separate searches combined), `java developer, react developer` 1.74k, triple-comma 6.82k - while **space is AND** (`java developer backend developer` 128, `java developer react` 276) and **`OR` is unreliable** (`java developer OR react developer` 13.36k but `java developer OR backend developer` 128). Combine roles with commas; e.g. `FOUNDIT_SEARCH_QUERIES="java developer, backend developer; react developer"` runs the combined search then react.
+- **Notice Period / LWD task**: `_handle_foundit_notice_period_task()` opens the current employment's edit modal, selects `Serving Notice Period` (this reveals the required **Last Working Day** date picker), picks today+N in the calendar and saves. The two runner tasks `Foundit LWD +14` / `Foundit LWD +15` mirror the Naukri LWD tasks. The notice dropdown and Save are React controls: option/day/save interactions must use trusted input (`page.mouse.click` at the element rect); the calendar day cells accept a DOM click because the sticky footer can cover them.
+- **Mobile OTP**: foundit requires a one-time mobile-number verification before applying (`Verify Number` modal, `getMobileOTP`). The code is sent to the registered phone, so a human must enter it; `FOUNDIT_OTP_WAIT_SECONDS` controls how long the bot waits, otherwise the job is skipped. Once the number is verified the OTP modal no longer appears (live-verified 2026-12-09).
 - **Quick Apply only**: the SRP Quick Apply filter is enabled (`_foundit_enable_quick_apply_filter`), the JD button label must contain `Quick` (`Apply Now` jobs are skipped), and an apply response carrying a non-empty `redirectUrl` (external ATS) is never counted as applied.
 - Questionnaire falls back to Gemma when no pattern answer exists or confidence < 0.5 (LLM budget 10 per questionnaire)
+- **Questionnaire input must be trusted**: foundit's React form ignores programmatic value setters - the DOM looks answered but React state stays empty and the Submit button stays disabled (`hasAllQuestionsAnswered` false). `_foundit_fill_question()` therefore uses Playwright locators (`click` for radio/checkbox, `fill` + `press_sequentially` for text, `select_option` for selects) and `_foundit_click_popup_apply()` clicks Submit with a real locator click (live-verified 2026-12-09). `_foundit_fill_identity_form()` uses the same trusted-input approach.
 
 ## Q&A Matching Flow (Complete)
 
@@ -284,6 +290,7 @@ FINAL: Return (None, best_score) (line 3812)
    - **Number inputs**: extracts the numeric value
 4. **6-Pass FuzzyMatch**: see above
 5. **Platform Overrides**: LinkedIn-specific transformations (whole-number experience, raw INR salary)
+6. **Autopilot Mode**: once a modal is open the runner sets `window.__SENTINEL_IN_AUTOPILOT__`, so the JS stops hunting for the background Easy Apply button, presumes any non-messaging modal is the Easy Apply modal, and waits for it to mount instead of skipping to the next job
 
 ### Naukri Chatbot (`_handle_chatbot_loop`, line 14081)
 
@@ -299,7 +306,7 @@ FINAL: Return (None, best_score) (line 3812)
 
 1. **Angular Scope Manipulation**: reads/writes form data through Angular scopes
 2. **LLM Integration**: Gemma answers questionnaire questions (`agent.py:13036-13096`)
-3. **Questionnaire Flow**: iterates questionnaire sections; paginated job search draws 15 skills per run (`_get_instahyre_skills` — static 8 languages + 7 frameworks on the main search task, a stable random draw on intersession passes)
+3. **Questionnaire Flow**: iterates questionnaire sections; paginated job search draws 15 skills per run (`_get_instahyre_skills` — static 8 languages + 7 frameworks on the main search task, a stable random draw on intersession passes, injected as `window.__SENTINEL_INSTAHYRE_SKILLS__`)
 4. **Acknowledgment Flow**: `_send_instahyre_ack` (line 13547) sends either the questionnaire-completion ack or a general interest reply, idempotent against the thread history, with 3 attempts and dispatch verification
 5. **Submission**: submits the completed questionnaire. Job applications in the search/intersession loop are capped by `INSTAHYRE_MAX_APPLICATIONS` (20 intersession / 5 normal, `agent.py:7756`) — the inbox questionnaire path does not consult it.
 
@@ -550,9 +557,9 @@ Add a test in `tests/unit/qa/test_qa_*.py` if the pattern is critical. Existing 
 
 | File | Lines | Purpose |
 |---|---|---|
-| `src/sentinel/agent.py` | 30,074 | Core `SentinelAgent` class (158 methods). Q&A tiers (`_fuzzy_match_question`), platform handlers, embedded JS (`_handle_scripted_fallback` spans 17816-30068), CSV logging |
-| `src/sentinel/run.py` | 1,576 | Runner. `Browser` class (Chrome lifecycle, CDP background mode, profile seeding + cookie hydration), `main()` task table + cycle/intersession loop. One shared Playwright instance (reset after each task), 3-attempt navigation retry, Chrome temp sweeping, and runner-level rate-limit skips |
-| `src/sentinel/prompts.py` | 540 | Task prompts: `COMMON_CONTEXT`, `NAUKRI_JOB_APPLY_TASK`, `NAUKRI_TASK_CONTEXT` (unused), `NAUKRI_PROFILE_UPDATE_TASK`, `NAUKRI_EMPLOYMENT_LWD_15/14_TASK`, `NAUKRI_EARLY_ACCESS_TASK`, `LINKEDIN_JOB_APPLY_TASK`, `INSTAHYRE_SEARCH_TASK`, `INSTAHYRE_INTERSESSION_TASK`, `INSTAHYRE_INBOX_QUESTIONNAIRE_TASK`, `HIRIST_JOB_APPLY_TASK`, `INDEED_JOB_APPLY_TASK`, `FOUNDIT_JOB_APPLY_TASK`, `_build_lwd_task()` |
+| `src/sentinel/agent.py` | 30,450 | Core `SentinelAgent` class (158 methods). Q&A tiers (`_fuzzy_match_question`), platform handlers, embedded JS (`_handle_scripted_fallback` spans 17816-30068), CSV logging |
+| `src/sentinel/run.py` | 1,579 | Runner. `Browser` class (Chrome lifecycle, CDP background mode, profile seeding + cookie hydration), `main()` task table + cycle/intersession loop. One shared Playwright instance (reset after each task), 3-attempt navigation retry, Chrome temp sweeping, and runner-level rate-limit skips |
+| `src/sentinel/prompts.py` | 570 | Task prompts: `COMMON_CONTEXT`, `NAUKRI_JOB_APPLY_TASK`, `NAUKRI_TASK_CONTEXT` (unused), `NAUKRI_PROFILE_UPDATE_TASK`, `NAUKRI_EMPLOYMENT_LWD_15/14_TASK`, `NAUKRI_EARLY_ACCESS_TASK`, `LINKEDIN_JOB_APPLY_TASK`, `INSTAHYRE_SEARCH_TASK`, `INSTAHYRE_INTERSESSION_TASK`, `INSTAHYRE_INBOX_QUESTIONNAIRE_TASK`, `HIRIST_JOB_APPLY_TASK`, `INDEED_JOB_APPLY_TASK`, `FOUNDIT_JOB_APPLY_TASK`, `FOUNDIT_NOTICE_PERIOD_14/15_TASK`, `_build_lwd_task()`, `_build_foundit_notice_task()` |
 | `src/sentinel/cli.py` | 410 | Learning-analytics CLI (`stats`, `patterns`, `failures`, `unknown`, `learn`, `export`) |
 | `src/sentinel/schemas.py` | 28 | `ManagerIntent`, `ActionResult`, `SentinelState` dataclasses |
 
@@ -605,7 +612,7 @@ Add a test in `tests/unit/qa/test_qa_*.py` if the pattern is critical. Existing 
 | `scripts/generate_50k_patterns.py` + `scripts/taxonomy_data.py` | Generates the synthetic tech × feature pattern families (571 technologies × 25 features × 5 families) |
 | `scripts/generate_qa_expansion_1000.py` | Generates the 1,000-pattern QA expansion families |
 | `scripts/run_live_linkedin_test.py` | Live LinkedIn form-filling test |
-| `scripts/run_live_foundit_test.py` / `scripts/probe_foundit_live.py` / `scripts/probe_foundit_otp.py` | Live Foundit apply test / read-only probe / OTP-state probe |
+| `scripts/run_live_foundit_test.py` / `scripts/probe_foundit_live.py` / `scripts/probe_foundit_otp.py` / `scripts/probe_foundit_audit.py` | Live Foundit apply test / read-only probe / OTP-state probe / search-variants + profile-edit + LWD audit probe |
 | `scripts/probe_indeed_*.py` / `scripts/probe_instahyre_pagination*.py` | Read-only probes for Indeed flows and Instahyre pagination |
 
 ### Tests
@@ -613,7 +620,7 @@ Add a test in `tests/unit/qa/test_qa_*.py` if the pattern is critical. Existing 
 | Directory | Files | Purpose |
 |---|---|---|
 | `tests/unit/qa/` | 79 | Q&A-specific unit tests (CSV audits, input-type matrix, JS parity, ...) |
-| `tests/unit/platforms/` | 27 | LinkedIn/Naukri/Instahyre/Hirist/Indeed/Foundit handlers |
+| `tests/unit/platforms/` | 29 | LinkedIn/Naukri/Instahyre/Hirist/Indeed/Foundit handlers |
 | `tests/unit/sentinel/` | 10 | Agent-level components (CSV coverage, radio/checkbox, modal logging, LLM, session) |
 | `tests/unit/patterns/` | 5 | Pattern loader/matcher/validator/resolver |
 | `tests/unit/browser/` | 2 | Browser background mode + human behavior |

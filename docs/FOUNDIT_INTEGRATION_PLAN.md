@@ -323,3 +323,56 @@ applications before the probe could be stopped (bulk mode has no confirmation).
 18 jobs now appear under `Dashboard -> Applied jobs` as "Applied ~10 minutes
 ago". They are real applications from the account and cannot be undone from
 the bot; the account owner can withdraw them on foundit if desired.
+
+## 11. Update 2026-12-09 - multi-role search + Foundit LWD task
+
+Live audit: `scripts/probe_foundit_audit.py` (artifacts in
+`live_test_output/foundit_audit/`).
+
+### Search
+
+foundit ANDs multi-word queries, so "java developer" alone only reaches a slice
+of the quick-apply pool. Live SRP counts (Bengaluru):
+
+| Query | Jobs |
+|---|---|
+| java developer | 1.56k |
+| java developer react | 298 |
+| java developer, react developer | 1.9k |
+| java developer OR react developer | 13.68k |
+| java | 5.52k |
+| java developer (all India) | 4.31k |
+| react developer | 658 |
+| full stack developer | 5.76k |
+| spring boot | 6.14k |
+| node js developer | 1.2k |
+| mern stack developer | 1.05k |
+
+`_foundit_search_urls()` now builds one SRP per role from
+`FOUNDIT_DEFAULT_SEARCH_QUERIES` (or `FOUNDIT_SEARCH_QUERIES` /
+`FOUNDIT_SEARCH_LOCATION` / `FOUNDIT_SEARCH_URL` overrides) and the apply loop
+runs every search until the application cap is reached.
+`FOUNDIT_MAX_APPLICATIONS` now defaults to 10 per task.
+
+### Notice Period / Last Working Day
+
+The current employment's edit modal (`Work experience` pencil ->
+`Edit work experience`) holds the Notice Period dropdown. Selecting
+**Serving Notice Period** reveals a required **Last Working Day** date picker
+(`input[placeholder="Select Last Working Date"]`, calendar with
+`#current-month`, `.prev-month` / `.next-month`, `#calendar-body td`). The new
+`_handle_foundit_notice_period_task()` sets the LWD to today+14 or today+15 and
+saves; the runner has `Foundit LWD +14` / `Foundit LWD +15` tasks mirroring the
+Naukri LWD tasks. The notice option and Save button are React controls and need
+trusted mouse clicks; calendar day cells accept a DOM click (the sticky modal
+footer can cover the calendar).
+
+### Mobile OTP
+
+The OTP is foundit's one-time mobile-number verification before applying
+("Verify Number" modal). The code goes to the registered phone, so the bot can
+only wait for a human (`FOUNDIT_OTP_WAIT_SECONDS`) or skip the job. After the
+user entered the OTP, a live apply was run and the OTP modal no longer appeared
+(the application was accepted), so the number is now verified. The live check
+submitted real applications (Standard Chartered, Headway Tek) - expected for
+this apply bot, not reversible from the probe.

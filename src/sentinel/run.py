@@ -390,6 +390,41 @@ def cleanup_tmp_root():
 
 atexit.register(cleanup_tmp_root)
 
+_PLAYWRIGHT_STOP_TIMEOUT = 5.0
+_BROWSER_CLOSE_RPC_TIMEOUT = 5.0
+_CDP_DETACH_TIMEOUT = 3.0
+
+
+async def _await_cleanup(coro, timeout: float):
+    """Await a cleanup coroutine up to *timeout* seconds, suppressing failures."""
+    try:
+        return True, await asyncio.wait_for(coro, timeout=timeout)
+    except Exception:
+        return False, None
+
+
+async def _stop_playwright_instance(pw) -> bool:
+    """Stop a Playwright instance with a timeout, force-killing a stuck driver."""
+    ok, _ = await _await_cleanup(pw.stop(), timeout=_PLAYWRIGHT_STOP_TIMEOUT)
+    if ok:
+        return True
+    proc = getattr(
+        getattr(getattr(getattr(pw, "_impl_obj", None), "_connection", None), "_transport", None),
+        "_proc",
+        None,
+    )
+    if proc is not None and getattr(proc, "returncode", "NOT_NONE") is None:
+        kill_fn = getattr(proc, "kill", None)
+        if callable(kill_fn):
+            try:
+                kill_fn()
+            except ProcessLookupError:
+                pass
+            except Exception:
+                pass
+    return False
+
+
 async def get_shared_playwright():
     global _shared_playwright
     if _shared_playwright is None:
@@ -405,11 +440,9 @@ async def reset_shared_playwright():
     """
     global _shared_playwright
     if _shared_playwright is not None:
-        try:
-            await _shared_playwright.stop()
-        except Exception:
-            pass
+        pw = _shared_playwright
         _shared_playwright = None
+        await _stop_playwright_instance(pw)
     _shared_playwright = await async_playwright().start()
     print("🔧 Playwright singleton reset (fresh pipe)")
     return _shared_playwright
@@ -419,11 +452,8 @@ async def stop_shared_playwright():
     if _shared_playwright is not None:
         pw = _shared_playwright
         _shared_playwright = None
-        try:
-            await pw.stop()
+        if await _stop_playwright_instance(pw):
             print("🔧 Shared Playwright instance stopped")
-        except Exception:
-            pass
 
 _DEFAULT_CHROME_EXECUTABLE = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
@@ -710,10 +740,7 @@ class Browser:
                         "height": _TUCKED_INIT_HEIGHT,
                     })
                 finally:
-                    try:
-                        await cdp.detach()
-                    except Exception:
-                        pass
+                    await _await_cleanup(cdp.detach(), timeout=_CDP_DETACH_TIMEOUT)
 
                 for _ in range(100):
                     if ctx.pages:
@@ -878,7 +905,7 @@ class Browser:
                         'windowState': 'normal'
                     }
                 })
-            await cdp.detach()
+            await _await_cleanup(cdp.detach(), timeout=_CDP_DETACH_TIMEOUT)
         except Exception:
             pass
 
@@ -911,7 +938,7 @@ class Browser:
                         'windowState': 'normal'
                     }
                 })
-            await cdp.detach()
+            await _await_cleanup(cdp.detach(), timeout=_CDP_DETACH_TIMEOUT)
         except Exception:
             pass
 
@@ -947,7 +974,7 @@ class Browser:
                         "focus": False,
                     })
                 finally:
-                    await cdp.detach()
+                    await _await_cleanup(cdp.detach(), timeout=_CDP_DETACH_TIMEOUT)
                 for _ in range(50):
                     for p in self.context.pages:
                         if id(p) not in existing:
@@ -1152,46 +1179,35 @@ class Browser:
 
     async def stop(self, fast: bool = False):
         was_cdp = getattr(self, '_cdp_launched', False)
+        rpc_timeout = 2.0 if fast else _BROWSER_CLOSE_RPC_TIMEOUT
 
         # 1. Close pages/browser cleanly
         if was_cdp and self.browser:
-            try:
-                cdp = await self.browser.new_browser_cdp_session()
-                try:
-                    await cdp.send("Browser.close")
-                finally:
-                    try:
-                        await cdp.detach()
-                    except Exception:
-                        pass
-            except Exception:
-                pass
+            # Do NOT call cdp.detach() after Browser.close: once Chrome tears down the
+            # WebSocket, Playwright's CRSession.detach() can wait forever on an in-flight
+            # Runtime.runIfWaitingForDebugger call whose child CRSession is not disposed.
+            ok, cdp = await _await_cleanup(
+                self.browser.new_browser_cdp_session(), timeout=rpc_timeout
+            )
+            if ok and cdp is not None:
+                await _await_cleanup(cdp.send("Browser.close"), timeout=rpc_timeout)
             self.context = None
         else:
             if self.context:
                 try:
-                    for page in list(getattr(self.context, 'pages', [])):
-                        try:
-                            await page.close()
-                        except Exception:
-                            pass
+                    pages = list(getattr(self.context, 'pages', []))
                 except Exception:
-                    pass
+                    pages = []
+                for page in pages:
+                    await _await_cleanup(page.close(), timeout=min(2.0, rpc_timeout))
 
-            # 2. Close context
-            if self.context:
-                try:
-                    await self.context.close()
-                except Exception:
-                    pass
+                # 2. Close context
+                await _await_cleanup(self.context.close(), timeout=rpc_timeout)
                 self.context = None
 
         # 3. Close browser handle
         if self.browser:
-            try:
-                await self.browser.close()
-            except Exception:
-                pass
+            await _await_cleanup(self.browser.close(), timeout=rpc_timeout)
             self.browser = None
 
         self.background_mode = False
@@ -1212,7 +1228,7 @@ class Browser:
                 try:
                     result = subprocess.run(
                         ['pgrep', '-f', wait_marker],
-                        capture_output=True, text=True
+                        capture_output=True, text=True, timeout=5
                     )
                     if not result.stdout.strip():
                         if attempt > 0:
@@ -1251,6 +1267,9 @@ async def main():
         ("Hirist Application", "https://www.hirist.tech/jobfeed", prompts.HIRIST_JOB_APPLY_TASK),
         # Foundit in-app apply (one-click apply, optional screening questionnaire)
         ("Foundit Application", "https://www.foundit.in/home/user", prompts.FOUNDIT_JOB_APPLY_TASK),
+        # Foundit Notice Period / LWD refresh (sets Serving Notice Period + Last Working Day)
+        ("Foundit LWD +14", "https://www.foundit.in/seeker/profile", prompts.FOUNDIT_NOTICE_PERIOD_14_TASK),
+        ("Foundit LWD +15", "https://www.foundit.in/seeker/profile", prompts.FOUNDIT_NOTICE_PERIOD_15_TASK),
         # Instahyre Inbox Questionnaire (Testing)
         ("Instahyre Inbox Questionnaire", "https://www.instahyre.com/candidate/inbox/", prompts.INSTAHYRE_INBOX_QUESTIONNAIRE_TASK),
         # Job applications
@@ -1464,7 +1483,7 @@ async def main():
                 break
 
             # Cycle complete - run continuous INTERSESSION task during wait period
-            wait_mins = random.uniform(15, 20)  # Random 15-20 minutes total wait
+            wait_mins = random.uniform(5, 7)  # Random 5-7 minutes total wait
             deadline = time.time() + (wait_mins * 60)
             print(f"\n\n{'#'*60}")
             print(f"✅ CYCLE {cycle_count} COMPLETE - All {len(tasks)} tasks done!")

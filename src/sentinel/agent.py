@@ -5618,6 +5618,15 @@ class SentinelAgent:
                     self.state.task_complete = True
                     break
 
+                # Foundit Notice Period / LWD update (profile page).
+                if ('foundit' in current_url or 'monsterindia' in current_url) and 'profile' in current_url and (
+                    'notice period' in task_desc_lower or 'lwd' in task_desc_lower or 'last working day' in task_desc_lower
+                ):
+                    print("📅 Dedicated Foundit Notice Period Task Detected...")
+                    await self._handle_foundit_notice_period_task()
+                    self.state.task_complete = True
+                    break
+
                 # Foundit in-app apply (one-click apply, optional screening questionnaire).
                 if 'foundit' in current_url or 'foundit' in task_desc_lower or 'monsterindia' in current_url:
                     print("🚀 Foundit Apply Task Detected...")
@@ -7376,6 +7385,14 @@ class SentinelAgent:
                 # Naukri Employment LWD Update - Set Expected Last Working Day (Fallback Delegation)
                 if 'profile' in current_url and 'naukri.com' in current_url and 'employment' in task_desc_lower:
                     await self._handle_naukri_employment_lwd_task()
+                    self.state.task_complete = True
+                    break
+
+                # Foundit Notice Period / LWD Update (Fallback Delegation)
+                if ('foundit' in current_url or 'monsterindia' in current_url) and 'profile' in current_url and (
+                    'notice period' in task_desc_lower or 'lwd' in task_desc_lower or 'last working day' in task_desc_lower
+                ):
+                    await self._handle_foundit_notice_period_task()
                     self.state.task_complete = True
                     break
 
@@ -10836,6 +10853,26 @@ class SentinelAgent:
         "https://www.hirist.tech/k/ai-interface-jobs?ref=topnavigation",
     ]
 
+    @staticmethod
+    def _hirist_wide_experience_url(url: str) -> str:
+        """Force a wide experience range on a Hirist listing URL.
+
+        Hirist remembers the last experience filter (e.g. 4-6 yrs) and appends
+        minexp/maxexp to every listing URL, which makes category pages render
+        "Sorry, No result found". The apply task intentionally scans all jobs
+        (no experience filtering), so the range is widened to 0-99.
+        """
+        try:
+            from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+            parsed = urlparse(url)
+            params = parse_qs(parsed.query)
+            params['minexp'] = ['0']
+            params['maxexp'] = ['99']
+            query = urlencode({k: v[0] for k, v in params.items()})
+            return urlunparse(parsed._replace(query=query))
+        except Exception:
+            return url
+
     async def _handle_hirist_apply_task(self) -> bool:
         """Autonomous Hirist Next.js SPA in-app apply workflow.
 
@@ -10852,14 +10889,14 @@ class SentinelAgent:
         self.metrics['task_name'] = 'Hirist Application'
         max_applications = self._env_int('HIRIST_MAX_APPLICATIONS', 10)
         batch_size = self._env_int('HIRIST_BATCH_SIZE', 10)
-        feed_url = os.getenv('HIRIST_FEED_URL', "https://www.hirist.tech/jobfeed")
+        feed_url = self._hirist_wide_experience_url(os.getenv('HIRIST_FEED_URL', "https://www.hirist.tech/jobfeed"))
         print(f"🟧 Starting Hirist Apply automation (max {max_applications} applications, batch size {batch_size})...")
 
         # Fallback search URLs (randomized order when feed has no jobs or is exhausted)
         raw_fallbacks = [u.strip() for u in os.getenv('HIRIST_FALLBACK_URLS', '').split(',') if u.strip()]
         if not raw_fallbacks:
             raw_fallbacks = list(self.HIRIST_DEFAULT_FALLBACK_URLS)
-        shuffled_fallbacks = list(raw_fallbacks)
+        shuffled_fallbacks = [self._hirist_wide_experience_url(u) for u in raw_fallbacks]
         random.shuffle(shuffled_fallbacks)
 
         if 'hirist.tech' not in (page.url or ''):
@@ -12195,10 +12232,93 @@ class SentinelAgent:
     # Foundit (foundit.in) in-app apply
     # ------------------------------------------------------------------
     FOUNDIT_HOME_URL = "https://www.foundit.in/home/user"
-    FOUNDIT_DEFAULT_SEARCH_URL = (
-        "https://www.foundit.in/search/java-developer-jobs-in-bengaluru-bangalore"
-        "?query=java%20developer&locations=Bengaluru%20/%20Bangalore&queryDerived=true"
-    )
+    FOUNDIT_PROFILE_URL = "https://www.foundit.in/seeker/profile"
+    FOUNDIT_DEFAULT_LOCATION = "Bengaluru / Bangalore"
+    # One search per role: foundit ANDs multi-word queries ("java developer
+    # react" => 298 jobs vs 1.56k for "java developer"), so roles are searched
+    # separately instead of concatenated. " OR " is supported if a combined
+    # query is wanted through FOUNDIT_SEARCH_QUERIES.
+    FOUNDIT_DEFAULT_SEARCH_QUERIES = [
+        "java developer",
+        "react developer",
+        "full stack developer",
+        "node js developer",
+        "spring boot developer",
+        "mern stack developer",
+    ]
+    # Selecting "Serving Notice Period" reveals the required "Last Working
+    # Day" date picker, which is the field the LWD tasks update.
+    FOUNDIT_NOTICE_OPTION = "Serving Notice Period"
+
+    # foundit opens a new tab/window on apply (and when an apply response
+    # carries an external-ATS redirect). On macOS a new window makes Chrome
+    # jump in front of everything else, while the apply handler never consumes
+    # it - it works in place and closes extras afterwards. Suppress new
+    # browsing contexts instead: window.open becomes a no-op and target=_blank
+    # navigations are redirected into the current tab.
+    FOUNDIT_NO_NEW_WINDOWS_JS = r"""(() => {
+        if (window.__SENTINEL_FOUNDIT_NO_NEW_WINDOWS__) return;
+        window.__SENTINEL_FOUNDIT_NO_NEW_WINDOWS__ = true;
+        try {
+            window.open = function () { return null; };
+        } catch (e) {}
+        try {
+            document.addEventListener('click', (event) => {
+                const el = event.target && event.target.closest
+                    ? event.target.closest('a[href], area[href], form')
+                    : null;
+                if (!el) return;
+                const target = (el.getAttribute('target') || '').toLowerCase();
+                if (target && target !== '_self' && target !== '_top' && target !== '_parent') {
+                    el.setAttribute('target', '_self');
+                }
+            }, true);
+        } catch (e) {}
+    })();"""
+
+    async def _foundit_suppress_new_windows(self, page) -> None:
+        """Stop foundit from opening new tabs/windows (they raise Chrome on macOS)."""
+        try:
+            await page.add_init_script(self.FOUNDIT_NO_NEW_WINDOWS_JS)
+        except Exception:
+            pass
+
+    @staticmethod
+    def _foundit_slug(text: str) -> str:
+        return re.sub(r'[^a-z0-9]+', '-', (text or '').lower()).strip('-')
+
+    @classmethod
+    def _foundit_build_search_url(cls, query: str, location: str = '') -> str:
+        """Build a foundit SRP URL for one role query (and optional location)."""
+        from urllib.parse import quote
+        location = (location or '').strip()
+        if location:
+            return (f"https://www.foundit.in/search/{cls._foundit_slug(query)}-jobs-in-{cls._foundit_slug(location)}"
+                    f"?query={quote(query)}&locations={quote(location)}&queryDerived=true")
+        return f"https://www.foundit.in/search/{cls._foundit_slug(query)}-jobs?query={quote(query)}"
+
+    def _foundit_search_urls(self) -> List[str]:
+        """Search URLs for one task run.
+
+        FOUNDIT_SEARCH_URL (one URL, or several separated by ';') wins;
+        otherwise every role from FOUNDIT_SEARCH_QUERIES or
+        FOUNDIT_DEFAULT_SEARCH_QUERIES is searched at FOUNDIT_SEARCH_LOCATION.
+        FOUNDIT_SEARCH_QUERIES splits on ',' unless it contains ';': foundit
+        treats a comma inside a query as OR (union), so
+        "java developer, backend developer; react developer" runs the
+        combined java+backend search first and the react search second.
+        """
+        override = (os.getenv('FOUNDIT_SEARCH_URL') or '').strip()
+        if override:
+            return [u.strip() for u in override.split(';') if u.strip()]
+        raw = (os.getenv('FOUNDIT_SEARCH_QUERIES') or '').strip()
+        if raw:
+            separator = ';' if ';' in raw else ','
+            queries = [q.strip() for q in raw.split(separator) if q.strip()]
+        else:
+            queries = list(self.FOUNDIT_DEFAULT_SEARCH_QUERIES)
+        location = (os.getenv('FOUNDIT_SEARCH_LOCATION') or self.FOUNDIT_DEFAULT_LOCATION).strip()
+        return [self._foundit_build_search_url(q, location) for q in queries]
 
     @staticmethod
     def _foundit_job_id(url: str) -> str:
@@ -12219,10 +12339,12 @@ class SentinelAgent:
 
         self._current_platform = "foundit"
         self.metrics['task_name'] = 'Foundit Application'
-        max_applications = self._env_int('FOUNDIT_MAX_APPLICATIONS', 15)
+        # Prevent the apply click from opening a new window (macOS raises Chrome).
+        await self._foundit_suppress_new_windows(page)
+        max_applications = self._env_int('FOUNDIT_MAX_APPLICATIONS', 10)
         max_pages = self._env_int('FOUNDIT_MAX_PAGES', 5)
-        search_url = os.getenv('FOUNDIT_SEARCH_URL', self.FOUNDIT_DEFAULT_SEARCH_URL)
-        print(f"🟣 Starting Foundit Apply automation (max {max_applications} applications)...")
+        search_urls = self._foundit_search_urls()
+        print(f"🟣 Starting Foundit Apply automation (max {max_applications} applications, {len(search_urls)} search(es))...")
 
         applied = 0
         skipped = 0
@@ -12230,120 +12352,138 @@ class SentinelAgent:
         attempts = 0
         seen = set()
 
-        if '/search/' not in (page.url or ''):
+        async def _close_extra_pages():
+            """Close tabs/windows opened by an apply click (foundit is on the
+            popup allowlist, so the runner does not auto-close them)."""
+            try:
+                extras = [p for p in page.context.pages if p != page]
+            except Exception:
+                extras = []
+            for extra in extras:
+                try:
+                    await extra.close()
+                except Exception:
+                    pass
+            if extras:
+                print(f"   🧹 Closed {len(extras)} extra tab(s).")
+
+        for search_idx, search_url in enumerate(search_urls, 1):
+            if applied >= max_applications or attempts >= max_applications:
+                break
             try:
                 await page.goto(search_url, wait_until='domcontentloaded', timeout=45000)
                 await asyncio.sleep(random.uniform(3.0, 5.0))
             except Exception as e:
-                print(f"   ⚠️ Foundit navigation failed: {e}")
-                self.state.task_complete = True
-                return False
-        # Only in-site Quick Apply jobs are targeted.
-        await self._foundit_enable_quick_apply_filter(page)
+                print(f"   ⚠️ Foundit navigation failed ({search_url}): {e}")
+                continue
+            print(f"🔎 Foundit search {search_idx}/{len(search_urls)}: {search_url}")
+            # Only in-site Quick Apply jobs are targeted.
+            await self._foundit_enable_quick_apply_filter(page)
 
-        for page_no in range(1, max_pages + 1):
-            if applied >= max_applications:
-                break
-            srp_url = page.url or search_url
-            jobs = await self._foundit_collect_jobs(page)
-            print(f"🔎 Foundit page {page_no}: {len(jobs)} job(s)")
-            if not jobs:
-                break
-
-            for job in jobs:
+            for page_no in range(1, max_pages + 1):
                 if applied >= max_applications or attempts >= max_applications:
                     break
-                url = job.get('url')
-                job_id = job.get('id') or self._foundit_job_id(url)
-                if not url or job_id in seen:
-                    continue
-                seen.add(job_id)
-                scanned += 1
-                self._current_job_url = url
-                title = job.get('title') or job_id
+                srp_url = page.url or search_url
+                jobs = await self._foundit_collect_jobs(page)
+                print(f"🔎 Foundit page {page_no}: {len(jobs)} job(s)")
+                if not jobs:
+                    break
 
-                try:
-                    await page.goto(url, wait_until='domcontentloaded', timeout=45000)
-                    await asyncio.sleep(random.uniform(2.0, 3.5))
-                    state = await self._foundit_job_state(page)
-                    if state.get('login_wall'):
-                        print("   ⚠️ Foundit login wall detected - stopping task.")
-                        self.state.task_complete = True
-                        self._current_job_url = ""
-                        return applied > 0
-                    if state.get('applied'):
-                        skipped += 1
-                        print(f"   ↩️ Already applied: {title}")
+                for job in jobs:
+                    if applied >= max_applications or attempts >= max_applications:
+                        break
+                    url = job.get('url')
+                    job_id = job.get('id') or self._foundit_job_id(url)
+                    if not url or job_id in seen:
                         continue
-                    if state.get('external'):
-                        skipped += 1
-                        print(f"   ⏭️ External apply: {title}")
-                        continue
-                    apply_label = (state.get('applyLabel') or '').lower()
-                    if apply_label and 'quick' not in apply_label:
-                        skipped += 1
-                        print(f"   ⏭️ Not a Quick Apply job ({state.get('applyLabel')}): {title}")
-                        continue
-                    # Capture the apply API response - the JD button does not
-                    # always flip to the applied state (external jobs especially).
-                    apply_responses = []
-
-                    def _capture_apply_response(resp, _sink=apply_responses):
-                        try:
-                            if '/jobApply' in resp.url and resp.request.method == 'POST':
-                                _sink.append(resp)
-                        except Exception:
-                            pass
+                    seen.add(job_id)
+                    scanned += 1
+                    self._current_job_url = url
+                    title = job.get('title') or job_id
 
                     try:
-                        page.on('response', _capture_apply_response)
-                    except Exception:
-                        pass
-                    try:
-                        if not await self._foundit_click_apply(page):
-                            print(f"   ⚠️ No apply control found: {title}")
-                            continue
-                        attempts += 1
-                        await asyncio.sleep(random.uniform(1.5, 3.0))
-                        ok = await self._foundit_handle_apply_popups(page)
-                        if not ok and apply_responses:
-                            ok = any(200 <= r.status < 300 for r in apply_responses)
-                        if not ok:
-                            ok = await self._foundit_verify_applied(page)
-                    finally:
-                        try:
-                            page.remove_listener('response', _capture_apply_response)
-                        except Exception:
-                            pass
-                    if ok:
-                        if apply_responses and await self._foundit_responses_redirected(apply_responses):
+                        await page.goto(url, wait_until='domcontentloaded', timeout=45000)
+                        await asyncio.sleep(random.uniform(2.0, 3.5))
+                        state = await self._foundit_job_state(page)
+                        if state.get('login_wall'):
+                            print("   ⚠️ Foundit login wall detected - stopping task.")
+                            self.state.task_complete = True
+                            self._current_job_url = ""
+                            return applied > 0
+                        if state.get('applied'):
                             skipped += 1
-                            print(f"   ⏭️ External redirect after apply - not counted: {title}")
+                            print(f"   ↩️ Already applied: {title}")
                             continue
-                        applied += 1
-                        self.metrics['applications_submitted'] = applied
-                        print(f"   ✅ Applied ({applied}/{max_applications}): {title}")
-                    else:
-                        statuses = [r.status for r in apply_responses]
-                        print(f"   ⚠️ Apply not confirmed: {title} ({url}) api_status={statuses}")
-                    await asyncio.sleep(random.uniform(3.0, 7.0))
-                except Exception as e:
-                    print(f"   ⚠️ Foundit job error ({url}): {e}")
+                        if state.get('external'):
+                            skipped += 1
+                            print(f"   ⏭️ External apply: {title}")
+                            continue
+                        apply_label = (state.get('applyLabel') or '').lower()
+                        if apply_label and 'quick' not in apply_label:
+                            skipped += 1
+                            print(f"   ⏭️ Not a Quick Apply job ({state.get('applyLabel')}): {title}")
+                            continue
+                        # Capture the apply API response - the JD button does not
+                        # always flip to the applied state (external jobs especially).
+                        apply_responses = []
 
-            if applied >= max_applications or attempts >= max_applications:
-                break
-            # The inner loop left us on a job detail page - go back to the SRP
-            # before paginating.
-            try:
-                if (page.url or '') != srp_url:
-                    await page.goto(srp_url, wait_until='domcontentloaded', timeout=45000)
-                    await asyncio.sleep(random.uniform(2.0, 3.5))
-            except Exception as e:
-                print(f"   ⚠️ Foundit SRP return failed: {e}")
-                break
-            if not await self._foundit_next_page(page):
-                break
-            await asyncio.sleep(random.uniform(2.5, 4.5))
+                        def _capture_apply_response(resp, _sink=apply_responses):
+                            try:
+                                if '/jobApply' in resp.url and resp.request.method == 'POST':
+                                    _sink.append(resp)
+                            except Exception:
+                                pass
+
+                        try:
+                            page.on('response', _capture_apply_response)
+                        except Exception:
+                            pass
+                        try:
+                            if not await self._foundit_click_apply(page):
+                                print(f"   ⚠️ No apply control found: {title}")
+                                continue
+                            attempts += 1
+                            await asyncio.sleep(random.uniform(1.5, 3.0))
+                            ok = await self._foundit_handle_apply_popups(page)
+                            if not ok and apply_responses:
+                                ok = any(200 <= r.status < 300 for r in apply_responses)
+                            if not ok:
+                                ok = await self._foundit_verify_applied(page)
+                        finally:
+                            try:
+                                page.remove_listener('response', _capture_apply_response)
+                            except Exception:
+                                pass
+                            await _close_extra_pages()
+                        if ok:
+                            if apply_responses and await self._foundit_responses_redirected(apply_responses):
+                                skipped += 1
+                                print(f"   ⏭️ External redirect after apply - not counted: {title}")
+                                continue
+                            applied += 1
+                            self.metrics['applications_submitted'] = applied
+                            print(f"   ✅ Applied ({applied}/{max_applications}): {title}")
+                        else:
+                            statuses = [r.status for r in apply_responses]
+                            print(f"   ⚠️ Apply not confirmed: {title} ({url}) api_status={statuses}")
+                        await asyncio.sleep(random.uniform(3.0, 7.0))
+                    except Exception as e:
+                        print(f"   ⚠️ Foundit job error ({url}): {e}")
+
+                if applied >= max_applications or attempts >= max_applications:
+                    break
+                # The inner loop left us on a job detail page - go back to the SRP
+                # before paginating.
+                try:
+                    if (page.url or '') != srp_url:
+                        await page.goto(srp_url, wait_until='domcontentloaded', timeout=45000)
+                        await asyncio.sleep(random.uniform(2.0, 3.5))
+                except Exception as e:
+                    print(f"   ⚠️ Foundit SRP return failed: {e}")
+                    break
+                if not await self._foundit_next_page(page):
+                    break
+                await asyncio.sleep(random.uniform(2.5, 4.5))
 
         self._current_job_url = ""
         print(f"\n🟣 Foundit task finished: {applied} applied, {skipped} skipped, {scanned} scanned.")
@@ -12632,85 +12772,91 @@ class SentinelAgent:
         return None
 
     async def _foundit_fill_question(self, page, index: int, answer: str) -> bool:
-        """Fill one questionnaire row (radio/checkbox/select/textarea/text)."""
+        """Fill one questionnaire row (radio/checkbox/select/textarea/text).
+
+        Uses real Playwright input: foundit's React form ignores programmatic
+        value setters (the DOM looks filled but React state stays empty and the
+        Submit button stays disabled). A trusted locator click on a radio is
+        what actually updates the form state.
+        """
+        row = page.locator('.applyJobLogic__questionRow').nth(index)
+        target = (answer or '').strip()
+        if not target:
+            return False
         try:
-            return bool(await page.evaluate(r"""([index, answer]) => {
-                const rows = [...document.querySelectorAll('.applyJobLogic__questionRow')];
-                const row = rows[index];
-                if (!row) return false;
-                const body = row.querySelector('.applyJobLogic__questionBody') || row;
-                const target = (answer || '').toLowerCase().trim();
-                if (!target) return false;
-                const norm = t => (t || '').toLowerCase().replace(/\s+/g, ' ').trim();
-                const close = t => {
-                    t = norm(t);
-                    return !!t && (t === target || t.includes(target) || target.includes(t));
-                };
-                const inputs = [...body.querySelectorAll('input[type="radio"], input[type="checkbox"]')];
-                for (const pass of ['exact', 'close']) {
-                    for (const inp of inputs) {
-                        const lbl = inp.closest('label') || inp.parentElement;
-                        const t = norm(lbl ? lbl.innerText : inp.value);
-                        if (pass === 'exact' ? t === target : close(t)) {
-                            try { if (lbl && lbl !== inp) lbl.click(); else inp.click(); } catch (e) {}
-                            if (!inp.checked) {
-                                const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'checked')?.set;
-                                if (setter) setter.call(inp, true); else inp.checked = true;
-                                inp.dispatchEvent(new Event('input', { bubbles: true }));
-                                inp.dispatchEvent(new Event('change', { bubbles: true }));
-                            }
-                            return true;
+            choices = row.locator('input[type="radio"], input[type="checkbox"]')
+            n_choices = await choices.count()
+            if n_choices:
+                match_idx = await row.evaluate(r"""(row, target) => {
+                    const norm = t => (t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    const want = norm(target);
+                    const ins = [...row.querySelectorAll('input[type="radio"], input[type="checkbox"]')];
+                    for (let pass = 0; pass < 2; pass++) {
+                        for (let i = 0; i < ins.length; i++) {
+                            const lbl = ins[i].closest('label') || ins[i].parentElement;
+                            const t = norm(lbl ? lbl.innerText : ins[i].value);
+                            if (!t) continue;
+                            if (pass === 0 ? t === want : (t.includes(want) || want.includes(t))) return i;
                         }
                     }
-                }
-                const select = body.querySelector('select');
-                if (select) {
-                    const opt = [...select.options].find(o => close(o.text) || close(o.value));
-                    if (opt) {
-                        select.value = opt.value;
-                        select.dispatchEvent(new Event('input', { bubbles: true }));
-                        select.dispatchEvent(new Event('change', { bubbles: true }));
-                        return true;
-                    }
-                }
-                const field = body.querySelector('textarea, input[type="text"], input[type="number"], input:not([type])');
-                if (field) {
-                    const proto = field.tagName === 'TEXTAREA'
-                        ? window.HTMLTextAreaElement.prototype
-                        : window.HTMLInputElement.prototype;
-                    const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-                    if (setter) setter.call(field, answer); else field.value = answer;
-                    field.dispatchEvent(new Event('input', { bubbles: true }));
-                    field.dispatchEvent(new Event('change', { bubbles: true }));
-                    return true;
-                }
-                return false;
-            }""", [index, answer]))
-        except Exception:
-            return False
+                    // Dumb yes/no forms: foundit sometimes renders ONLY Yes/No
+                    // radios even for experience/CTC/notice questions. Any
+                    // non-negative answer maps to Yes in that case.
+                    const optText = i => {
+                        const lbl = ins[i].closest('label') || ins[i].parentElement;
+                        const t = norm(lbl ? lbl.innerText : '');
+                        if (t === 'yes' || t === 'no') return t;
+                        return norm(ins[i].value || t);
+                    };
+                    const yesIdx = ins.findIndex((_, i) => optText(i) === 'yes');
+                    const noIdx = ins.findIndex((_, i) => optText(i) === 'no');
+                    if (yesIdx !== -1 && noIdx !== -1 && want && want !== 'yes' && want !== 'no') return yesIdx;
+                    return -1;
+                }""", target)
+                if match_idx < 0:
+                    return False
+                await choices.nth(match_idx).click()
+                return True
+            select = row.locator('select').first
+            if await select.count():
+                option_texts = [o.strip() for o in await select.locator('option').all_inner_texts()]
+                match = next((o for o in option_texts if o.lower() == target.lower()), None)
+                if not match:
+                    match = next((o for o in option_texts if target.lower() in o.lower()), None)
+                if match:
+                    await select.select_option(label=match)
+                else:
+                    await select.select_option(value=target)
+                return True
+            field = row.locator('textarea, input[type="text"], input[type="number"], input:not([type])').first
+            if await field.count():
+                await field.click()
+                await field.fill('')
+                await field.press_sequentially(target, delay=5)
+                return True
+        except Exception as e:
+            print(f"      ⚠️ foundit fill error: {str(e)[:120]}")
+        return False
 
     async def _foundit_click_popup_apply(self, page) -> Dict[str, Any]:
-        """Click the Apply/Submit button inside an apply popup."""
+        """Click the Apply/Submit button inside an apply popup (trusted click)."""
         try:
-            return await page.evaluate(r"""() => {
-                const vis = el => {
-                    const r = el.getBoundingClientRect();
-                    return r.width > 0 && r.height > 0;
-                };
-                const actions = [...document.querySelectorAll('.applyJobLogic__actions, .applyJobLogic__actions--spaced')];
-                for (const a of actions) {
-                    const btn = [...a.querySelectorAll('button, a')]
-                        .find(b => vis(b) && /apply|submit|confirm/i.test(b.innerText || ''));
-                    if (!btn) continue;
-                    if (btn.disabled || /disabled/.test(btn.className || '')) {
-                        return {clicked: false, reason: 'disabled', text: (btn.innerText || '').trim()};
-                    }
-                    btn.scrollIntoView({block: 'center'});
-                    btn.click();
-                    return {clicked: true, text: (btn.innerText || '').trim()};
-                }
-                return {clicked: false, reason: 'not_found'};
-            }""") or {'clicked': False}
+            buttons = page.locator(
+                '.applyJobLogic__actions button, .applyJobLogic__actions a, '
+                '.applyJobLogic__actions--spaced button, .applyJobLogic__actions--spaced a'
+            )
+            count = await buttons.count()
+            for i in range(count):
+                btn = buttons.nth(i)
+                text = ((await btn.inner_text()) or '').strip()
+                if not re.search(r'apply|submit|confirm', text, re.IGNORECASE):
+                    continue
+                if await btn.is_disabled():
+                    return {'clicked': False, 'reason': 'disabled', 'text': text}
+                await btn.scroll_into_view_if_needed()
+                await btn.click()
+                return {'clicked': True, 'text': text}
+            return {'clicked': False, 'reason': 'not_found'}
         except Exception:
             return {'clicked': False}
 
@@ -12733,37 +12879,42 @@ class SentinelAgent:
             return False
 
     async def _foundit_fill_identity_form(self, page) -> bool:
-        """Fill name/email/mobile on the identity popup from the candidate profile."""
+        """Fill name/email/mobile on the identity popup from the candidate profile.
+
+        Same React-form caveat as the questionnaire: programmatic value setters
+        leave React state empty, so use Playwright locators (trusted input).
+        """
         store = self._profile_store
         name = store.get('personal.name', '') if store else ''
         email = store.get('personal.email', '') if store else ''
         phone = store.get('personal.phone', '') if store else ''
+        filled_name = filled_email = filled_phone = False
         try:
-            return bool(await page.evaluate(r"""([name, email, phone]) => {
-                const vis = el => {
-                    const r = el.getBoundingClientRect();
-                    return r.width > 0 && r.height > 0;
-                };
-                const set = (el, v) => {
-                    if (!el || !v) return false;
-                    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
-                    if (setter) setter.call(el, v); else el.value = v;
-                    el.dispatchEvent(new Event('input', { bubbles: true }));
-                    el.dispatchEvent(new Event('change', { bubbles: true }));
-                    el.dispatchEvent(new Event('blur', { bubbles: true }));
-                    return true;
-                };
-                const inputs = [...document.querySelectorAll('.applyJobLogic__fields input, .applyJobLogic__section input')].filter(vis);
-                let n = false, e = false, p = false;
-                for (const inp of inputs) {
-                    const key = ((inp.name || '') + ' ' + (inp.placeholder || '') + ' ' + (inp.type || '')).toLowerCase();
-                    if (!n && /name/.test(key)) n = set(inp, name);
-                    else if (!e && (/email/.test(key) || inp.type === 'email')) e = set(inp, email);
-                    else if (!p && (/mobile|phone/.test(key) || inp.type === 'tel')) p = set(inp, phone);
-                }
-                return n && e;
-            }""", [name, email, phone]))
-        except Exception:
+            inputs = page.locator('.applyJobLogic__fields input, .applyJobLogic__section input')
+            count = await inputs.count()
+            for i in range(count):
+                inp = inputs.nth(i)
+                if not await inp.is_visible():
+                    continue
+                key = ' '.join([
+                    await inp.get_attribute('name') or '',
+                    await inp.get_attribute('placeholder') or '',
+                    await inp.get_attribute('type') or '',
+                ]).lower()
+                value = ''
+                if not filled_name and 'name' in key:
+                    value, filled_name = name, True
+                elif not filled_email and 'email' in key:
+                    value, filled_email = email, True
+                elif not filled_phone and re.search(r'mobile|phone|tel', key):
+                    value, filled_phone = phone, True
+                if value:
+                    await inp.click()
+                    await inp.fill('')
+                    await inp.press_sequentially(value, delay=5)
+            return filled_name and filled_email
+        except Exception as e:
+            print(f"      ⚠️ foundit identity fill error: {str(e)[:120]}")
             return False
 
     async def _foundit_wait_for_otp(self, page, wait_seconds: int) -> bool:
@@ -12907,6 +13058,321 @@ class SentinelAgent:
             return bool(clicked)
         except Exception:
             return False
+
+    def _foundit_notice_offset(self) -> int:
+        """LWD offset in days from the task description (e.g. 'NOTICE_OFFSET=14')."""
+        desc = self._task_description or ''
+        m = re.search(r'NOTICE_OFFSET\s*=\s*(\d{1,3})', desc, re.IGNORECASE)
+        if not m:
+            m = re.search(r'(?:notice period|lwd|last working day)[^\d]{0,20}\+?\s*(\d{1,3})', desc, re.IGNORECASE)
+        if m:
+            try:
+                return int(m.group(1))
+            except ValueError:
+                pass
+        return 15
+
+    async def _foundit_open_current_employment_modal(self, page) -> bool:
+        """Open the edit modal of the current (Present/Till date) employment."""
+        for _ in range(2):
+            opened = await page.evaluate(r"""() => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const btns = [...document.querySelectorAll('button[id^="SECTION_EDIT"], [id*="SECTION_EDIT"]')].filter(vis);
+                const matches = [];
+                for (const b of btns) {
+                    let root = b;
+                    for (let d = 0; d < 10 && root.parentElement; d++) {
+                        root = root.parentElement;
+                        const t = root.innerText || '';
+                        if (t.length > 20) {
+                            if (/notice period/i.test(t) && /present|till date/i.test(t)) {
+                                matches.push({b, t, len: t.length});
+                            }
+                            break;
+                        }
+                    }
+                }
+                if (!matches.length) return {clicked: false};
+                // The entry-level edit button lives in the smallest container;
+                // the section-level one wraps the whole Work experience block.
+                matches.sort((a, b) => a.len - b.len);
+                const {b, t} = matches[0];
+                b.scrollIntoView({block: 'center'});
+                b.click();
+                return {clicked: true, section: t.replace(/\s+/g, ' ').slice(0, 160)};
+            }""")
+            print(f"   📜 Open employment edit modal: {opened}")
+            if not opened or not opened.get('clicked'):
+                return False
+            # The server HTML renders before React hydrates; the click only
+            # opens the modal once hydrated, so wait for the form input.
+            for _ in range(10):
+                await asyncio.sleep(0.5)
+                present = await page.evaluate("() => !!document.querySelector('input#notice')")
+                if present:
+                    return True
+            await page.evaluate(r"""() => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const roots = [...document.querySelectorAll('[role="dialog"], [class*="modal"], [class*="Modal"]')].filter(vis);
+                for (const root of roots) {
+                    const btn = [...root.querySelectorAll('button, [role="button"], span, a')].find(b => {
+                        if (!vis(b)) return false;
+                        const t = (b.innerText || '').trim();
+                        const aria = (b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('title') || '');
+                        return /^(close|cancel|×|x)$/i.test(t) || /close|cancel/i.test(aria);
+                    });
+                    if (btn) { btn.click(); return; }
+                }
+            }""")
+            await asyncio.sleep(1.0)
+        return False
+
+    async def _foundit_set_lwd_date(self, page, target) -> bool:
+        """Set the Last Working Day date picker to ``target`` (a datetime)."""
+        target_iso = target.strftime('%Y-%m-%d')
+        opened = await page.evaluate(r"""() => {
+            const vis = el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+            };
+            const inp = [...document.querySelectorAll('input')].find(i => vis(i) && /last working/i.test(i.placeholder || ''));
+            if (!inp) return {ok: false, reason: 'lwd input not found'};
+            const chev = inp.parentElement ? inp.parentElement.querySelector('.cursor-pointer, svg') : null;
+            const fire = el => {
+                if (!el) return;
+                if (typeof el.click === 'function') el.click();
+                else el.dispatchEvent(new MouseEvent('click', {bubbles: true, view: window}));
+            };
+            inp.scrollIntoView({block: 'center'});
+            fire(inp);
+            if (chev) fire(chev);
+            return {ok: true};
+        }""")
+        print(f"   📜 Open LWD date picker: {opened}")
+        if not opened or not opened.get('ok'):
+            return False
+        await asyncio.sleep(1.0)
+
+        month_map = {name.lower(): i for i, name in enumerate(
+            ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+             'August', 'September', 'October', 'November', 'December'], start=1)}
+        for _ in range(6):
+            shown = await page.evaluate("() => (document.querySelector('#current-month') || {}).innerText || ''")
+            if not shown:
+                print("   ⚠️ LWD calendar month label not found")
+                return False
+            try:
+                mon_name, year_s = shown.strip().split()
+                shown_ym = (int(year_s), month_map[mon_name.lower()])
+            except Exception:
+                print(f"   ⚠️ Unparseable LWD month label: {shown!r}")
+                return False
+            target_ym = (target.year, target.month)
+            if shown_ym == target_ym:
+                break
+            sel = '.next-month' if shown_ym < target_ym else '.prev-month'
+            rect = await page.evaluate("""(sel) => {
+                const el = document.querySelector(sel);
+                if (!el) return null;
+                const r = el.getBoundingClientRect();
+                return {x: r.x + r.width / 2, y: r.y + r.height / 2};
+            }""", sel)
+            if not rect:
+                return False
+            await page.mouse.click(rect['x'], rect['y'])
+            await asyncio.sleep(0.7)
+
+        clicked = await page.evaluate(r"""(day) => {
+            const td = [...document.querySelectorAll('#calendar-body td')].find(td =>
+                (td.innerText || '').trim() === String(day) &&
+                !/pointer-events-none/.test(td.className || '') && !/!opacity-0/.test(td.className || ''));
+            if (!td) return {ok: false};
+            // The sticky modal footer can cover the calendar, so use a DOM
+            // click: the calendar's React onClick updates the form state.
+            td.click();
+            return {ok: true};
+        }""", target.day)
+        print(f"   📜 Pick LWD day {target_iso}: {clicked}")
+        return bool(clicked and clicked.get('ok'))
+
+    async def _foundit_read_employment_values(self, page) -> Dict[str, str]:
+        """Read the notice period and LWD values from the open edit modal."""
+        return await page.evaluate(r"""() => {
+            const vis = el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+            };
+            const ins = [...document.querySelectorAll('input')].filter(vis);
+            const val = re => {
+                const hit = ins.find(i => re.test((i.placeholder || '') + ' ' + (i.id || '') + ' ' + (i.name || '')));
+                return hit ? hit.value : '';
+            };
+            return {notice: val(/notice/i), lwd: val(/last working/i)};
+        }""")
+
+    async def _handle_foundit_notice_period_task(self) -> bool:
+        """Update the current employment's Last Working Day on foundit.
+
+        foundit has no standalone LWD field: the LWD date picker only appears
+        after "Serving Notice Period" is selected in the employment edit modal
+        (the same place the notice period is shown). The task therefore sets
+        the notice option to "Serving Notice Period" and the LWD to
+        today + offset (14 or 15), then saves - mirroring the Naukri LWD task.
+        """
+        page = self._page
+        if not page:
+            return False
+        self._current_platform = "foundit"
+        self.metrics['task_name'] = 'Foundit Notice Period'
+        offset = self._foundit_notice_offset()
+        target = datetime.now() + timedelta(days=offset)
+        target_iso = target.strftime('%Y-%m-%d')
+        print(f"📅 Foundit LWD - updating Last Working Day to {target_iso} (+{offset} days)...")
+
+        try:
+            await page.goto(self.FOUNDIT_PROFILE_URL, wait_until='domcontentloaded', timeout=45000)
+            await asyncio.sleep(random.uniform(3.0, 5.0))
+        except Exception as e:
+            print(f"   ⚠️ Foundit profile navigation failed: {e}")
+            return False
+
+        if not await self._foundit_open_current_employment_modal(page):
+            return False
+        await asyncio.sleep(2.5)
+
+        opened_dd = await page.evaluate(r"""() => {
+            const vis = el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+            };
+            const np = [...document.querySelectorAll('input#notice')].find(vis);
+            if (!np) return {ok: false, reason: 'notice input not found'};
+            const chev = np.parentElement ? np.parentElement.querySelector('.cursor-pointer, svg') : null;
+            (chev || np).click();
+            return {ok: true, current: np.value};
+        }""")
+        print(f"   📜 Open notice dropdown: {opened_dd}")
+        if not opened_dd or not opened_dd.get('ok'):
+            return False
+        await asyncio.sleep(1.0)
+
+        picked = await page.evaluate(r"""(want) => {
+            const vis = el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+            };
+            const norm = t => (t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            const opts = [...document.querySelectorAll('li')].filter(li => {
+                if (!vis(li)) return false;
+                const t = norm(li.innerText);
+                return t && t.length < 40 && !/jobs by/.test(t);
+            });
+            const available = opts.map(li => (li.innerText || '').trim());
+            const hit = opts.find(li => norm(li.innerText) === norm(want));
+            if (!hit) return {ok: false, available};
+            hit.scrollIntoView({block: 'center'});
+            const r = hit.getBoundingClientRect();
+            return {ok: true, picked: (hit.innerText || '').trim(), available,
+                    x: r.x + r.width / 2, y: r.y + r.height / 2};
+        }""", self.FOUNDIT_NOTICE_OPTION)
+        print(f"   📜 Pick notice option: {picked}")
+        if not picked or not picked.get('ok'):
+            try:
+                await page.keyboard.press('Escape')
+            except Exception:
+                pass
+            return False
+        # A synthetic li.click() does not update the React state; a trusted
+        # mouse click at the option's coordinates does.
+        try:
+            await page.mouse.click(picked['x'], picked['y'])
+        except Exception as e:
+            print(f"   ⚠️ Foundit notice option click failed: {e}")
+            return False
+        await asyncio.sleep(0.8)
+
+        notice_value = await page.evaluate(r"""() => {
+            const vis = el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+            };
+            const np = [...document.querySelectorAll('input#notice')].find(vis);
+            return np ? np.value : '';
+        }""")
+        print(f"   📜 Notice input now: {notice_value!r}")
+        if 'serving notice' not in (notice_value or '').lower():
+            print("   ⚠️ Notice option did not apply - aborting save.")
+            return False
+        await asyncio.sleep(1.0)
+
+        if not await self._foundit_set_lwd_date(page, target):
+            return False
+        await asyncio.sleep(0.8)
+
+        saved = await page.evaluate(r"""() => {
+            const vis = el => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+            };
+            const btns = [...document.querySelectorAll('button')].filter(b => vis(b) && /^save$/i.test((b.innerText || '').trim()));
+            if (!btns.length) return {ok: false, reason: 'save button not found'};
+            const btn = btns[btns.length - 1];
+            btn.scrollIntoView({block: 'center'});
+            const r = btn.getBoundingClientRect();
+            return {ok: true, x: r.x + r.width / 2, y: r.y + r.height / 2};
+        }""")
+        print(f"   📜 Save: {saved}")
+        if not saved or not saved.get('ok'):
+            return False
+        # Save is a React handler too - click it with trusted mouse input.
+        try:
+            await page.mouse.click(saved['x'], saved['y'])
+        except Exception as e:
+            print(f"   ⚠️ Foundit LWD save click failed: {e}")
+            return False
+        await asyncio.sleep(3.5)
+
+        # Verify from the server-rendered form: navigate fresh, reopen, read.
+        try:
+            await page.goto(self.FOUNDIT_PROFILE_URL, wait_until='domcontentloaded', timeout=45000)
+            await asyncio.sleep(5.0)
+        except Exception:
+            pass
+        ok = False
+        if await self._foundit_open_current_employment_modal(page):
+            values = {}
+            for _ in range(10):
+                await asyncio.sleep(1.0)
+                values = await self._foundit_read_employment_values(page)
+                if values.get('notice') or values.get('lwd'):
+                    break
+            print(f"   🔎 Foundit employment values now: {values}")
+            ok = (values.get('lwd') == target_iso and
+                  'serving notice' in (values.get('notice') or '').lower())
+            await page.evaluate(r"""() => {
+                const vis = el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                };
+                const roots = [...document.querySelectorAll('[role="dialog"], [class*="modal"], [class*="Modal"]')].filter(vis);
+                for (const root of roots) {
+                    const btn = [...root.querySelectorAll('button, [role="button"], span, a')].find(b => {
+                        if (!vis(b)) return false;
+                        const t = (b.innerText || '').trim();
+                        const aria = (b.getAttribute('aria-label') || '') + ' ' + (b.getAttribute('title') || '');
+                        return /^(close|cancel|×|x)$/i.test(t) || /close|cancel/i.test(aria);
+                    });
+                    if (btn) { btn.click(); return; }
+                }
+            }""")
+        print("🎉 Last Working Day updated successfully!" if ok else "   ⚠️ LWD update not confirmed")
+        return ok
 
     async def _answer_instahyre_questionnaire(self, q_page, q_url: str) -> bool:
         """Extract all questions from the questionnaire page, answer using QA patterns,

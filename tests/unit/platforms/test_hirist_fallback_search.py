@@ -43,6 +43,25 @@ class TestHiristFallbackSearch(unittest.IsolatedAsyncioTestCase):
         for url in expected_urls:
             self.assertIn(url, self.agent.HIRIST_DEFAULT_FALLBACK_URLS)
 
+    def test_wide_experience_override_replaces_remembered_filter(self):
+        """Hirist remembers the last experience filter; the apply task widens it.
+
+        Live evidence: /k/java-jobs redirected to ...&minexp=4&maxexp=6 and
+        rendered 'Sorry, No result found'; with minexp=0&maxexp=99 the same
+        page listed 11+ job links.
+        """
+        url = self.agent._hirist_wide_experience_url(
+            "https://www.hirist.tech/k/java-jobs?ref=popular_tag&minexp=4&maxexp=6"
+        )
+        self.assertIn("minexp=0", url)
+        self.assertIn("maxexp=99", url)
+        self.assertIn("ref=popular_tag", url)
+        self.assertNotIn("minexp=4", url)
+
+        url2 = self.agent._hirist_wide_experience_url("https://www.hirist.tech/jobfeed")
+        self.assertIn("minexp=0", url2)
+        self.assertIn("maxexp=99", url2)
+
     async def test_hirist_has_no_jobs_detection(self):
         """_hirist_has_no_jobs detects 'No result found' and variations."""
         mock_page = MagicMock()
@@ -100,9 +119,13 @@ class TestHiristFallbackSearch(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(success)
         # Check that visited_urls visited at least one of the fallback URLs
+        # (the handler appends a wide minexp/maxexp override to each one).
         fallback_visited = [u for u in visited_urls if "/k/" in u]
         self.assertGreaterEqual(len(fallback_visited), 1)
-        self.assertIn(fallback_visited[0], self.agent.HIRIST_DEFAULT_FALLBACK_URLS)
+        visited_base = fallback_visited[0].split("?")[0]
+        self.assertIn(visited_base, [u.split("?")[0] for u in self.agent.HIRIST_DEFAULT_FALLBACK_URLS])
+        self.assertIn("minexp=0", fallback_visited[0])
+        self.assertIn("maxexp=99", fallback_visited[0])
         self.assertEqual(self.agent.metrics.get("applications_submitted"), 1)
 
     async def test_handle_hirist_apply_task_exhausts_multiple_fallbacks(self):
